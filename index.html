@@ -18,7 +18,7 @@ header h1{flex:1;margin:0;font-size:21px}
 .ib svg{width:21px;height:21px;stroke:var(--ink);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 main{padding:4px 14px 20px;max-width:720px;margin:0 auto}
 nav{position:fixed;bottom:0;left:0;right:0;z-index:30;display:flex;background:var(--card);border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
-nav button{flex:1;border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;color:var(--mut);padding:4px 0;position:relative;cursor:pointer}
+nav button{flex:1;min-width:0;border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;white-space:nowrap;color:var(--mut);padding:4px 0;position:relative;cursor:pointer}
 nav button svg{width:23px;height:23px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 nav button.on{color:var(--acc);font-weight:700}
 .bdg{position:absolute;top:0;right:calc(50% - 22px);background:var(--red);color:#fff;border-radius:10px;font-size:11px;min-width:18px;height:18px;line-height:18px;padding:0 5px;font-weight:700}
@@ -169,8 +169,10 @@ html.dark #toast{background:#e7efec;color:#0e1513}
 
     <h3>السعر</h3>
     <div class="seg" id="bPt"><button data-p="piece" class="on">سعر القطعة</button><button data-p="lot">سعر اللوط كله</button></div>
-    <label id="bPriceLbl">سعر القطعة (ج.م)</label>
-    <input id="bPrice" inputmode="decimal">
+    <div class="row">
+      <div style="flex:2"><label id="bPriceLbl">سعر القطعة (ج.م)</label><input id="bPrice" inputmode="decimal"></div>
+      <div><label>الضريبة %</label><input id="bTax" inputmode="decimal" placeholder="0"></div>
+    </div>
     <div id="bCalc"></div>
     <div class="row">
       <div><label>المورد (اختياري)</label><input id="bSup" list="supList"></div>
@@ -184,6 +186,33 @@ html.dark #toast{background:#e7efec;color:#0e1513}
 <!-- ============ PLANNED ORDERS ============ -->
 <section class="page" id="pg-plan">
   <div id="plList"></div>
+</section>
+
+<!-- ============ EXPENSES ============ -->
+<section class="page" id="pg-exp">
+  <div class="card">
+    <h2>إضافة مصروف</h2>
+    <label>التاريخ والوقت</label>
+    <div class="row"><input type="datetime-local" id="xDate"><button class="btn sec sm" style="flex:none" data-now="xDate">الآن</button></div>
+    <label>نوع المصروف</label>
+    <div class="chips" id="xCats"></div>
+    <div id="xOtherW" style="display:none"><label>اسم المصروف</label><input id="xOther" placeholder="مثال: صيانة، شنط، دعاية" list="xCatList"></div>
+    <div class="row">
+      <div><label>المبلغ (ج.م)</label><input id="xAmt" inputmode="decimal"></div>
+      <div><label>ملاحظة (اختياري)</label><input id="xNote"></div>
+    </div>
+    <button class="btn" id="xSave">حفظ المصروف</button>
+  </div>
+  <div class="card">
+    <div class="row" style="align-items:center;margin-bottom:6px">
+      <button class="ib" id="xPrev" style="flex:none" aria-label="الشهر السابق"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
+      <h2 id="xMonth" style="text-align:center;margin:0"></h2>
+      <button class="ib" id="xNext" style="flex:none" aria-label="الشهر التالي"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
+    </div>
+    <div id="xReport"></div>
+  </div>
+  <div id="xList"></div>
+  <datalist id="xCatList"></datalist>
 </section>
 
 <!-- ============ HISTORY ============ -->
@@ -200,6 +229,7 @@ html.dark #toast{background:#e7efec;color:#0e1513}
   <button data-p="sell"><svg viewBox="0 0 24 24"><path d="M6 6h15l-1.5 9h-12z"/><path d="M6 6L5 3H2"/><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/></svg>بيع</button>
   <button data-p="buy"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/><rect x="3" y="3" width="18" height="18" rx="4"/></svg>شراء</button>
   <button data-p="plan"><svg viewBox="0 0 24 24"><path d="M9 4h6v3H9z"/><path d="M8 5H6a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1h-2"/><path d="M9 13l2 2 4-4"/></svg>الطلبات<span class="bdg" id="plBdg" style="display:none"></span></button>
+  <button data-p="exp"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M16 15h2"/><path d="M6 6V5a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg>المصروفات</button>
   <button data-p="hist"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>السجل</button>
 </nav>
 
@@ -215,8 +245,8 @@ html.dark #toast{background:#e7efec;color:#0e1513}
 const KEY = 'store-v1';
 const DAY = 864e5;
 function fresh() {
-  return { v: 1, items: [], txns: [], seq: 0, ordered: {},
-    settings: { margin: 30, round: 5, forecastDays: 30, coverDays: 30, lead: 7, soonDays: 7 } };
+  return { v: 1, items: [], txns: [], expenses: [], seq: 0, ordered: {},
+    settings: { margin: 30, rnd: { mode: 'none', v: 0 }, buyTax: 0, sellTax: 0, forecastDays: 30, coverDays: 30, lead: 7, soonDays: 7 } };
 }
 function load() {
   try {
@@ -227,8 +257,11 @@ function load() {
 }
 function fix(d) {
   const f = fresh();
-  d.settings = Object.assign(f.settings, d.settings || {});
-  d.txns = d.txns || []; d.ordered = d.ordered || {}; d.seq = d.seq || 0;
+  const old = d.settings || {};
+  d.settings = Object.assign(f.settings, old);
+  if (!old.rnd) d.settings.rnd = old.round > 0 && old.round !== 5 ? { mode: 'up', v: old.round } : { mode: 'none', v: 0 };
+  delete d.settings.round;
+  d.txns = d.txns || []; d.ordered = d.ordered || {}; d.seq = d.seq || 0; d.expenses = d.expenses || [];
   return d;
 }
 let S = load();
@@ -247,7 +280,7 @@ const AR = '٠١٢٣٤٥٦٧٨٩', FA = '۰۱۲۳۴۵۶۷۸۹';
 const digits = s => String(s == null ? '' : s).replace(/[٠-٩]/g, d => AR.indexOf(d)).replace(/[۰-۹]/g, d => FA.indexOf(d));
 function num(s) { const t = digits(s).replace(/[٫,]/g, '.').replace(/[^\d.\-]/g, ''); const n = parseFloat(t); return isNaN(n) ? 0 : n; }
 function fmt(n, d = 2) { return (Math.round((+n || 0) * 100) / 100).toLocaleString('en-US', { maximumFractionDigits: d }); }
-const egp = n => fmt(n) + ' ج.م';
+const egp = n => '\u2066' + fmt(n) + '\u2069 ج.م';
 function norm(s) {
   return digits(s).toLowerCase().replace(/[ً-ْـ]/g, '').replace(/[أإآٱ]/g, 'ا')
     .replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/ؤ/g, 'و').replace(/ئ/g, 'ي').replace(/\s+/g, ' ').trim();
@@ -298,12 +331,23 @@ function sameVariant(v, color, size) { return norm(v.color) === norm(color) && n
 function usedVariant(vid) { return S.txns.some(t => t.lines.some(l => l.vid === vid)); }
 
 /* ================= calculations ================= */
-function roundUp(x) { const r = S.settings.round || 0; if (!x) return 0; return r > 0 ? Math.ceil(x / r - 1e-9) * r : Math.round(x * 100) / 100; }
+// rounding of prices: none (2 decimals), dec (N digits after the point), up (round up to a step, e.g. 0.5 → 400.25 becomes 400.5)
+function roundP(x) {
+  x = +x || 0; if (!x) return 0;
+  const r = S.settings.rnd || { mode: 'none' };
+  if (r.mode === 'dec') { const f = Math.pow(10, r.v || 0); return Math.round(x * f) / f; }
+  if (r.mode === 'up' && r.v > 0) return Math.round(Math.ceil(x / r.v - 1e-9) * r.v * 10000) / 10000;
+  return Math.round(x * 100) / 100;
+}
+const RND_OPTS = [['none', 'بدون تقريب'], ['dec2', 'رقمين بعد العلامة العشرية (0.01)'], ['dec1', 'رقم واحد بعد العلامة العشرية (0.1)'], ['dec0', 'لأقرب جنيه'],
+  ['up0.5', 'لأعلى لأقرب 0.5 ج.م'], ['up1', 'لأعلى لأقرب 1 ج.م'], ['up5', 'لأعلى لأقرب 5 ج.م'], ['up10', 'لأعلى لأقرب 10 ج.م'], ['custom', 'قيمة أخرى…']];
+function rndKey() { const r = S.settings.rnd || {}; if (r.mode === 'dec') return 'dec' + r.v; if (r.mode === 'up') { const k = 'up' + r.v; return RND_OPTS.some(o => o[0] === k) ? k : 'custom'; } return 'none'; }
+function rndText() { const r = S.settings.rnd || {}; return r.mode === 'dec' ? (r.v ? r.v + ' رقم عشري' : 'لأقرب جنيه') : r.mode === 'up' ? 'لأعلى لأقرب ' + r.v + ' ج.م' : 'بدون تقريب'; }
 function sellPrice(it, v, cost) {
   if (v.price > 0) return v.price;
   if (it.priceMode === 'manual') return it.price || 0;
   const m = it.priceMode === 'margin' ? (+it.margin || 0) : (+S.settings.margin || 0);
-  return cost > 0 ? roundUp(cost * (1 + m / 100)) : 0;
+  return cost > 0 ? roundP(cost * (1 + m / 100)) : 0;
 }
 function calc() {
   const now = Date.now(), st = S.settings, N = st.forecastDays || 30;
@@ -438,7 +482,7 @@ function ac(input, onPick, opts = {}) {
 }
 
 /* ================= navigation ================= */
-const TITLES = { stock: 'المخزون', sell: 'بيع', buy: 'شراء بضاعة', plan: 'الطلبات المخططة', hist: 'السجل' };
+const TITLES = { stock: 'المخزون', sell: 'بيع', buy: 'شراء بضاعة', plan: 'الطلبات المخططة', exp: 'المصروفات والأرباح', hist: 'السجل' };
 let page = 'stock';
 function go(p) {
   page = p;
@@ -447,12 +491,13 @@ function go(p) {
   $('#ttl').textContent = TITLES[p];
   if (p === 'sell') refreshDate('sDate');
   if (p === 'buy') refreshDate('bDate');
+  if (p === 'exp') refreshDate('xDate');
   window.scrollTo(0, 0);
 }
 $('#nav').addEventListener('click', e => { const b = e.target.closest('button'); if (b) go(b.dataset.p); });
 function refreshDate(id) { const el = $('#' + id); if (!el.dataset.touched) el.value = dtLocal(Date.now()); }
 $$('[data-now]').forEach(b => b.addEventListener('click', () => { const el = $('#' + b.dataset.now); el.value = dtLocal(Date.now()); delete el.dataset.touched; }));
-['sDate', 'bDate'].forEach(id => $('#' + id).addEventListener('change', e => e.target.dataset.touched = '1'));
+['sDate', 'bDate', 'xDate'].forEach(id => $('#' + id).addEventListener('change', e => e.target.dataset.touched = '1'));
 
 /* ================= STOCK page ================= */
 let stF = 'all';
@@ -460,17 +505,16 @@ $('#stSeg').addEventListener('click', e => { const b = e.target.closest('button'
 $('#stFilter').addEventListener('input', renderStock);
 function renderStats() {
   const now = Date.now(), d0 = startOfDay(now), m0 = new Date(new Date().getFullYear(), new Date().getMonth(), 1).getTime();
-  let pcs = 0, val = 0, todayS = 0, monthS = 0, monthP = 0;
+  let pcs = 0, val = 0, todayS = 0;
   for (const id in C.V) { const r = C.V[id]; if (r.stock > 0) { pcs += r.stock; val += r.stock * r.avg; } }
-  for (const t of S.txns) if (t.type === 'sell' && t.ts >= m0) t.lines.forEach((l, i) => {
-    const amt = l.qty * l.price; monthS += amt; monthP += amt - l.qty * (C.lineCost[t.id + ':' + i] || 0);
-    if (t.ts >= d0) todayS += amt;
-  });
+  for (const t of S.txns) if (t.type === 'sell' && t.ts >= d0) t.lines.forEach(l => { todayS += l.qty * l.price; });
+  const mf = monthFig(new Date(m0).getFullYear(), new Date(m0).getMonth());
   $('#stats').innerHTML = `
     <div class="stat"><div class="k">قطع في المخزن</div><div class="v">${fmt(pcs)}</div></div>
     <div class="stat"><div class="k">قيمة المخزون (بالتكلفة)</div><div class="v">${egp(val)}</div></div>
     <div class="stat"><div class="k">مبيعات اليوم</div><div class="v">${egp(todayS)}</div></div>
-    <div class="stat"><div class="k">ربح الشهر</div><div class="v" style="color:${monthP >= 0 ? 'var(--grn)' : 'var(--red)'}">${egp(monthP)}</div><div class="k">من مبيعات ${egp(monthS)}</div></div>`;
+    <div class="stat" id="netStat" style="cursor:pointer"><div class="k">صافي ربح الشهر</div><div class="v" style="color:${mf.net >= 0 ? 'var(--grn)' : 'var(--red)'}">${egp(mf.net)}</div><div class="k">بعد مصروفات ${egp(mf.exp)}</div></div>`;
+  $('#netStat').onclick = () => go('exp');
 }
 let openItems = new Set();
 function renderStock() {
@@ -546,43 +590,68 @@ function renderPick() {
   $('#sPick').innerHTML = `<label>اختر اللون/المقاس</label><div class="chips" id="sChips">${chips}</div>
     ${sVar ? `<div class="row" style="margin-top:6px">
       <div><label>الكمية</label><input id="sQty" inputmode="numeric" value="1"></div>
-      <div><label>سعر القطعة (ج.م)</label><input id="sPrice" inputmode="decimal" value="${r.price ? fmt(r.price) : ''}"></div></div>
-      <div class="hint">التكلفة: ${egp(r.avg)}${r.price ? ' · السعر المقترح ' + egp(r.price) : ''}</div>
+      <div><label>سعر القطعة (ج.م)</label><input id="sPrice" inputmode="decimal" value="${r.price ? r.price : ''}"></div></div>
+      <div class="row">
+      <div><label>خصم %</label><input id="sDisc" inputmode="decimal" placeholder="0"></div>
+      <div><label>السعر بعد الخصم</label><input id="sNet" inputmode="decimal" placeholder="${r.price ? r.price : ''}"></div></div>
+      <div class="hint">اكتب نسبة الخصم أو السعر بعد الخصم مباشرة — التاني بيتحسب لوحده. التكلفة: ${egp(r.avg)}</div>
       <button class="btn" id="sAdd">إضافة للفاتورة</button>` : ''}`;
   $$('#sChips .vchip').forEach(b => b.onclick = () => { sVar = it.variants.find(v => v.id === b.dataset.v); renderPick(); });
-  if (sVar) $('#sAdd').onclick = addToCart;
+  if (!sVar) return;
+  const fromDisc = () => { const p = num($('#sPrice').value), d = num($('#sDisc').value);
+    $('#sNet').value = $('#sDisc').value.trim() && p ? roundP(p * (1 - d / 100)) : ''; $('#sNet').placeholder = p || ''; };
+  $('#sPrice').oninput = fromDisc;
+  $('#sDisc').oninput = fromDisc;
+  $('#sNet').oninput = () => { const p = num($('#sPrice').value), n = num($('#sNet').value);
+    $('#sDisc').value = $('#sNet').value.trim() && p ? +((1 - n / p) * 100).toFixed(2) : ''; };
+  $('#sAdd').onclick = addToCart;
 }
 function addToCart() {
-  const qty = Math.round(num($('#sQty').value)), price = num($('#sPrice').value);
+  const qty = Math.round(num($('#sQty').value)), list = num($('#sPrice').value);
+  const price = $('#sNet').value.trim() ? num($('#sNet').value) : list;
   const left = C.V[sVar.id].stock - inCart(sVar.id);
   if (qty <= 0) return toast('اكتب الكمية');
   if (qty > left) return toast(`المتاح من هذا اللون ${fmt(left)} فقط`);
-  if (price <= 0) return toast('اكتب سعر البيع');
-  cart.push({ itemId: sSel.id, vid: sVar.id, qty, price });
+  if (list <= 0 || price <= 0) return toast('اكتب سعر البيع');
+  if (price > list) return toast('السعر بعد الخصم أكبر من السعر الأصلي');
+  cart.push({ itemId: sSel.id, vid: sVar.id, qty, list, price, disc: list > price ? ($('#sDisc').value.trim() ? num($('#sDisc').value) : +((1 - price / list) * 100).toFixed(2)) : 0 });
   $('#sItem').value = ''; sSel = null; sVar = null; renderPick(); renderCart();
   toast('تمت الإضافة للفاتورة');
 }
+let sTax = null, sNote = '';
+function taxOf(sub, pct) { return Math.round(sub * (pct || 0)) / 100; }
 function renderCart() {
   if (!cart.length) { $('#sCart').innerHTML = `<div class="mut sm">الفاتورة فاضية. اختر صنف ولون وأضفه.</div>`; return; }
-  const total = cart.reduce((s, l) => s + l.qty * l.price, 0);
+  if (sTax == null) sTax = S.settings.sellTax || 0;
+  const sub = cart.reduce((s, l) => s + l.qty * l.price, 0), disc = cart.reduce((s, l) => s + l.qty * (l.list - l.price), 0);
   $('#sCart').innerHTML = `<h2>الفاتورة</h2>` + cart.map((l, i) => { const [it, v] = findVariant(l.vid); return `<div class="ln">
-      <div style="flex:1;min-width:0"><div class="b">${esc(it.name)}</div><div class="sm">${vlabel(v)}</div></div>
-      <div class="sm" style="text-align:left">${fmt(l.qty)} × ${fmt(l.price)}<div class="b">${egp(l.qty * l.price)}</div></div>
+      <div style="flex:1;min-width:0"><div class="b">${esc(it.name)}</div><div class="sm">${vlabel(v)}</div>
+        ${l.disc ? `<div class="sm" style="color:var(--red)">خصم ${fmt(l.disc)}% (بدلاً من ${fmt(l.list)})</div>` : ''}</div>
+      <div class="sm" style="text-align:left"><span class="ltr">${fmt(l.qty)} × ${fmt(l.price)}</span><div class="b">${egp(l.qty * l.price)}</div></div>
       <button class="x" data-i="${i}">×</button></div>`; }).join('') +
-    `<div class="tot"><span>الإجمالي</span><span>${egp(total)}</span></div>
-    <label>ملاحظات (اختياري)</label><input id="sNote">
+    `<div class="row" style="align-items:center;margin-top:10px"><label style="margin:0;flex:none">الضريبة %</label><input id="sTax" inputmode="decimal" value="${sTax || ''}" placeholder="0" style="max-width:110px"></div>
+    <div id="sTot"></div>
+    <label>ملاحظات (اختياري)</label><input id="sNote" value="${esc(sNote)}">
     <button class="btn" id="sSave">حفظ البيع</button>`;
+  const tot = () => { const pct = num($('#sTax').value), tx = taxOf(sub, pct);
+    $('#sTot').innerHTML = `${disc ? `<div class="dl"><span>إجمالي الخصم</span><span style="color:var(--red)">− ${egp(disc)}</span></div>` : ''}
+      ${pct ? `<div class="dl"><span>قبل الضريبة</span><span>${egp(sub)}</span></div><div class="dl"><span>ضريبة ${fmt(pct)}%</span><span>+ ${egp(tx)}</span></div>` : ''}
+      <div class="tot"><span>الإجمالي</span><span>${egp(sub + tx)}</span></div>`; };
+  $('#sTax').oninput = () => { sTax = num($('#sTax').value); tot(); };
+  $('#sNote').oninput = () => sNote = $('#sNote').value;
+  tot();
   $$('#sCart .x').forEach(b => b.onclick = () => { cart.splice(+b.dataset.i, 1); renderCart(); renderPick(); });
   $('#sSave').onclick = saveSale;
 }
 function saveSale() {
   if (!cart.length) return;
   for (const l of cart) if (inCart(l.vid) > C.V[l.vid].stock) return toast('الكمية أكبر من المخزون المتاح');
-  const ts = tsOf('sDate');
+  const ts = tsOf('sDate'), tax = num($('#sTax').value);
   const before = new Set(C.plan.map(r => r.v.id + r.status));
-  S.txns.push({ id: uid(), type: 'sell', ts, lines: cart.map(l => ({ itemId: l.itemId, vid: l.vid, qty: l.qty, price: l.price })), note: $('#sNote').value.trim() });
+  S.txns.push({ id: uid(), type: 'sell', ts, tax, lines: cart.map(l => ({ itemId: l.itemId, vid: l.vid, qty: l.qty, price: l.price, list: l.list, disc: l.disc })), note: sNote.trim() });
+  S.settings.sellTax = tax;
   const vids = cart.map(l => l.vid);
-  cart = []; delete $('#sDate').dataset.touched;
+  cart = []; sTax = null; sNote = ''; delete $('#sDate').dataset.touched;
   persist(); refreshDate('sDate');
   const hit = C.plan.filter(r => vids.includes(r.v.id) && ['out', 'safety', 'rop'].includes(r.status) && !before.has(r.v.id + r.status));
   if (hit.length) toast('تم الحفظ ⚠ ' + hit.map(r => vtext(r.it, r.v)).join('، ') + ' — أُضيف للطلبات المخططة', 4500);
@@ -653,6 +722,7 @@ function seg(id, attr, cb) {
 seg('bPm', 'm', m => { bPm = m; $('#bPmVal').style.display = m === 'global' ? 'none' : 'block'; $('#bPmLbl').textContent = m === 'margin' ? 'هامش الربح %' : 'سعر البيع للقطعة (ج.م)'; $('#bPmIn').value = m === 'margin' ? S.settings.margin : ''; updateCalc(); });
 seg('bPt', 'p', p => { bPt = p; $('#bPriceLbl').textContent = p === 'lot' ? 'سعر اللوط كله (ج.م)' : 'سعر القطعة (ج.م)'; updateCalc(); });
 $('#bPrice').addEventListener('input', updateCalc);
+$('#bTax').addEventListener('input', updateCalc);
 $('#bPmIn').addEventListener('input', updateCalc);
 function readRows() {
   return $$('#bRows .vrow').map(r => ({ vid: r.dataset.vid || null, color: r.dataset.vid ? null : r.querySelector('.c').value.trim(), size: r.dataset.vid ? null : r.querySelector('.s').value.trim(), qty: Math.round(num(r.querySelector('.q').value)) })).filter(x => x.qty > 0);
@@ -660,12 +730,13 @@ function readRows() {
 function updateCalc() {
   const rows = readRows(), total = rows.reduce((s, r) => s + r.qty, 0), price = num($('#bPrice').value);
   if (!total || !price) { $('#bCalc').innerHTML = total ? `<div class="hint">إجمالي القطع: ${fmt(total)}</div>` : ''; return; }
-  const unit = bPt === 'lot' ? price / total : price, sum = bPt === 'lot' ? price : price * total;
+  const tax = num($('#bTax').value), base = bPt === 'lot' ? price / total : price;
+  const unit = base * (1 + tax / 100), sum = unit * total;
   let sp = '';
   const mode = bSel ? bSel.priceMode : bPm;
   if (mode === 'manual') { const p = bSel ? bSel.price : num($('#bPmIn').value); sp = p ? egp(p) + ' (يدوي)' : ''; }
-  else { const m = mode === 'margin' ? (bSel ? bSel.margin : num($('#bPmIn').value)) : S.settings.margin; sp = egp(roundUp(unit * (1 + m / 100))) + ` (هامش ${fmt(m)}%)`; }
-  $('#bCalc').innerHTML = `<div class="note">إجمالي القطع: <b>${fmt(total)}</b> · تكلفة القطعة: <b>${egp(unit)}</b> · الإجمالي: <b>${egp(sum)}</b>${sp ? '<br>سعر البيع المتوقع: <b>' + sp + '</b>' : ''}</div>`;
+  else { const m = mode === 'margin' ? (bSel ? bSel.margin : num($('#bPmIn').value)) : S.settings.margin; sp = egp(roundP(unit * (1 + m / 100))) + ` (هامش ${fmt(m)}%)`; }
+  $('#bCalc').innerHTML = `<div class="note">إجمالي القطع: <b>${fmt(total)}</b> · تكلفة القطعة${tax ? ' شاملة الضريبة' : ''}: <b>${egp(unit)}</b> · الإجمالي: <b>${egp(sum)}</b>${tax ? ` (منها ضريبة ${egp(sum - base * total)})` : ''}${sp ? '<br>سعر البيع المتوقع: <b>' + sp + '</b>' : ''}</div>`;
 }
 $('#bSave').onclick = () => {
   const name = $('#bItem').value.trim();
@@ -684,7 +755,9 @@ $('#bSave').onclick = () => {
     if (bPm === 'manual') it.price = num($('#bPmIn').value);
     S.items.push(it);
   }
-  const unit = bPt === 'lot' ? price / total : price;
+  const tax = num($('#bTax').value);
+  const unit = (bPt === 'lot' ? price / total : price) * (1 + tax / 100);
+  S.settings.buyTax = tax;
   const lines = [];
   for (const r of rows) {
     let v = r.vid ? it.variants.find(x => x.id === r.vid) : it.variants.find(x => sameVariant(x, r.color, r.size));
@@ -693,7 +766,7 @@ $('#bSave').onclick = () => {
     delete S.ordered[v.id];
   }
   S.txns.push({ id: uid(), type: 'buy', ts: tsOf('bDate'), lines, supplier: $('#bSup').value.trim(), note: $('#bNote').value.trim(),
-    lot: bPt === 'lot' ? price : null });
+    lot: bPt === 'lot' ? price : null, tax });
   resetBuy(); persist(); refreshDate('bDate');
   toast(`تم حفظ الشراء — ${it.name} (${fmt(total)} قطعة)`);
 };
@@ -702,6 +775,7 @@ function resetBuy() {
   ['bItem', 'bCode', 'bLead', 'bSafety', 'bPmIn', 'bPrice', 'bSup', 'bNote', 'gColors', 'gSizes'].forEach(id => $('#' + id).value = '');
   $('#bRows').innerHTML = ''; addRow();
   $('#bCalc').innerHTML = ''; delete $('#bDate').dataset.touched;
+  $('#bTax').value = S.settings.buyTax || '';
   $$('#bPm button')[0].click(); $$('#bPt button')[0].click();
   updateBuyInfo();
 }
@@ -743,6 +817,69 @@ function pushAlerts() {
   try { Android.setAlerts(JSON.stringify(a)); } catch (e) {}
 }
 
+/* ================= EXPENSES & MONTHLY PROFIT ================= */
+const XCATS = ['إيجار', 'كهرباء', 'مياه', 'إنترنت', 'تليفون', 'مواصلات'];
+let xCat = 'مواصلات', xM = (() => { const d = new Date(); return { y: d.getFullYear(), m: d.getMonth() }; })();
+function monthRange(y, m) { return [new Date(y, m, 1).getTime(), new Date(y, m + 1, 1).getTime()]; }
+function monthFig(y, m) {
+  const [a, b] = monthRange(y, m);
+  const f = { sales: 0, cogs: 0, tax: 0, disc: 0, buys: 0, exp: 0, byCat: {}, count: 0 };
+  for (const t of S.txns) {
+    if (t.ts < a || t.ts >= b) continue;
+    if (t.type === 'sell') {
+      let sub = 0; f.count++;
+      t.lines.forEach((l, i) => { sub += l.qty * l.price; f.cogs += l.qty * (C.lineCost[t.id + ':' + i] || 0); if (l.list) f.disc += l.qty * (l.list - l.price); });
+      f.sales += sub; f.tax += taxOf(sub, t.tax);
+    } else f.buys += t.lines.reduce((s, l) => s + l.qty * l.cost, 0);
+  }
+  for (const e of S.expenses) { if (e.ts < a || e.ts >= b) continue; f.exp += e.amount; f.byCat[e.cat] = (f.byCat[e.cat] || 0) + e.amount; }
+  f.gross = f.sales - f.cogs; f.net = f.gross - f.exp;
+  return f;
+}
+function renderExp() {
+  const cats = [...XCATS, 'أخرى'];
+  $('#xCats').innerHTML = cats.map(c => `<button class="vchip ${xCat === c || (c === 'أخرى' && !XCATS.includes(xCat)) ? 'on' : ''}" data-c="${c}">${c}</button>`).join('');
+  const others = [...new Set(S.expenses.map(e => e.cat).filter(c => !XCATS.includes(c)))];
+  $('#xCatList').innerHTML = others.map(c => `<option value="${esc(c)}">`).join('');
+  $('#xMonth').textContent = new Date(xM.y, xM.m, 1).toLocaleDateString(LOC, { month: 'long', year: 'numeric' });
+  const f = monthFig(xM.y, xM.m), col = v => v >= 0 ? 'var(--grn)' : 'var(--red)';
+  const catRows = Object.entries(f.byCat).sort((a, b) => b[1] - a[1]).map(([c, v]) => `<div class="dl"><span class="mut">&nbsp;&nbsp;${esc(c)}</span><span>− ${egp(v)}</span></div>`).join('');
+  $('#xReport').innerHTML = `
+    <div class="dl"><span>المبيعات (${fmt(f.count)} عملية)</span><span>${egp(f.sales)}</span></div>
+    ${f.disc ? `<div class="dl"><span class="mut">&nbsp;&nbsp;منها خصومات</span><span class="mut">${egp(f.disc)}</span></div>` : ''}
+    <div class="dl"><span>تكلفة البضاعة المباعة</span><span>− ${egp(f.cogs)}</span></div>
+    <div class="dl b"><span>مجمل الربح</span><span style="color:${col(f.gross)}">${egp(f.gross)}</span></div>
+    <div class="dl"><span>المصروفات</span><span>− ${egp(f.exp)}</span></div>${catRows}
+    <div class="tot" style="font-size:20px"><span>صافي الربح</span><span style="color:${col(f.net)}">${egp(f.net)}</span></div>
+    <div class="hint">المبيعات بعد الخصم وبدون الضريبة.${f.tax ? ` ضريبة محصّلة على المبيعات: ${egp(f.tax)}.` : ''} مشتريات بضاعة الشهر: ${egp(f.buys)} (لا تُخصم من الربح إلا عند بيعها).</div>`;
+  const [a, b] = monthRange(xM.y, xM.m);
+  const list = S.expenses.filter(e => e.ts >= a && e.ts < b).sort((x, y) => y.ts - x.ts);
+  $('#xList').innerHTML = list.length ? `<h3>مصروفات الشهر (${list.length})</h3><div class="card" style="padding:4px 14px">` + list.map(e => `<div class="tx" data-x="${e.id}">
+      <div style="flex:none;padding-top:2px"><span class="pill p-amb">${esc(e.cat)}</span></div>
+      <div class="t"><div class="sm mut">${fdateS(e.ts)} · ${ftime(e.ts)}${e.note ? ' · ' + esc(e.note) : ''}</div>
+      <div class="txd"><button class="btn dan sm" data-xdel="${e.id}">حذف المصروف</button></div></div>
+      <div class="amt" style="color:var(--red)">${egp(e.amount)}</div></div>`).join('') + '</div>' : `<div class="empty sm">لا توجد مصروفات في هذا الشهر.</div>`;
+}
+$('#xCats').addEventListener('click', e => { const b = e.target.closest('[data-c]'); if (!b) return; xCat = b.dataset.c;
+  $('#xOtherW').style.display = xCat === 'أخرى' ? 'block' : 'none'; renderExp(); if (xCat === 'أخرى') $('#xOther').focus(); else $('#xAmt').focus(); });
+$('#xPrev').onclick = () => { xM.m--; if (xM.m < 0) { xM.m = 11; xM.y--; } renderExp(); };
+$('#xNext').onclick = () => { xM.m++; if (xM.m > 11) { xM.m = 0; xM.y++; } renderExp(); };
+$('#xSave').onclick = () => {
+  const cat = xCat === 'أخرى' ? $('#xOther').value.trim() : xCat, amount = num($('#xAmt').value);
+  if (!cat) return toast('اكتب اسم المصروف');
+  if (amount <= 0) return toast('اكتب المبلغ');
+  const ts = tsOf('xDate');
+  S.expenses.push({ id: uid(), ts, cat, amount, note: $('#xNote').value.trim() });
+  $('#xAmt').value = ''; $('#xNote').value = ''; $('#xOther').value = ''; delete $('#xDate').dataset.touched;
+  const d = new Date(ts); xM = { y: d.getFullYear(), m: d.getMonth() };
+  persist(); refreshDate('xDate'); toast(`تم حفظ مصروف ${cat}: ${egp(amount)}`);
+};
+$('#xList').addEventListener('click', e => {
+  const d = e.target.closest('[data-xdel]');
+  if (d) { if (!confirm('حذف المصروف ده؟')) return; S.expenses = S.expenses.filter(x => x.id !== d.dataset.xdel); persist(); toast('تم الحذف'); return; }
+  const t = e.target.closest('.tx'); if (t) t.classList.toggle('open');
+});
+
 /* ================= HISTORY ================= */
 let hF = 'all', hLimit = 150;
 seg('hSeg', 'f', f => { hF = f; hLimit = 150; renderHist(); });
@@ -754,18 +891,19 @@ function renderHist() {
   for (const t of tx.slice(0, hLimit)) {
     const d = ymd(t.ts);
     if (d !== lastDay) { if (lastDay) html += '</div>'; html += `<div class="day">${fdate(t.ts)}</div><div class="card" style="padding:4px 14px">`; lastDay = d; }
-    const total = t.lines.reduce((s, l) => s + l.qty * (t.type === 'buy' ? l.cost : l.price), 0);
+    let total = t.lines.reduce((s, l) => s + l.qty * (t.type === 'buy' ? l.cost : l.price), 0);
+    const tAmt = t.type === 'sell' ? taxOf(total, t.tax) : 0; total += tAmt;
     const qty = t.lines.reduce((s, l) => s + l.qty, 0);
     const names = [...new Set(t.lines.map(l => (itemById(l.itemId) || {}).name || '؟'))].join('، ');
     const many = new Set(t.lines.map(l => l.itemId)).size > 1;
     const det = t.lines.map((l, i) => { const [it, v] = findVariant(l.vid); if (!v) return ''; const pr = t.type === 'buy' ? l.cost : l.price;
-      const prof = t.type === 'sell' ? `<div class="mut">ربح ${egp(l.qty * (l.price - (C.lineCost[t.id + ':' + i] || 0)))}</div>` : '';
+      const prof = t.type === 'sell' ? `${l.disc ? `<div style="color:var(--red)">خصم ${fmt(l.disc)}% من ${fmt(l.list)}</div>` : ''}<div class="mut">ربح ${egp(l.qty * (l.price - (C.lineCost[t.id + ':' + i] || 0)))}</div>` : '';
       return `<div class="dl"><div>${many ? esc(it.name) + '<br>' : ''}${vlabel(v)}</div>
         <div style="text-align:left"><span class="ltr mut">${fmt(l.qty)} × ${fmt(pr)}</span><div><b>${egp(l.qty * pr)}</b></div>${prof}</div></div>`; }).join('');
     html += `<div class="tx" data-id="${t.id}"><div style="flex:none;padding-top:2px">${t.type === 'buy' ? '<span class="pill p-blu">شراء</span>' : '<span class="pill p-grn">بيع</span>'}</div>
       <div class="t"><div class="b" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(names)}</div>
       <div class="sm mut">${ftime(t.ts)} · ${fmt(qty)} قطعة${t.lot ? ' · لوط' : ''}${t.supplier ? ' · ' + esc(t.supplier) : ''}</div>
-      <div class="txd">${det}${t.note ? '<div class="mut">ملاحظة: ' + esc(t.note) + '</div>' : ''}<button class="btn dan sm" style="margin-top:8px" data-del="${t.id}">حذف العملية</button></div></div>
+      <div class="txd">${det}${t.tax ? `<div class="mut">${t.type === 'sell' ? `ضريبة ${fmt(t.tax)}%: ${egp(tAmt)}` : `الأسعار شاملة ضريبة ${fmt(t.tax)}%`}</div>` : ''}${t.note ? '<div class="mut">ملاحظة: ' + esc(t.note) + '</div>' : ''}<button class="btn dan sm" style="margin-top:8px" data-del="${t.id}">حذف العملية</button></div></div>
       <div class="amt" style="color:${t.type === 'buy' ? 'var(--blu)' : 'var(--grn)'}">${egp(total)}</div></div>`;
   }
   html += '</div>';
@@ -884,7 +1022,9 @@ $('#bSet').onclick = () => {
     <div class="hint">يُطبّق على كل الأصناف اللي طريقة تسعيرها "الهامش العام".</div>
     <button class="btn sec" id="tAll">تطبيق الهامش العام على كل البضاعة مرة واحدة</button>
     <label>تقريب سعر البيع لأقرب</label>
-    <select id="tRound">${[0, 1, 5, 10, 50].map(r => `<option value="${r}" ${st.round == r ? 'selected' : ''}>${r ? r + ' ج.م' : 'بدون تقريب'}</option>`).join('')}</select>
+    <select id="tRound">${RND_OPTS.map(([k, t]) => `<option value="${k}" ${rndKey() === k ? 'selected' : ''}>${t}</option>`).join('')}</select>
+    <div id="tRndC" style="display:none"><label>قرّب لأعلى لأقرب (ج.م)</label><input id="tRndStep" inputmode="decimal" value="${st.rnd.mode === 'up' ? st.rnd.v : ''}" placeholder="مثال: 0.25"></div>
+    <div class="hint">مثال "لأعلى لأقرب 0.5": ‎400.25 ← 400.5 و ‎400.6 ← 401. يُطبّق على سعر البيع المحسوب والسعر بعد الخصم.</div>
     <h3>التنبؤ والطلبات المخططة</h3>
     <div class="row"><div><label>متوسط البيع آخر (يوم)</label><input id="tFc" inputmode="numeric" value="${st.forecastDays}"></div>
       <div><label>الطلب يغطي (يوم)</label><input id="tCov" inputmode="numeric" value="${st.coverDays}"></div></div>
@@ -899,7 +1039,10 @@ $('#bSet').onclick = () => {
     <div class="sw"><span>تصدير المخزون (Excel/CSV)</span><button class="btn sec sm" id="tCsv">تصدير</button></div>
     <div class="hint">البيانات محفوظة على الموبايل. احفظ نسخة احتياطية كل فترة — بتتحفظ في مجلد التنزيلات.</div>`);
   $('#tSave').onclick = () => {
-    Object.assign(st, { margin: num($('#tMargin').value), round: num($('#tRound').value), forecastDays: Math.max(7, num($('#tFc').value) || 30),
+    const rk = $('#tRound').value;
+    let rnd = rk === 'none' ? { mode: 'none', v: 0 } : rk.startsWith('dec') ? { mode: 'dec', v: +rk.slice(3) } : rk === 'custom' ? { mode: 'up', v: num($('#tRndStep').value) } : { mode: 'up', v: +rk.slice(2) };
+    if (rnd.mode === 'up' && !(rnd.v > 0)) return toast('اكتب قيمة التقريب');
+    Object.assign(st, { margin: num($('#tMargin').value), rnd, forecastDays: Math.max(7, num($('#tFc').value) || 30),
       coverDays: num($('#tCov').value) || 30, lead: num($('#tLead').value) || 7, soonDays: num($('#tSoon').value) || 7 });
     closeModal(); persist(); toast('تم حفظ الإعدادات');
   };
@@ -909,6 +1052,8 @@ $('#bSet').onclick = () => {
     st.margin = m; S.items.forEach(it => { it.priceMode = 'global'; it.variants.forEach(v => v.price = 0); });
     closeModal(); persist(); toast('تم تطبيق الهامش على كل البضاعة');
   };
+  const rc = () => $('#tRndC').style.display = $('#tRound').value === 'custom' ? 'block' : 'none';
+  $('#tRound').onchange = rc; rc();
   $('#tExp').onclick = exportBackup;
   $('#tImp').onclick = () => $('#fileIn').click();
   $('#tCsv').onclick = exportCsv;
@@ -961,11 +1106,12 @@ function renderLists() {
   $('#colorList').innerHTML = ['أحمر', 'أسود', 'أبيض', 'أزرق', 'كحلي', 'رمادي', 'بيج', 'بني', 'أخضر', 'وردي', 'لبني', 'نبيتي', 'زيتي', 'موف', 'أوف وايت', ...[...cols].filter(c => !COLORS[c])].map(c => `<option value="${esc(c)}">`).join('');
   $('#supList').innerHTML = [...sups].map(s => `<option value="${esc(s)}">`).join('');
 }
-function renderAll() { renderStock(); renderPlan(); renderHist(); renderCart(); renderPick(); renderLists(); }
+function renderAll() { renderStock(); renderPlan(); renderHist(); renderCart(); renderPick(); renderLists(); renderExp(); }
 
 C = calc();
 addRow();
-refreshDate('sDate'); refreshDate('bDate');
+$('#bTax').value = S.settings.buyTax || '';
+refreshDate('sDate'); refreshDate('bDate'); refreshDate('xDate');
 renderAll(); pushAlerts();
 </script>
 </body>
