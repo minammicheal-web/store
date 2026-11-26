@@ -1,0 +1,335 @@
+package com.mina.store;
+
+import android.Manifest;
+import android.app.Activity;
+import android.app.KeyguardManager;
+import android.content.ContentValues;
+import android.content.Intent;
+import android.content.SharedPreferences;
+import android.content.pm.PackageManager;
+import android.content.res.Configuration;
+import android.graphics.Color;
+import android.graphics.drawable.GradientDrawable;
+import android.hardware.biometrics.BiometricManager;
+import android.hardware.biometrics.BiometricPrompt;
+import android.net.Uri;
+import android.os.Build;
+import android.os.Bundle;
+import android.os.CancellationSignal;
+import android.os.Environment;
+import android.provider.MediaStore;
+import android.view.Gravity;
+import android.view.View;
+import android.view.ViewGroup;
+import android.webkit.JavascriptInterface;
+import android.webkit.ValueCallback;
+import android.webkit.WebChromeClient;
+import android.webkit.WebResourceRequest;
+import android.webkit.WebSettings;
+import android.webkit.WebView;
+import android.webkit.WebViewClient;
+import android.widget.Button;
+import android.widget.FrameLayout;
+import android.widget.LinearLayout;
+import android.widget.TextView;
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.OutputStream;
+import java.nio.charset.StandardCharsets;
+import org.json.JSONObject;
+
+public class MainActivity extends Activity {
+    private static final int PICK = 1;
+    private static final int LOCK = 6;
+    private WebView web;
+    private ValueCallback<Uri[]> fileCallback;
+    private LinearLayout lockView;
+    private TextView lockMsg;
+    private boolean unlocked = false, authing = false;
+    private long leftAt = 0;
+    private String authPurpose = "unlock";
+
+    @Override
+    protected void onCreate(Bundle state) {
+        super.onCreate(state);
+        web = new WebView(this);
+        FrameLayout root = new FrameLayout(this);
+        root.addView(web, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        lockView = buildLockView();
+        root.addView(lockView, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        lockView.setVisibility(lockOn() ? View.VISIBLE : View.GONE);
+        setContentView(root);
+        WebSettings s = web.getSettings();
+        s.setJavaScriptEnabled(true);
+        s.setDomStorageEnabled(true);
+        s.setDatabaseEnabled(true);
+        s.setAllowFileAccess(true);
+        web.addJavascriptInterface(new Bridge(), "Android");
+
+        web.setWebViewClient(new WebViewClient() {
+            @Override
+            public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
+                Uri u = r.getUrl();
+                if ("file".equals(u.getScheme())) return false;
+                try { startActivity(new Intent(Intent.ACTION_VIEW, u)); } catch (Exception ignored) { }
+                return true;
+            }
+        });
+
+        web.setWebChromeClient(new WebChromeClient() {
+            @Override
+            public boolean onShowFileChooser(WebView v, ValueCallback<Uri[]> cb, FileChooserParams p) {
+                if (fileCallback != null) fileCallback.onReceiveValue(null);
+                fileCallback = cb;
+                Intent i = new Intent(Intent.ACTION_GET_CONTENT);
+                i.addCategory(Intent.CATEGORY_OPENABLE);
+                i.setType("*/*");
+                try {
+                    startActivityForResult(Intent.createChooser(i, "اختر ملف النسخة الاحتياطية"), PICK);
+                } catch (Exception e) {
+                    fileCallback = null;
+                    return false;
+                }
+                return true;
+            }
+        });
+
+        StockWorker.schedule(this);
+        if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(new String[]{ Manifest.permission.POST_NOTIFICATIONS }, 3);
+        }
+
+        if (state != null) web.restoreState(state);
+        else web.loadUrl("file:///android_asset/index.html");
+    }
+
+    @Override
+    protected void onActivityResult(int req, int res, Intent data) {
+        super.onActivityResult(req, res, data);
+        if (req == LOCK) {
+            authing = false;
+            if (res == RESULT_OK) authOk(); else authFailed("لم يتم الفتح.");
+            return;
+        }
+        if (req != PICK || fileCallback == null) return;
+        Uri[] out = null;
+        if (res == RESULT_OK && data != null && data.getData() != null) out = new Uri[]{ data.getData() };
+        fileCallback.onReceiveValue(out);
+        fileCallback = null;
+    }
+
+    /* ---------- fingerprint / screen-lock protection ---------- */
+
+    private SharedPreferences lockPrefs() { return getSharedPreferences("lock", MODE_PRIVATE); }
+
+    private boolean lockOn() { return lockPrefs().getBoolean("on", false); }
+
+    private boolean deviceSecure() {
+        KeyguardManager km = (KeyguardManager) getSystemService(KEYGUARD_SERVICE);
+        return km != null && km.isDeviceSecure();
+    }
+
+    private LinearLayout buildLockView() {
+        LinearLayout v = new LinearLayout(this);
+        v.setOrientation(LinearLayout.VERTICAL);
+        v.setGravity(Gravity.CENTER);
+        v.setBackgroundColor(Color.rgb(14, 21, 19));
+        v.setClickable(true);
+        TextView t = new TextView(this);
+        t.setText("المخزن مقفول");
+        t.setTextColor(Color.WHITE);
+        t.setTextSize(24);
+        t.setGravity(Gravity.CENTER);
+        v.addView(t);
+        lockMsg = new TextView(this);
+        lockMsg.setText("استخدم البصمة أو قفل الشاشة للفتح.");
+        lockMsg.setTextColor(Color.rgb(160, 178, 170));
+        lockMsg.setTextSize(15);
+        lockMsg.setGravity(Gravity.CENTER);
+        lockMsg.setPadding(48, 24, 48, 40);
+        v.addView(lockMsg);
+        Button b = new Button(this);
+        b.setText("فتح");
+        b.setAllCaps(false);
+        b.setTextSize(17);
+        b.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
+        b.setTextColor(Color.rgb(4, 32, 28));
+        GradientDrawable bg = new GradientDrawable();
+        bg.setColor(Color.rgb(45, 212, 191));
+        bg.setCornerRadius(dp(28));
+        b.setBackground(bg);
+        b.setStateListAnimator(null);
+        b.setPadding(dp(40), 0, dp(40), 0);
+        b.setMinWidth(dp(160));
+        b.setOnClickListener(x -> auth("unlock"));
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(54));
+        lp.gravity = Gravity.CENTER_HORIZONTAL;
+        v.addView(b, lp);
+        return v;
+    }
+
+    private int dp(float x) { return Math.round(x * getResources().getDisplayMetrics().density); }
+
+    private void auth(String purpose) {
+        if (authing) return;
+        authPurpose = purpose;
+        if (!deviceSecure()) {
+            if ("unlock".equals(purpose)) { authOk(); return; }
+            authFailed("فعّل البصمة أو قفل الشاشة من إعدادات الموبايل أولاً.");
+            return;
+        }
+        authing = true;
+        String title = "unlock".equals(purpose) ? "فتح المخزن" : "enable".equals(purpose) ? "تشغيل القفل" : "إيقاف القفل";
+        try {
+            if (Build.VERSION.SDK_INT >= 28) {
+                BiometricPrompt.Builder b = new BiometricPrompt.Builder(this).setTitle(title)
+                        .setSubtitle("البصمة أو الوجه أو قفل الشاشة");
+                if (Build.VERSION.SDK_INT >= 30) {
+                    b.setAllowedAuthenticators(BiometricManager.Authenticators.BIOMETRIC_WEAK | BiometricManager.Authenticators.DEVICE_CREDENTIAL);
+                } else if (Build.VERSION.SDK_INT >= 29) {
+                    b.setDeviceCredentialAllowed(true);
+                } else {
+                    b.setNegativeButton("إلغاء", getMainExecutor(), (d, w) -> { authing = false; authFailed("لم يتم الفتح."); });
+                }
+                b.build().authenticate(new CancellationSignal(), getMainExecutor(), new BiometricPrompt.AuthenticationCallback() {
+                    @Override
+                    public void onAuthenticationSucceeded(BiometricPrompt.AuthenticationResult r) { authing = false; authOk(); }
+
+                    @Override
+                    public void onAuthenticationError(int code, CharSequence msg) { authing = false; authFailed(String.valueOf(msg)); }
+                });
+            } else {
+                KeyguardManager km = (KeyguardManager) getSystemService(KEYGUARD_SERVICE);
+                Intent i = km.createConfirmDeviceCredentialIntent(title, "استخدم قفل الشاشة");
+                if (i == null) { authing = false; authOk(); return; }
+                startActivityForResult(i, LOCK);
+            }
+        } catch (Exception e) {
+            authing = false;
+            authFailed(e.getMessage() == null ? "تعذر طلب البصمة." : e.getMessage());
+        }
+    }
+
+    private void authOk() {
+        if ("enable".equals(authPurpose)) lockPrefs().edit().putBoolean("on", true).apply();
+        else if ("disable".equals(authPurpose)) lockPrefs().edit().putBoolean("on", false).apply();
+        unlocked = true;
+        lockView.setVisibility(View.GONE);
+        if (!"unlock".equals(authPurpose)) sendLock(null);
+    }
+
+    private void authFailed(String why) {
+        if ("unlock".equals(authPurpose)) { lockMsg.setText(why + "\nاضغط فتح للمحاولة مرة أخرى."); return; }
+        sendLock(why);
+    }
+
+    private void sendLock(String error) {
+        try {
+            JSONObject o = new JSONObject().put("on", lockOn()).put("available", deviceSecure());
+            if (error != null) o.put("error", error);
+            sendJs("window.onLock&&window.onLock(" + o + ")");
+        } catch (Exception ignored) { }
+    }
+
+    @Override
+    protected void onStop() {
+        super.onStop();
+        leftAt = System.currentTimeMillis();
+    }
+
+    @Override
+    protected void onStart() {
+        super.onStart();
+        if (lockOn() && leftAt > 0 && System.currentTimeMillis() - leftAt > 30000) unlocked = false;
+    }
+
+    @Override
+    public void onConfigurationChanged(Configuration c) {
+        super.onConfigurationChanged(c);
+        if (web != null) web.evaluateJavascript("window.onNight&&window.onNight(" + isNight() + ")", null);
+    }
+
+    private boolean isNight() {
+        return (getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
+    }
+
+    private void applyBars(boolean dark) {
+        int c = dark ? Color.rgb(14, 21, 19) : Color.rgb(243, 245, 244);
+        getWindow().setStatusBarColor(c);
+        getWindow().setNavigationBarColor(c);
+        View d = getWindow().getDecorView();
+        int f = d.getSystemUiVisibility();
+        int light = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | (Build.VERSION.SDK_INT >= 26 ? View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR : 0);
+        d.setSystemUiVisibility(dark ? (f & ~light) : (f | light));
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        if (lockOn() && !unlocked) { lockView.setVisibility(View.VISIBLE); auth("unlock"); }
+        else lockView.setVisibility(View.GONE);
+        if (web != null) web.evaluateJavascript("window.onResumeApp&&window.onResumeApp()", null);
+    }
+
+    private void sendJs(String code) { runOnUiThread(() -> web.evaluateJavascript(code, null)); }
+
+    @Override
+    protected void onSaveInstanceState(Bundle out) {
+        super.onSaveInstanceState(out);
+        web.saveState(out);
+    }
+
+    @Override
+    public void onBackPressed() {
+        web.evaluateJavascript("window.onBack?window.onBack():false", v -> {
+            if (!"true".equals(v)) MainActivity.super.onBackPressed();
+        });
+    }
+
+    /** Functions the page can call as Android.xxx(). */
+    private class Bridge {
+        @JavascriptInterface
+        public String saveFile(String name, String text) {
+            try {
+                byte[] bytes = text.getBytes(StandardCharsets.UTF_8);
+                if (Build.VERSION.SDK_INT >= 29) {
+                    ContentValues cv = new ContentValues();
+                    cv.put(MediaStore.Downloads.DISPLAY_NAME, name);
+                    cv.put(MediaStore.Downloads.MIME_TYPE, name.endsWith(".csv") ? "text/csv" : "application/json");
+                    cv.put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS);
+                    Uri u = getContentResolver().insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, cv);
+                    try (OutputStream o = getContentResolver().openOutputStream(u)) { o.write(bytes); }
+                    return "Downloads";
+                } else {
+                    File f = new File(getExternalFilesDir(null), name);
+                    try (FileOutputStream o = new FileOutputStream(f)) { o.write(bytes); }
+                    return f.getParent();
+                }
+            } catch (Exception e) {
+                return "";
+            }
+        }
+
+        @JavascriptInterface
+        public void setAlerts(String json) {
+            StockWorker.prefs(MainActivity.this).edit().putString("alerts", json).apply();
+        }
+
+        @JavascriptInterface
+        public String lockState() {
+            try { return new JSONObject().put("on", lockOn()).put("available", deviceSecure()).toString(); } catch (Exception e) { return "{}"; }
+        }
+
+        @JavascriptInterface
+        public void lockEnable() { runOnUiThread(() -> auth("enable")); }
+
+        @JavascriptInterface
+        public void lockDisable() { runOnUiThread(() -> auth("disable")); }
+
+        @JavascriptInterface
+        public boolean isNight() { return MainActivity.this.isNight(); }
+
+        @JavascriptInterface
+        public void setTheme(String mode) { runOnUiThread(() -> applyBars("dark".equals(mode))); }
+    }
+}
