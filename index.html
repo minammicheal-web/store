@@ -10,18 +10,27 @@
 html.dark{--bg:#0e1513;--card:#17211e;--ink:#e7efec;--mut:#93a39c;--line:#27342f;--acc:#2dd4bf;--acc-ink:#04201c;--acc2:#12302b;--red:#fb923c;--redbg:#3a2015;--amb:#fbbf24;--ambbg:#33280f;--grn:#4ade80;--grnbg:#12301d;--blu:#93b4ff;--blubg:#18233f;--sh:none}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans Arabic","Segoe UI",Tahoma,system-ui,sans-serif;font-size:15px}
-body{padding-bottom:76px}
+body{padding-bottom:104px;overflow-x:hidden}
 button,input,select,textarea{font:inherit;color:inherit}
 header{position:sticky;top:0;z-index:20;background:var(--bg);display:flex;align-items:center;gap:8px;padding:12px 14px 8px}
 header h1{flex:1;margin:0;font-size:21px}
 .ib{width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:var(--card);display:grid;place-items:center;cursor:pointer;padding:0}
 .ib svg{width:21px;height:21px;stroke:var(--ink);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 main{padding:4px 14px 20px;max-width:720px;margin:0 auto}
-nav{position:fixed;bottom:0;left:0;right:0;z-index:30;display:flex;background:var(--card);border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
-nav button{flex:1;min-width:0;border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;white-space:nowrap;color:var(--mut);padding:4px 0;position:relative;cursor:pointer}
+nav{position:fixed;bottom:calc(12px + env(safe-area-inset-bottom));left:12px;right:12px;margin:0 auto;max-width:560px;z-index:30;display:flex;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px;box-shadow:0 8px 24px rgba(0,0,0,.18),0 2px 6px rgba(0,0,0,.12)}
+html.dark nav{box-shadow:0 8px 24px rgba(0,0,0,.55),0 2px 6px rgba(0,0,0,.4)}
+nav button{flex:1;min-width:0;border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;white-space:nowrap;color:var(--mut);padding:6px 0;border-radius:999px;cursor:pointer;z-index:1;transition:color .2s}
 nav button svg{width:23px;height:23px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 nav button.on{color:var(--acc);font-weight:700}
-.bdg{position:absolute;top:0;right:calc(50% - 22px);background:var(--red);color:#fff;border-radius:10px;font-size:11px;min-width:18px;height:18px;line-height:18px;padding:0 5px;font-weight:700}
+#navInd{position:absolute;top:6px;bottom:6px;border-radius:999px;background:var(--acc2);transition:left .28s cubic-bezier(.2,0,0,1),width .28s cubic-bezier(.2,0,0,1);z-index:0}
+/* ripple */
+nav button,.btn,.tbtn,.ib,.icb,.vchip,.seg button,.selbtn,.dtbtn,.x,.lnk{position:relative;overflow:hidden}
+.rpl{position:absolute;border-radius:50%;background:currentColor;opacity:.22;transform:scale(0);pointer-events:none;animation:rpl .55s ease-out forwards}
+@keyframes rpl{to{transform:scale(1);opacity:0}}
+/* page change */
+.page.on.in-l{animation:inL .26s cubic-bezier(.2,0,0,1)}.page.on.in-r{animation:inR .26s cubic-bezier(.2,0,0,1)}
+@keyframes inL{from{opacity:.3;transform:translateX(-40px)}}@keyframes inR{from{opacity:.3;transform:translateX(40px)}}
+.bdg{position:absolute;top:1px;right:calc(50% - 24px);z-index:2;background:var(--red);color:#fff;border-radius:10px;font-size:11px;min-width:18px;height:18px;line-height:18px;padding:0 5px;font-weight:700}
 .page{display:none}.page.on{display:block}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px;box-shadow:var(--sh)}
 h2{font-size:17px;margin:4px 0 12px}
@@ -92,7 +101,7 @@ tr:last-child td{border-bottom:0}
 .sheet{background:var(--card);width:100%;max-width:720px;max-height:92vh;overflow:auto;border-radius:28px 28px 0 0;padding:10px 16px calc(20px + env(safe-area-inset-bottom))}
 .sheet::before{content:"";display:block;width:32px;height:4px;border-radius:2px;background:var(--mut);opacity:.4;margin:0 auto 12px}
 .sheet .top{display:flex;align-items:center;gap:8px;margin-bottom:6px}.sheet .top h2{flex:1;margin:0}
-#toast{position:fixed;bottom:84px;left:12px;right:12px;margin:0 auto;max-width:560px;background:var(--inv);color:var(--inv-on);padding:14px 16px;border-radius:6px;font-size:14px;line-height:20px;z-index:95;display:none;box-shadow:0 3px 6px rgba(0,0,0,.25);text-align:start}
+#toast{position:fixed;bottom:96px;left:12px;right:12px;margin:0 auto;max-width:560px;background:var(--inv);color:var(--inv-on);padding:14px 16px;border-radius:6px;font-size:14px;line-height:20px;z-index:95;display:none;box-shadow:0 3px 6px rgba(0,0,0,.25);text-align:start}
 #toast.on{display:block;animation:snk .2s}@keyframes snk{from{opacity:0;transform:translateY(12px)}}
 
 /* ---------- Material 3 components ---------- */
@@ -142,6 +151,29 @@ html.dark{--sc:#1f2b27;--sch:#2a3833;--on-sv:#bfc9c4;--inv:#dee4e1;--inv-on:#2b3
 .tp-knob{position:absolute;width:48px;height:48px;border-radius:50%;background:var(--acc);z-index:1}
 .tp-center{position:absolute;left:124px;top:124px;width:8px;height:8px;border-radius:50%;background:var(--acc)}
 .sug{position:fixed;z-index:90}
+/* ---------- tablets and wide screens ---------- */
+@media (min-width:760px){
+  header{max-width:1180px;margin:0 auto;padding:16px 24px 10px}
+  main{max-width:1180px;padding:8px 24px 24px}
+  .stats{grid-template-columns:repeat(4,1fr)}
+  #stList,#plList{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}
+  #stList .item,#plList .card{margin-bottom:0}
+  #plList h3,#stList .empty,#plList .empty{grid-column:1/-1}
+  #pg-sell.on,#pg-exp.on{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+  #pg-sell .card,#pg-exp .card{margin-bottom:0}
+  #xList{grid-column:1/-1}
+  #pg-buy>.card{max-width:780px;margin-left:auto;margin-right:auto}
+  #pg-hist{max-width:880px;margin:0 auto}
+  .modal{align-items:center}
+  .sheet{border-radius:28px;max-width:640px;max-height:88vh}
+  .sheet::before{display:none}
+  nav{max-width:680px}
+  nav button{flex-direction:row;justify-content:center;gap:8px;font-size:14px;padding:10px 0}
+  .bdg{position:static;margin-inline-start:-2px}
+  #toast{max-width:480px}
+}
+@media (min-width:1100px){#stList{grid-template-columns:repeat(3,1fr)}}
+
 .sw{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line)}
 .sw:last-child{border-bottom:0}
 .hint{font-size:12px;color:var(--mut);margin-top:4px}
@@ -224,6 +256,8 @@ html.dark{--sc:#1f2b27;--sch:#2a3833;--on-sv:#bfc9c4;--inv:#dee4e1;--inv-on:#2b3
       <div><label>الضريبة %</label><input id="bTax" inputmode="decimal" placeholder="0"></div>
     </div>
     <div id="bCalc"></div>
+    <label>طريقة الدفع</label>
+    <div class="chips" id="bPayC" style="margin-top:4px"></div>
     <div class="row">
       <div><label>المورد (اختياري)</label><input id="bSup" data-list="supList"></div>
     </div>
@@ -274,7 +308,7 @@ html.dark{--sc:#1f2b27;--sch:#2a3833;--on-sv:#bfc9c4;--inv:#dee4e1;--inv-on:#2b3
 </section>
 </main>
 
-<nav id="nav">
+<nav id="nav"><span id="navInd"></span>
   <button data-p="stock" class="on"><svg viewBox="0 0 24 24"><path d="M21 8l-9-5-9 5v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg>المخزون</button>
   <button data-p="sell"><svg viewBox="0 0 24 24"><path d="M6 6h15l-1.5 9h-12z"/><path d="M6 6L5 3H2"/><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/></svg>بيع</button>
   <button data-p="buy"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/><rect x="3" y="3" width="18" height="18" rx="4"/></svg>شراء</button>
@@ -702,10 +736,20 @@ function ac(input, onPick, opts = {}) {
 /* ================= navigation ================= */
 const TITLES = { stock: 'المخزون', sell: 'بيع', buy: 'شراء بضاعة', plan: 'الطلبات المخططة', exp: 'المصروفات والأرباح', hist: 'السجل' };
 let page = 'stock';
+const TABS = ['stock', 'sell', 'buy', 'plan', 'exp', 'hist'];
+function moveInd() {
+  const b = $(`#nav button[data-p="${page}"]`), n = $('#nav'); if (!b) return;
+  const r = b.getBoundingClientRect(), nr = n.getBoundingClientRect();
+  Object.assign($('#navInd').style, { left: r.left - nr.left - 1 + 'px', width: r.width + 'px' });
+}
+window.addEventListener('resize', moveInd);
 function go(p) {
+  const from = TABS.indexOf(page), to = TABS.indexOf(p);
   page = p;
   $$('#nav button').forEach(b => b.classList.toggle('on', b.dataset.p === p));
-  $$('.page').forEach(s => s.classList.toggle('on', s.id === 'pg-' + p));
+  $$('.page').forEach(s => { s.classList.toggle('on', s.id === 'pg-' + p); s.classList.remove('in-l', 'in-r'); s.style.transform = ''; });
+  if (from >= 0 && to >= 0 && from !== to) { const pg = $('#pg-' + p); void pg.offsetWidth; pg.classList.add(to > from ? 'in-l' : 'in-r'); }
+  moveInd(); hideSug();
   $('#ttl').textContent = TITLES[p];
   if (p === 'sell') refreshDate('sDate');
   if (p === 'buy') refreshDate('bDate');
@@ -715,6 +759,39 @@ function go(p) {
 $('#nav').addEventListener('click', e => { const b = e.target.closest('button'); if (b) go(b.dataset.p); });
 function refreshDate(id) { const el = $('#' + id); if (!el.dataset.touched) setDT(id, Date.now(), false); }
 $$('[data-now]').forEach(b => b.addEventListener('click', () => setDT(b.dataset.now, Date.now(), false)));
+
+/* ripple on tap */
+document.addEventListener('pointerdown', e => {
+  const t = e.target.closest('nav button,.btn,.tbtn,.ib,.icb,.vchip,.seg button,.selbtn,.dtbtn,.x,.lnk');
+  if (!t || t.disabled) return;
+  const r = t.getBoundingClientRect(), d = Math.max(r.width, r.height) * 2.2, sp = document.createElement('span');
+  sp.className = 'rpl'; Object.assign(sp.style, { width: d + 'px', height: d + 'px', left: e.clientX - r.left - d / 2 + 'px', top: e.clientY - r.top - d / 2 + 'px' });
+  t.appendChild(sp); setTimeout(() => sp.remove(), 600);
+});
+/* swipe right/left to move between tabs (Arabic order: the next tab is to the left, so swipe right) */
+{
+  let sx = 0, sy = 0, mode = 0, on = false, pg = null;
+  const blocked = t => dlgStack.length || $('#modal').classList.contains('on') || sugBox.style.display === 'block' ||
+    t.closest('input,textarea,select,nav,header,.acbox,.tp-dial,#toast');
+  const reset = () => { if (pg) { pg.style.transition = ''; pg.style.transform = ''; } };
+  document.addEventListener('touchstart', e => {
+    on = false; mode = 0; if (e.touches.length !== 1 || blocked(e.target)) return;
+    pg = $('#pg-' + page); sx = e.touches[0].clientX; sy = e.touches[0].clientY; on = true; pg.style.transition = 'none';
+  }, { passive: true });
+  document.addEventListener('touchmove', e => {
+    if (!on) return;
+    const dx = e.touches[0].clientX - sx, dy = e.touches[0].clientY - sy;
+    if (!mode) { if (Math.abs(dx) > 12 && Math.abs(dx) > Math.abs(dy) * 1.4) mode = 1; else if (Math.abs(dy) > 12) { on = false; reset(); return; } }
+    if (mode) { const i = TABS.indexOf(page), edge = (dx > 0 && i === TABS.length - 1) || (dx < 0 && i === 0); pg.style.transform = `translateX(${dx * (edge ? .12 : .35)}px)`; }
+  }, { passive: true });
+  document.addEventListener('touchend', e => {
+    if (!on) return; on = false; if (!mode) { reset(); return; }
+    const dx = e.changedTouches[0].clientX - sx, i = TABS.indexOf(page), nxt = dx > 0 ? i + 1 : i - 1;
+    if (Math.abs(dx) > 70 && nxt >= 0 && nxt < TABS.length) { reset(); go(TABS[nxt]); }
+    else { pg.style.transition = 'transform .22s ease'; pg.style.transform = ''; setTimeout(() => { if (pg) pg.style.transition = ''; }, 240); }
+  }, { passive: true });
+  document.addEventListener('touchcancel', () => { on = false; reset(); }, { passive: true });
+}
 
 /* ================= STOCK page ================= */
 let stF = 'all';
@@ -835,11 +912,18 @@ function addToCart() {
   $('#sItem').value = ''; sSel = null; sVar = null; renderPick(); renderCart();
   toast('تمت الإضافة للفاتورة');
 }
-let sTax = null, sNote = '';
+let sTax = null, sNote = '', sPay = null, bPay = null;
+const PAYS = ['كاش', 'فيزا', 'إنستاباي', 'تحويل بنكي'];
+const PAYI = { 'كاش': '💵', 'فيزا': '💳', 'إنستاباي': '📱', 'تحويل بنكي': '🏦' };
+const payChips = cur => PAYS.map(p => `<button type="button" class="vchip ${p === cur ? 'on' : ''}" data-pay="${p}">${PAYI[p]} ${p}</button>`).join('');
+const payPill = p => p ? `<span class="pill p-mut">${PAYI[p] || ''} ${esc(p)}</span>` : '';
+function renderBuyPay() { if (bPay == null) bPay = S.settings.buyPay || 'كاش'; $('#bPayC').innerHTML = payChips(bPay); }
+$('#bPayC').addEventListener('click', e => { const b = e.target.closest('[data-pay]'); if (!b) return; bPay = b.dataset.pay; renderBuyPay(); });
 function taxOf(sub, pct) { return Math.round(sub * (pct || 0)) / 100; }
 function renderCart() {
   if (!cart.length) { $('#sCart').innerHTML = `<div class="mut sm">الفاتورة فاضية. اختر صنف ولون وأضفه.</div>`; return; }
   if (sTax == null) sTax = S.settings.sellTax || 0;
+  if (sPay == null) sPay = S.settings.sellPay || 'كاش';
   const sub = cart.reduce((s, l) => s + l.qty * l.price, 0), disc = cart.reduce((s, l) => s + l.qty * (l.list - l.price), 0);
   $('#sCart').innerHTML = `<h2>الفاتورة</h2>` + cart.map((l, i) => { const [it, v] = findVariant(l.vid); return `<div class="ln">
       <div style="flex:1;min-width:0"><div class="b">${esc(it.name)}</div><div class="sm">${vlabel(v)}</div>
@@ -848,6 +932,7 @@ function renderCart() {
       <button class="x" data-i="${i}">×</button></div>`; }).join('') +
     `<div class="row" style="align-items:center;margin-top:10px"><label style="margin:0;flex:none">الضريبة %</label><input id="sTax" inputmode="decimal" value="${sTax || ''}" placeholder="0" style="max-width:110px"></div>
     <div id="sTot"></div>
+    <label>طريقة الدفع</label><div class="chips" id="sPayC" style="margin-top:4px">${payChips(sPay)}</div>
     <label>ملاحظات (اختياري)</label><input id="sNote" value="${esc(sNote)}">
     <button class="btn" id="sSave">حفظ البيع</button>`;
   const tot = () => { const pct = num($('#sTax').value), tx = taxOf(sub, pct);
@@ -856,6 +941,7 @@ function renderCart() {
       <div class="tot"><span>الإجمالي</span><span>${egp(sub + tx)}</span></div>`; };
   $('#sTax').oninput = () => { sTax = num($('#sTax').value); tot(); };
   $('#sNote').oninput = () => sNote = $('#sNote').value;
+  $('#sPayC').onclick = e => { const b = e.target.closest('[data-pay]'); if (!b) return; sPay = b.dataset.pay; $('#sPayC').innerHTML = payChips(sPay); };
   tot();
   $$('#sCart .x').forEach(b => b.onclick = () => { cart.splice(+b.dataset.i, 1); renderCart(); renderPick(); });
   $('#sSave').onclick = saveSale;
@@ -865,10 +951,10 @@ function saveSale() {
   for (const l of cart) if (inCart(l.vid) > C.V[l.vid].stock) return toast('الكمية أكبر من المخزون المتاح');
   const ts = tsOf('sDate'), tax = num($('#sTax').value);
   const before = new Set(C.plan.map(r => r.v.id + r.status));
-  S.txns.push({ id: uid(), type: 'sell', ts, tax, by: SY.user || '', lines: cart.map(l => ({ itemId: l.itemId, vid: l.vid, qty: l.qty, price: l.price, list: l.list, disc: l.disc })), note: sNote.trim() });
-  S.settings.sellTax = tax;
+  S.txns.push({ id: uid(), type: 'sell', ts, tax, pay: sPay, by: SY.user || '', lines: cart.map(l => ({ itemId: l.itemId, vid: l.vid, qty: l.qty, price: l.price, list: l.list, disc: l.disc })), note: sNote.trim() });
+  S.settings.sellTax = tax; S.settings.sellPay = sPay;
   const vids = cart.map(l => l.vid);
-  cart = []; sTax = null; sNote = ''; delete $('#sDate').dataset.touched;
+  cart = []; sTax = null; sNote = ''; sPay = null; delete $('#sDate').dataset.touched;
   persist(); refreshDate('sDate');
   const hit = C.plan.filter(r => vids.includes(r.v.id) && ['out', 'safety', 'rop'].includes(r.status) && !before.has(r.v.id + r.status));
   if (hit.length) toast('تم الحفظ ⚠ ' + hit.map(r => vtext(r.it, r.v)).join('، ') + ' — أُضيف للطلبات المخططة', 4500);
@@ -974,7 +1060,7 @@ $('#bSave').onclick = () => {
   }
   const tax = num($('#bTax').value);
   const unit = (bPt === 'lot' ? price / total : price) * (1 + tax / 100);
-  S.settings.buyTax = tax;
+  S.settings.buyTax = tax; S.settings.buyPay = bPay;
   const lines = [];
   for (const r of rows) {
     let v = r.vid ? it.variants.find(x => x.id === r.vid) : it.variants.find(x => sameVariant(x, r.color, r.size));
@@ -982,7 +1068,7 @@ $('#bSave').onclick = () => {
     lines.push({ itemId: it.id, vid: v.id, qty: r.qty, cost: unit });
     delete S.ordered[v.id];
   }
-  S.txns.push({ id: uid(), type: 'buy', ts: tsOf('bDate'), by: SY.user || '', lines, supplier: $('#bSup').value.trim(), note: $('#bNote').value.trim(),
+  S.txns.push({ id: uid(), type: 'buy', ts: tsOf('bDate'), pay: bPay, by: SY.user || '', lines, supplier: $('#bSup').value.trim(), note: $('#bNote').value.trim(),
     lot: bPt === 'lot' ? price : null, tax });
   resetBuy(); persist(); refreshDate('bDate');
   toast(`تم حفظ الشراء — ${it.name} (${fmt(total)} قطعة)`);
@@ -992,7 +1078,7 @@ function resetBuy() {
   ['bItem', 'bCode', 'bLead', 'bSafety', 'bPmIn', 'bPrice', 'bSup', 'bNote', 'gColors', 'gSizes'].forEach(id => $('#' + id).value = '');
   $('#bRows').innerHTML = ''; addRow();
   $('#bCalc').innerHTML = ''; delete $('#bDate').dataset.touched;
-  $('#bTax').value = S.settings.buyTax || '';
+  $('#bTax').value = S.settings.buyTax || ''; bPay = null; renderBuyPay();
   $$('#bPm button')[0].click(); $$('#bPt button')[0].click();
   updateBuyInfo();
 }
@@ -1040,13 +1126,14 @@ let xCat = 'مواصلات', xM = (() => { const d = new Date(); return { y: d.g
 function monthRange(y, m) { return [new Date(y, m, 1).getTime(), new Date(y, m + 1, 1).getTime()]; }
 function monthFig(y, m) {
   const [a, b] = monthRange(y, m);
-  const f = { sales: 0, cogs: 0, tax: 0, disc: 0, buys: 0, exp: 0, byCat: {}, count: 0 };
+  const f = { sales: 0, cogs: 0, tax: 0, disc: 0, buys: 0, exp: 0, byCat: {}, byPay: {}, count: 0 };
   for (const t of S.txns) {
     if (t.ts < a || t.ts >= b) continue;
     if (t.type === 'sell') {
       let sub = 0; f.count++;
       t.lines.forEach((l, i) => { sub += l.qty * l.price; f.cogs += l.qty * (C.lineCost[t.id + ':' + i] || 0); if (l.list) f.disc += l.qty * (l.list - l.price); });
       f.sales += sub; f.tax += taxOf(sub, t.tax);
+      const pk = t.pay || 'غير محدد'; f.byPay[pk] = (f.byPay[pk] || 0) + sub + taxOf(sub, t.tax);
     } else f.buys += t.lines.reduce((s, l) => s + l.qty * l.cost, 0);
   }
   for (const e of S.expenses) { if (e.ts < a || e.ts >= b) continue; f.exp += e.amount; f.byCat[e.cat] = (f.byCat[e.cat] || 0) + e.amount; }
@@ -1063,6 +1150,7 @@ function renderExp() {
   const catRows = Object.entries(f.byCat).sort((a, b) => b[1] - a[1]).map(([c, v]) => `<div class="dl"><span class="mut">&nbsp;&nbsp;${esc(c)}</span><span>− ${egp(v)}</span></div>`).join('');
   $('#xReport').innerHTML = `
     <div class="dl"><span>المبيعات (${fmt(f.count)} عملية)</span><span>${egp(f.sales)}</span></div>
+    ${Object.keys(f.byPay).length > 1 || (Object.keys(f.byPay)[0] || 'غير محدد') !== 'غير محدد' ? Object.entries(f.byPay).sort((a, b) => b[1] - a[1]).map(([k, v]) => `<div class="dl"><span class="mut">&nbsp;&nbsp;${PAYI[k] || ''} ${esc(k)}</span><span class="mut">${egp(v)}</span></div>`).join('') : ''}
     ${f.disc ? `<div class="dl"><span class="mut">&nbsp;&nbsp;منها خصومات</span><span class="mut">${egp(f.disc)}</span></div>` : ''}
     <div class="dl"><span>تكلفة البضاعة المباعة</span><span>− ${egp(f.cogs)}</span></div>
     <div class="dl b"><span>مجمل الربح</span><span style="color:${col(f.gross)}">${egp(f.gross)}</span></div>
@@ -1119,7 +1207,7 @@ function renderHist() {
         <div style="text-align:left"><span class="ltr mut">${fmt(l.qty)} × ${fmt(pr)}</span><div><b>${egp(l.qty * pr)}</b></div>${prof}</div></div>`; }).join('');
     html += `<div class="tx" data-id="${t.id}"><div style="flex:none;padding-top:2px">${t.type === 'buy' ? '<span class="pill p-blu">شراء</span>' : '<span class="pill p-grn">بيع</span>'}</div>
       <div class="t"><div class="b" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(names)}</div>
-      <div class="sm mut">${ftime(t.ts)} · ${fmt(qty)} قطعة${t.lot ? ' · لوط' : ''}${t.supplier ? ' · ' + esc(t.supplier) : ''}${t.by ? ' · 👤 ' + esc(t.by) : ''}</div>
+      <div class="sm mut">${ftime(t.ts)} · ${fmt(qty)} قطعة${t.lot ? ' · لوط' : ''}${t.pay ? ' · ' + PAYI[t.pay] + ' ' + esc(t.pay) : ''}${t.supplier ? ' · ' + esc(t.supplier) : ''}${t.by ? ' · 👤 ' + esc(t.by) : ''}</div>
       <div class="txd">${det}${t.tax ? `<div class="mut">${t.type === 'sell' ? `ضريبة ${fmt(t.tax)}%: ${egp(tAmt)}` : `الأسعار شاملة ضريبة ${fmt(t.tax)}%`}</div>` : ''}${t.note ? '<div class="mut">ملاحظة: ' + esc(t.note) + '</div>' : ''}<button class="btn dan sm" style="margin-top:8px" data-del="${t.id}">حذف العملية</button></div></div>
       <div class="amt" style="color:${t.type === 'buy' ? 'var(--blu)' : 'var(--grn)'}">${egp(total)}</div></div>`;
   }
@@ -1255,6 +1343,7 @@ $('#bSet').onclick = () => {
     <div class="sw"><span>حفظ نسخة احتياطية</span><button class="btn sec sm" id="tExp">حفظ</button></div>
     <div class="sw"><span>استرجاع نسخة احتياطية</span><button class="btn sec sm" id="tImp">استرجاع</button></div>
     <div class="sw"><span>تصدير المخزون (Excel/CSV)</span><button class="btn sec sm" id="tCsv">تصدير</button></div>
+    <div class="sw"><span>مسح السجلات (إعادة ضبط)</span><button class="btn dan sm" id="tReset">مسح…</button></div>
     <div class="hint">البيانات محفوظة على الموبايل. احفظ نسخة احتياطية كل فترة — بتتحفظ في مجلد التنزيلات.</div>`);
   $('#tSave').onclick = () => {
     const rk = $('#tRound').value;
@@ -1275,6 +1364,7 @@ $('#bSet').onclick = () => {
   $('#tRound').onchange = rc; rc();
   $('#tSync').onclick = () => { closeModal(); setTimeout(openSync, 50); };
   $('#tExp').onclick = exportBackup;
+  $('#tReset').onclick = openReset;
   $('#tImp').onclick = () => $('#fileIn').click();
   $('#tCsv').onclick = exportCsv;
   lockUi();
@@ -1312,6 +1402,69 @@ function lockUi(st) {
 }
 window.onLock = st => { if (st.error) toast(st.error); lockUi(st); };
 
+
+
+/* ================= reset (clear records) ================= */
+const RKINDS = [['all', 'كل العمليات (شراء + بيع + مصروفات)'], ['buy', 'سجلات الشراء'], ['sell', 'سجلات البيع'], ['exp', 'سجلات المصروفات'], ['everything', 'كل البيانات (العمليات + الأصناف)']];
+function openReset() {
+  let kind = 'all', scope = 'all', day = startOfDay(Date.now());
+  const d = mdOpen('', 'rs');
+  const inScope = ts => scope === 'all' || (ts >= day && ts < day + DAY);
+  const pick = () => ({
+    buys: ['all', 'buy', 'everything'].includes(kind) ? S.txns.filter(t => t.type === 'buy' && inScope(t.ts)) : [],
+    sells: ['all', 'sell', 'everything'].includes(kind) ? S.txns.filter(t => t.type === 'sell' && inScope(t.ts)) : [],
+    exps: ['all', 'exp', 'everything'].includes(kind) ? S.expenses.filter(e => inScope(e.ts)) : [],
+    items: kind === 'everything' && scope === 'all' ? S.items.length : 0
+  });
+  const draw = () => {
+    if (kind === 'everything' && scope === 'day') kind = 'all';
+    const r = pick(), n = r.buys.length + r.sells.length + r.exps.length + r.items;
+    const parts = [r.buys.length && `${r.buys.length} عملية شراء`, r.sells.length && `${r.sells.length} عملية بيع`, r.exps.length && `${r.exps.length} مصروف`, r.items && `${r.items} صنف`].filter(Boolean);
+    d.el.innerHTML = `<h4>مسح السجلات</h4>
+      <div class="mdd-body">
+        <div class="dp-lbl" style="padding:0">إيه اللي يتمسح؟</div>
+        ${RKINDS.filter(([k]) => k !== 'everything' || scope === 'all').map(([k, t]) => `<label class="radio"><input type="radio" name="rk" value="${k}" ${k === kind ? 'checked' : ''}><span class="rb"></span>${t}</label>`).join('')}
+        <div class="dp-lbl" style="padding:0;margin-top:10px">الفترة</div>
+        <div class="seg" style="margin-top:6px"><button type="button" data-sc="all" class="${scope === 'all' ? 'on' : ''}">كل الأيام</button><button type="button" data-sc="day" class="${scope === 'day' ? 'on' : ''}">يوم معيّن</button></div>
+        ${scope === 'day' ? `<button type="button" class="dtbtn" data-rday style="margin-top:8px"><span>${new Date(day).toLocaleDateString(LOC, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}</span>${CAL}</button>` : ''}
+        <div class="${n ? 'warn' : 'note'}" style="margin-top:14px">${n ? 'هيتمسح: ' + parts.join('، ') : 'مفيش سجلات بالاختيار ده.'}</div>
+      </div>
+      <div class="mdd-acts"><button class="tbtn" data-x>إلغاء</button><button class="tbtn dan" data-go ${n ? '' : 'disabled style="opacity:.4"'}>مسح</button></div>`;
+  };
+  draw();
+  d.el.addEventListener('change', e => { if (e.target.name === 'rk') { kind = e.target.value; draw(); } });
+  d.el.addEventListener('click', async e => {
+    const sc = e.target.closest('[data-sc]');
+    if (sc) { scope = sc.dataset.sc; draw(); return; }
+    if (e.target.closest('[data-rday]')) { const v = await mdDatePicker(day); if (v != null) { day = startOfDay(v); draw(); } return; }
+    if (e.target.closest('[data-x]')) { d.close(null); return; }
+    if (!e.target.closest('[data-go]')) return;
+    const r = pick(); if (!(r.buys.length + r.sells.length + r.exps.length + r.items)) return;
+    // would removing purchases leave any color with negative stock (because its sales stay)?
+    let neg = false;
+    if (r.buys.length && !r.sells.length) {
+      const rm = new Set(r.buys); const st = {};
+      S.txns.forEach(t => { if (rm.has(t)) return; t.lines.forEach(l => st[l.vid] = (st[l.vid] || 0) + (t.type === 'buy' ? l.qty : -l.qty)); });
+      neg = Object.values(st).some(v => v < 0);
+    }
+    const when = scope === 'all' ? 'لكل الأيام' : 'ليوم ' + new Date(day).toLocaleDateString(LOC, { day: 'numeric', month: 'long', year: 'numeric' });
+    const c = mdOpen(`<h4>تأكيد المسح</h4><div class="mdd-body">هيتمسح ${esc(RKINDS.find(k => k[0] === kind)[1])} ${when}. <b>المسح نهائي ومينفعش يترجع.</b>
+      ${neg ? '<div class="warn">تنبيه: بعض الألوان هيبقى مخزونها بالسالب، لأن مبيعاتها هتفضل موجودة.</div>' : ''}
+      ${syOn() ? '<div class="warn">المزامنة شغالة: المسح هيتم على كل موبايلات المحل.</div>' : ''}
+      <div class="note">ننصح تحفظ نسخة احتياطية الأول.</div></div>
+      <div class="mdd-acts" style="flex-wrap:wrap"><button class="tbtn" data-a="0">إلغاء</button><button class="tbtn" data-a="2">نسخة احتياطية ثم مسح</button><button class="tbtn dan" data-a="1">مسح</button></div>`);
+    c.el.addEventListener('click', ev => { const b = ev.target.closest('[data-a]'); if (b) c.close(b.dataset.a); });
+    const ans = await c.result;
+    if (ans !== '1' && ans !== '2') return;
+    if (ans === '2') exportBackup();
+    const rmT = new Set([...r.buys, ...r.sells]), rmE = new Set(r.exps);
+    S.txns = S.txns.filter(t => !rmT.has(t));
+    S.expenses = S.expenses.filter(x => !rmE.has(x));
+    if (kind === 'everything') { S.items = []; S.ordered = {}; S.seq = 0; }
+    d.close(true); closeModal(); persist();
+    toast(`تم المسح: ${[r.buys.length && r.buys.length + ' شراء', r.sells.length && r.sells.length + ' بيع', r.exps.length && r.exps.length + ' مصروف', r.items && r.items + ' صنف'].filter(Boolean).join('، ')}`, 4000);
+  });
+}
 
 /* ================= cloud sync between phones (Firebase Firestore) ================= */
 const SKEY = 'store-sync', SNAPKEY = 'store-sync-snap';
@@ -1571,10 +1724,11 @@ function renderAll(fromSync) { renderStock(); renderPlan(); renderHist(); render
 
 C = calc();
 addRow();
-$('#bTax').value = S.settings.buyTax || '';
+$('#bTax').value = S.settings.buyTax || ''; renderBuyPay();
 refreshDate('sDate'); refreshDate('bDate'); refreshDate('xDate');
 renderAll(); pushAlerts();
 $('#bSync').onclick = openSync; syUi(); scheduleSync(800);
+moveInd(); setTimeout(moveInd, 300);
 </script>
 </body>
 </html>
