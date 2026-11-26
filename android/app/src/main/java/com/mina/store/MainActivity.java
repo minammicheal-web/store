@@ -32,7 +32,12 @@ import android.widget.Button;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.TextView;
+import java.io.ByteArrayOutputStream;
 import java.io.File;
+import java.io.InputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.util.Iterator;
 import java.io.FileOutputStream;
 import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
@@ -308,6 +313,49 @@ public class MainActivity extends Activity {
             } catch (Exception e) {
                 return "";
             }
+        }
+
+        /** Network request for cloud sync. The answer comes back through window.onHttp(id, status, body). */
+        @JavascriptInterface
+        public void http(final int id, final String method, final String url, final String headers, final String body) {
+            new Thread(() -> {
+                int status = 0;
+                String text;
+                try {
+                    HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
+                    c.setConnectTimeout(15000);
+                    c.setReadTimeout(30000);
+                    c.setRequestMethod(method);
+                    JSONObject h = new JSONObject(headers == null || headers.isEmpty() ? "{}" : headers);
+                    for (Iterator<String> it = h.keys(); it.hasNext(); ) { String k = it.next(); c.setRequestProperty(k, h.getString(k)); }
+                    if (body != null && !body.isEmpty()) {
+                        c.setDoOutput(true);
+                        try (OutputStream o = c.getOutputStream()) { o.write(body.getBytes(StandardCharsets.UTF_8)); }
+                    }
+                    status = c.getResponseCode();
+                    InputStream in = status >= 400 ? c.getErrorStream() : c.getInputStream();
+                    ByteArrayOutputStream b = new ByteArrayOutputStream();
+                    if (in != null) { byte[] buf = new byte[8192]; int n; while ((n = in.read(buf)) > 0) b.write(buf, 0, n); in.close(); }
+                    text = b.toString("UTF-8");
+                } catch (Exception e) {
+                    text = String.valueOf(e.getMessage());
+                }
+                sendJs("window.onHttp&&window.onHttp(" + id + "," + status + "," + JSONObject.quote(text) + ")");
+            }).start();
+        }
+
+        @JavascriptInterface
+        public void share(String text) {
+            runOnUiThread(() -> {
+                Intent i = new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text);
+                try { startActivity(Intent.createChooser(i, "مشاركة الكود")); } catch (Exception ignored) { }
+            });
+        }
+
+        @JavascriptInterface
+        public void copy(String text) {
+            android.content.ClipboardManager cm = (android.content.ClipboardManager) getSystemService(CLIPBOARD_SERVICE);
+            if (cm != null) cm.setPrimaryClip(android.content.ClipData.newPlainText("code", text));
         }
 
         @JavascriptInterface

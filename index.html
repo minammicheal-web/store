@@ -45,9 +45,9 @@ textarea{min-height:60px;resize:vertical}
 .p-red{background:var(--redbg);color:var(--red)}.p-amb{background:var(--ambbg);color:var(--amb)}.p-grn{background:var(--grnbg);color:var(--grn)}.p-blu{background:var(--blubg);color:var(--blu)}.p-mut{background:var(--bg);color:var(--mut);border:1px solid var(--line)}
 .dot{display:inline-block;width:13px;height:13px;border-radius:50%;border:1px solid rgba(128,128,128,.45);vertical-align:-2px;margin-left:4px;flex:none}
 .ac{position:relative}
-.acbox{display:none;position:absolute;top:calc(100% + 4px);left:0;right:0;z-index:40;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.18);max-height:330px;overflow:auto}
-.aci{display:flex;gap:10px;align-items:center;padding:10px 12px;border-bottom:1px solid var(--line);cursor:pointer}
-.aci:last-child{border-bottom:0}.aci.hi,.aci:active{background:var(--acc2)}
+.acbox{display:none;position:absolute;top:calc(100% + 4px);left:0;right:0;z-index:40;background:var(--sc);border-radius:6px;box-shadow:0 2px 6px 2px rgba(0,0,0,.15),0 1px 2px rgba(0,0,0,.3);max-height:330px;overflow:auto;padding:6px 0}
+.aci{display:flex;gap:12px;align-items:center;min-height:52px;padding:8px 14px;cursor:pointer}
+.aci.hi,.aci:active{background:var(--sch)}
 .aci .nm{font-weight:700}.aci .meta{font-size:12px;color:var(--mut)}
 .aci .stk{margin-inline-start:auto;text-align:left;font-size:12px;white-space:nowrap}
 .acempty{padding:12px;color:var(--mut);font-size:14px}
@@ -89,10 +89,59 @@ tr:last-child td{border-bottom:0}
 .empty{text-align:center;color:var(--mut);padding:30px 10px}
 .modal{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.45);display:none;align-items:flex-end;justify-content:center}
 .modal.on{display:flex}
-.sheet{background:var(--card);width:100%;max-width:720px;max-height:92vh;overflow:auto;border-radius:18px 18px 0 0;padding:16px 16px calc(20px + env(safe-area-inset-bottom))}
+.sheet{background:var(--card);width:100%;max-width:720px;max-height:92vh;overflow:auto;border-radius:28px 28px 0 0;padding:10px 16px calc(20px + env(safe-area-inset-bottom))}
+.sheet::before{content:"";display:block;width:32px;height:4px;border-radius:2px;background:var(--mut);opacity:.4;margin:0 auto 12px}
 .sheet .top{display:flex;align-items:center;gap:8px;margin-bottom:6px}.sheet .top h2{flex:1;margin:0}
-#toast{position:fixed;bottom:88px;left:50%;transform:translateX(-50%);background:#14201b;color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;z-index:60;display:none;max-width:90%;text-align:center}
-html.dark #toast{background:#e7efec;color:#0e1513}
+#toast{position:fixed;bottom:84px;left:12px;right:12px;margin:0 auto;max-width:560px;background:var(--inv);color:var(--inv-on);padding:14px 16px;border-radius:6px;font-size:14px;line-height:20px;z-index:95;display:none;box-shadow:0 3px 6px rgba(0,0,0,.25);text-align:start}
+#toast.on{display:block;animation:snk .2s}@keyframes snk{from{opacity:0;transform:translateY(12px)}}
+
+/* ---------- Material 3 components ---------- */
+:root{--sc:#e9efec;--sch:#dfe7e3;--on-sv:#3f4945;--inv:#2d3230;--inv-on:#eff1ef;--inv-pri:#80d5c8;--scrim:rgba(0,0,0,.32)}
+html.dark{--sc:#1f2b27;--sch:#2a3833;--on-sv:#bfc9c4;--inv:#dee4e1;--inv-on:#2b322f;--inv-pri:#006a60;--scrim:rgba(0,0,0,.5)}
+.mdd-scrim{position:fixed;inset:0;z-index:80;background:var(--scrim);display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .18s}
+.mdd-scrim.on{opacity:1}
+.mdd{background:var(--sc);color:var(--ink);border-radius:28px;padding:24px;width:calc(100% - 48px);max-width:400px;max-height:calc(100vh - 48px);overflow:auto;box-shadow:0 4px 8px 3px rgba(0,0,0,.15),0 1px 3px rgba(0,0,0,.3);transform:scale(.92);transition:transform .18s}
+.mdd-scrim.on .mdd{transform:none}
+.mdd h4{font-size:22px;font-weight:500;margin:0 0 16px;line-height:30px}
+.mdd-body{font-size:15px;color:var(--on-sv);line-height:22px}
+.mdd-acts{display:flex;justify-content:flex-end;gap:8px;margin-top:24px}
+.tbtn{background:none;border:0;color:var(--acc);font-weight:600;font-size:15px;padding:10px 14px;border-radius:20px;cursor:pointer;min-width:64px}
+.tbtn:active{background:var(--acc2)}.tbtn.dan{color:var(--red)}
+.radio{display:flex;align-items:center;gap:14px;padding:12px 4px;font-size:16px;color:var(--ink);cursor:pointer}
+.radio input{display:none}
+.radio .rb{width:20px;height:20px;border-radius:50%;border:2px solid var(--on-sv);flex:none;display:grid;place-items:center}
+.radio input:checked+.rb{border-color:var(--acc)}
+.radio input:checked+.rb::after{content:"";width:10px;height:10px;border-radius:50%;background:var(--acc)}
+.selbtn,.dtbtn{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);cursor:pointer;text-align:start;font-size:15px}
+.selbtn svg,.dtbtn svg{width:20px;height:20px;stroke:var(--mut);fill:none;stroke-width:2;flex:none}
+.mdd.dp,.mdd.tp{padding:20px 12px 12px;max-width:340px}
+.dp-lbl{font-size:13px;color:var(--on-sv);padding:0 12px;font-weight:500}
+.dp-big{font-size:30px;padding:10px 12px 14px;border-bottom:1px solid var(--line);margin-bottom:6px}
+.dp-nav{display:flex;align-items:center;padding:4px 4px 4px 0}
+.dp-month{flex:1;font-weight:600;font-size:15px;padding:0 12px}
+.icb{width:44px;height:44px;border-radius:50%;border:0;background:none;display:grid;place-items:center;cursor:pointer}
+.icb svg{width:22px;height:22px;stroke:var(--on-sv);fill:none;stroke-width:2.2}
+.icb:active{background:var(--sch)}
+.dp-grid{display:grid;grid-template-columns:repeat(7,1fr);justify-items:center;row-gap:2px}
+.dp-wd span{font-size:13px;color:var(--on-sv);height:36px;line-height:36px}
+.dpd{width:40px;height:40px;border-radius:50%;border:0;background:none;font-size:14px;cursor:pointer;color:var(--ink)}
+.dpd.today{border:1px solid var(--acc);color:var(--acc)}
+.dpd.sel{background:var(--acc);color:var(--acc-ink);border:0}
+.tp-top{display:flex;align-items:center;justify-content:center;gap:6px;margin:18px 0 20px}
+.tp-box{width:88px;height:76px;border-radius:10px;border:0;background:var(--sch);font-size:46px;color:var(--ink);cursor:pointer;padding:0}
+.tp-box.on{background:var(--acc2);color:var(--acc)}
+.tp-colon{font-size:46px;width:20px;text-align:center}
+.tp-ampm{display:flex;flex-direction:column;border:1px solid var(--on-sv);border-radius:10px;overflow:hidden;margin-left:10px}
+.tp-ampm button{width:50px;height:38px;border:0;background:none;font-size:15px;color:var(--on-sv);cursor:pointer}
+.tp-ampm button+button{border-top:1px solid var(--on-sv)}
+.tp-ampm button.on{background:var(--acc2);color:var(--acc);font-weight:700}
+.tp-dial{position:relative;width:256px;height:256px;border-radius:50%;background:var(--sch);margin:0 auto;touch-action:none;user-select:none}
+.tp-n{position:absolute;width:48px;height:48px;line-height:48px;text-align:center;font-size:16px;color:var(--ink);pointer-events:none;z-index:2}
+.tp-n.sel{color:var(--acc-ink)}
+.tp-hand{position:absolute;left:127px;top:28px;width:2px;height:100px;background:var(--acc);transform-origin:1px 100px}
+.tp-knob{position:absolute;width:48px;height:48px;border-radius:50%;background:var(--acc);z-index:1}
+.tp-center{position:absolute;left:124px;top:124px;width:8px;height:8px;border-radius:50%;background:var(--acc)}
+.sug{position:fixed;z-index:90}
 .sw{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line)}
 .sw:last-child{border-bottom:0}
 .hint{font-size:12px;color:var(--mut);margin-top:4px}
@@ -108,6 +157,7 @@ html.dark #toast{background:#e7efec;color:#0e1513}
 <body>
 <header>
   <h1 id="ttl">المخزون</h1>
+  <button class="ib" id="bSync" aria-label="المزامنة" style="display:none"></button>
   <button class="ib" id="bSearch" aria-label="بحث"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button>
   <button class="ib" id="bSet" aria-label="الإعدادات"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
 </header>
@@ -128,7 +178,7 @@ html.dark #toast{background:#e7efec;color:#0e1513}
   <div class="card">
     <h2>تسجيل عملية بيع</h2>
     <label>التاريخ والوقت</label>
-    <div class="row"><input type="datetime-local" id="sDate"><button class="btn sec sm" style="flex:none" data-now="sDate">الآن</button></div>
+    <div class="row"><input type="hidden" id="sDate"><button type="button" class="dtbtn" data-dt="sDate"></button><button class="btn sec sm" style="flex:none" data-now="sDate">الآن</button></div>
     <label>الصنف</label>
     <div class="ac"><input id="sItem" placeholder="اكتب اسم الصنف أو الكود…" autocomplete="off"></div>
     <div id="sPick"></div>
@@ -141,7 +191,7 @@ html.dark #toast{background:#e7efec;color:#0e1513}
   <div class="card">
     <h2>تسجيل شراء بضاعة</h2>
     <label>التاريخ والوقت</label>
-    <div class="row"><input type="datetime-local" id="bDate"><button class="btn sec sm" style="flex:none" data-now="bDate">الآن</button></div>
+    <div class="row"><input type="hidden" id="bDate"><button type="button" class="dtbtn" data-dt="bDate"></button><button class="btn sec sm" style="flex:none" data-now="bDate">الآن</button></div>
     <label>اسم الصنف</label>
     <div class="ac"><input id="bItem" placeholder="اكتب اسم الصنف…" autocomplete="off"></div>
     <div id="bInfo"></div>
@@ -159,7 +209,7 @@ html.dark #toast{background:#e7efec;color:#0e1513}
 
     <h3>الألوان والمقاسات والكميات</h3>
     <div class="row">
-      <div><label>ألوان (افصل بفاصلة)</label><input id="gColors" placeholder="أحمر، أسود، كحلي" list="colorList"></div>
+      <div><label>ألوان (افصل بفاصلة)</label><input id="gColors" placeholder="أحمر، أسود، كحلي" data-list="colorList" data-multi="1" autocomplete="off"></div>
       <div><label>مقاسات (اختياري)</label><input id="gSizes" placeholder="S، M، L"></div>
     </div>
     <button class="btn sec" id="gMake" style="margin-top:8px">إنشاء الصفوف</button>
@@ -175,7 +225,7 @@ html.dark #toast{background:#e7efec;color:#0e1513}
     </div>
     <div id="bCalc"></div>
     <div class="row">
-      <div><label>المورد (اختياري)</label><input id="bSup" list="supList"></div>
+      <div><label>المورد (اختياري)</label><input id="bSup" data-list="supList"></div>
     </div>
     <label>ملاحظات (اختياري)</label>
     <input id="bNote">
@@ -193,10 +243,10 @@ html.dark #toast{background:#e7efec;color:#0e1513}
   <div class="card">
     <h2>إضافة مصروف</h2>
     <label>التاريخ والوقت</label>
-    <div class="row"><input type="datetime-local" id="xDate"><button class="btn sec sm" style="flex:none" data-now="xDate">الآن</button></div>
+    <div class="row"><input type="hidden" id="xDate"><button type="button" class="dtbtn" data-dt="xDate"></button><button class="btn sec sm" style="flex:none" data-now="xDate">الآن</button></div>
     <label>نوع المصروف</label>
     <div class="chips" id="xCats"></div>
-    <div id="xOtherW" style="display:none"><label>اسم المصروف</label><input id="xOther" placeholder="مثال: صيانة، شنط، دعاية" list="xCatList"></div>
+    <div id="xOtherW" style="display:none"><label>اسم المصروف</label><input id="xOther" placeholder="مثال: صيانة، شنط، دعاية" data-list="xCatList"></div>
     <div class="row">
       <div><label>المبلغ (ج.م)</label><input id="xAmt" inputmode="decimal"></div>
       <div><label>ملاحظة (اختياري)</label><input id="xNote"></div>
@@ -268,7 +318,7 @@ let S = load();
 let C = null; // computed figures
 function persist() {
   try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { toast('تعذر الحفظ: ' + e.message); }
-  C = calc(); pushAlerts(); renderAll();
+  C = calc(); pushAlerts(); renderAll(); scheduleSync();
 }
 
 /* ================= helpers ================= */
@@ -297,7 +347,175 @@ function fdateS(ts) { return new Date(ts).toLocaleDateString(LOC, { day: 'numeri
 function ftime(ts) { return new Date(ts).toLocaleTimeString(LOC, { hour: 'numeric', minute: '2-digit' }); }
 function startOfDay(ts) { const d = new Date(ts); d.setHours(0, 0, 0, 0); return d.getTime(); }
 let toastT;
-function toast(m, ms = 2600) { const t = $('#toast'); t.textContent = m; t.style.display = 'block'; clearTimeout(toastT); toastT = setTimeout(() => t.style.display = 'none', ms); }
+function toast(m, ms = 2800) { const t = $('#toast'); t.textContent = m; t.classList.remove('on'); void t.offsetWidth; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), ms); }
+
+/* ================= Material dialogs, pickers and menus ================= */
+const dlgStack = [];
+const CHEV = d => `<svg viewBox="0 0 24 24"><path d="${d > 0 ? 'M15 6l-6 6 6 6' : 'M9 6l6 6-6 6'}"/></svg>`;
+function mdOpen(html, cls = '') {
+  const scrim = document.createElement('div'); scrim.className = 'mdd-scrim';
+  scrim.innerHTML = `<div class="mdd ${cls}" role="dialog">${html}</div>`;
+  document.body.appendChild(scrim);
+  requestAnimationFrame(() => scrim.classList.add('on'));
+  let done, closed = false;
+  const result = new Promise(r => done = r);
+  const close = v => {
+    if (closed) return; closed = true;
+    const i = dlgStack.indexOf(back); if (i >= 0) dlgStack.splice(i, 1);
+    scrim.classList.remove('on'); setTimeout(() => scrim.remove(), 180); done(v);
+  };
+  const back = () => close(null);
+  dlgStack.push(back);
+  scrim.addEventListener('click', e => { if (e.target === scrim) close(null); });
+  return { el: scrim.firstElementChild, close, result };
+}
+function mdConfirm(text, { title = '', ok = 'موافق', cancel = 'إلغاء', danger = false } = {}) {
+  const d = mdOpen(`${title ? `<h4>${title}</h4>` : ''}<div class="mdd-body">${text}</div>
+    <div class="mdd-acts"><button class="tbtn" data-a="0">${cancel}</button><button class="tbtn ${danger ? 'dan' : ''}" data-a="1">${ok}</button></div>`);
+  d.el.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (b) d.close(b.dataset.a === '1'); });
+  return d.result.then(v => !!v);
+}
+function mdAlert(text, title = '') {
+  const d = mdOpen(`${title ? `<h4>${title}</h4>` : ''}<div class="mdd-body">${text}</div><div class="mdd-acts"><button class="tbtn" data-a>حسنًا</button></div>`);
+  d.el.querySelector('[data-a]').onclick = () => d.close(true);
+  return d.result;
+}
+/* option list (replaces the phone's own drop-down) */
+function mdSelect(sel, title) {
+  sel.style.display = 'none';
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'selbtn'; sel.after(b);
+  const upd = () => b.innerHTML = `<span>${esc((sel.options[sel.selectedIndex] || {}).text || '')}</span><svg viewBox="0 0 24 24"><path d="M7 10l5 5 5-5"/></svg>`;
+  upd();
+  b.onclick = () => {
+    const d = mdOpen(`<h4>${title}</h4><div class="mdd-body">${[...sel.options].map((o, i) =>
+      `<label class="radio"><input type="radio" name="r" value="${i}" ${i === sel.selectedIndex ? 'checked' : ''}><span class="rb"></span>${esc(o.text)}</label>`).join('')}</div>
+      <div class="mdd-acts"><button class="tbtn" data-x>إلغاء</button></div>`);
+    d.el.addEventListener('change', e => { sel.selectedIndex = +e.target.value; upd(); sel.dispatchEvent(new Event('change')); setTimeout(() => d.close(true), 160); });
+    d.el.querySelector('[data-x]').onclick = () => d.close(null);
+  };
+}
+/* date picker (calendar) */
+const WD = ['س', 'ح', 'ن', 'ث', 'ر', 'خ', 'ج'];
+function mdDatePicker(ts) {
+  let sel = new Date(ts), view = new Date(sel.getFullYear(), sel.getMonth(), 1);
+  const d = mdOpen('', 'dp');
+  const draw = () => {
+    const y = view.getFullYear(), m = view.getMonth(), off = (new Date(y, m, 1).getDay() + 1) % 7, n = new Date(y, m + 1, 0).getDate(), t = new Date();
+    let cells = '<span></span>'.repeat(off);
+    for (let i = 1; i <= n; i++) {
+      const isT = t.getFullYear() === y && t.getMonth() === m && t.getDate() === i, isS = sel.getFullYear() === y && sel.getMonth() === m && sel.getDate() === i;
+      cells += `<button class="dpd ${isS ? 'sel' : isT ? 'today' : ''}" data-d="${i}">${i}</button>`;
+    }
+    d.el.innerHTML = `<div class="dp-lbl">اختر التاريخ</div>
+      <div class="dp-big">${sel.toLocaleDateString(LOC, { weekday: 'short', day: 'numeric', month: 'short' })}</div>
+      <div class="dp-nav"><span class="dp-month">${view.toLocaleDateString(LOC, { month: 'long', year: 'numeric' })}</span>
+        <button class="icb" data-nav="-1" aria-label="الشهر السابق">${CHEV(-1)}</button><button class="icb" data-nav="1" aria-label="الشهر التالي">${CHEV(1)}</button></div>
+      <div class="dp-grid dp-wd">${WD.map(w => `<span>${w}</span>`).join('')}</div>
+      <div class="dp-grid">${cells}</div>
+      <div class="mdd-acts" style="margin-top:12px"><button class="tbtn" data-x>إلغاء</button><button class="tbtn" data-ok>التالي</button></div>`;
+  };
+  draw();
+  d.el.addEventListener('click', e => {
+    const nav = e.target.closest('[data-nav]'), day = e.target.closest('[data-d]');
+    if (nav) { view.setMonth(view.getMonth() + +nav.dataset.nav); draw(); }
+    else if (day) { sel = new Date(view.getFullYear(), view.getMonth(), +day.dataset.d, sel.getHours(), sel.getMinutes()); draw(); }
+    else if (e.target.closest('[data-x]')) d.close(null);
+    else if (e.target.closest('[data-ok]')) d.close(sel.getTime());
+  });
+  return d.result;
+}
+/* time picker (clock dial) */
+function mdTimePicker(ts) {
+  const base = new Date(ts); let h = base.getHours(), mi = base.getMinutes(), mode = 'h', drag = false;
+  const d = mdOpen(`<div class="dp-lbl">اختر الوقت</div>
+    <div class="tp-top" dir="ltr"><button class="tp-box" data-m="h"></button><span class="tp-colon">:</span><button class="tp-box" data-m="m"></button>
+      <div class="tp-ampm"><button data-ap="0">ص</button><button data-ap="1">م</button></div></div>
+    <div class="tp-dial" dir="ltr"><div class="tp-hand"></div><div class="tp-knob"></div><div class="tp-center"></div><div class="tp-nums"></div></div>
+    <div class="mdd-acts" style="margin-top:16px"><button class="tbtn" data-x>إلغاء</button><button class="tbtn" data-ok>موافق</button></div>`, 'tp');
+  const el = d.el, dial = $('.tp-dial', el), R = 100, CX = 128;
+  const pos = deg => [CX + R * Math.sin(deg * Math.PI / 180), CX - R * Math.cos(deg * Math.PI / 180)];
+  const draw = () => {
+    const h12 = h % 12 || 12;
+    $$('.tp-box', el)[0].textContent = h12; $$('.tp-box', el)[1].textContent = p2(mi);
+    $$('.tp-box', el).forEach(b => b.classList.toggle('on', b.dataset.m === mode));
+    $$('.tp-ampm button', el).forEach(b => b.classList.toggle('on', +b.dataset.ap === (h >= 12 ? 1 : 0)));
+    const ang = mode === 'h' ? (h % 12) * 30 : mi * 6;
+    let nums = '';
+    for (let i = 0; i < 12; i++) {
+      const v = mode === 'h' ? (i || 12) : i * 5, [x, y] = pos(i * 30);
+      const on = mode === 'h' ? (h % 12) === i : mi === i * 5;
+      nums += `<span class="tp-n ${on ? 'sel' : ''}" style="left:${x - 24}px;top:${y - 24}px">${mode === 'h' ? v : p2(v)}</span>`;
+    }
+    $('.tp-nums', el).innerHTML = nums;
+    $('.tp-hand', el).style.transform = `rotate(${ang}deg)`;
+    const [kx, ky] = pos(ang); Object.assign($('.tp-knob', el).style, { left: kx - 24 + 'px', top: ky - 24 + 'px' });
+  };
+  const setFrom = e => {
+    const r = dial.getBoundingClientRect(), x = e.clientX - r.left - r.width / 2, y = e.clientY - r.top - r.height / 2;
+    let a = Math.atan2(x, -y) * 180 / Math.PI; if (a < 0) a += 360;
+    if (mode === 'h') { const v = Math.round(a / 30) % 12; h = (h >= 12 ? 12 : 0) + v; } else mi = Math.round(a / 6) % 60;
+    draw();
+  };
+  dial.addEventListener('pointerdown', e => { drag = true; dial.setPointerCapture(e.pointerId); setFrom(e); });
+  dial.addEventListener('pointermove', e => { if (drag) setFrom(e); });
+  dial.addEventListener('pointerup', () => { drag = false; if (mode === 'h') { mode = 'm'; setTimeout(draw, 150); } });
+  el.addEventListener('click', e => {
+    const m = e.target.closest('[data-m]'), ap = e.target.closest('[data-ap]');
+    if (m) { mode = m.dataset.m; draw(); }
+    else if (ap) { const pm = ap.dataset.ap === '1'; if (pm && h < 12) h += 12; if (!pm && h >= 12) h -= 12; draw(); }
+    else if (e.target.closest('[data-x]')) d.close(null);
+    else if (e.target.closest('[data-ok]')) { const t = new Date(base); t.setHours(h, mi, 0, 0); d.close(t.getTime()); }
+  });
+  draw();
+  return d.result;
+}
+/* date + time field */
+const CAL = '<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>';
+function setDT(id, ts, touched) {
+  const el = $('#' + id); el.value = dtLocal(ts);
+  if (touched) el.dataset.touched = '1'; else delete el.dataset.touched;
+  const b = $(`[data-dt="${id}"]`);
+  if (b) b.innerHTML = `<span>${new Date(ts).toLocaleDateString(LOC, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })} · ${ftime(ts)}</span>${CAL}`;
+}
+document.addEventListener('click', async e => {
+  const b = e.target.closest('[data-dt]'); if (!b) return;
+  const id = b.dataset.dt, cur = parseLocal($('#' + id).value);
+  const day = await mdDatePicker(cur); if (day == null) return;
+  const t = await mdTimePicker(day); if (t == null) return;
+  setDT(id, t, true);
+});
+/* suggestion menu for simple text fields (colors, suppliers, expense names) */
+const sugBox = document.createElement('div'); sugBox.className = 'acbox sug'; document.body.appendChild(sugBox);
+let sugIn = null, sugList = [];
+function sugToken(i) { if (!i.dataset.multi) return i.value; const p = i.value.split(/[,،؛;]/); return p[p.length - 1]; }
+function showSug(i) {
+  sugIn = i;
+  const dl = document.getElementById(i.dataset.list); if (!dl) return;
+  const q = norm(sugToken(i)), taken = i.dataset.multi ? i.value.split(/[,،؛;]/).slice(0, -1).map(norm) : [];
+  sugList = [...dl.options].map(o => o.value).filter(v => v && !taken.includes(norm(v)) && norm(v) !== q && (!q || norm(v).includes(q)))
+    .sort((a, b) => (norm(b).startsWith(q) ? 1 : 0) - (norm(a).startsWith(q) ? 1 : 0)).slice(0, 8);
+  if (!sugList.length) { hideSug(); return; }
+  const isColor = i.dataset.list === 'colorList';
+  sugBox.innerHTML = sugList.map((v, k) => `<div class="aci" data-k="${k}">${isColor ? dot(v) : ''}<span>${esc(v)}</span></div>`).join('');
+  const r = i.getBoundingClientRect(), below = window.innerHeight - r.bottom > 220;
+  Object.assign(sugBox.style, { display: 'block', left: r.left + 'px', width: Math.max(r.width, 170) + 'px', right: 'auto',
+    top: below ? r.bottom + 4 + 'px' : 'auto', bottom: below ? 'auto' : window.innerHeight - r.top + 4 + 'px' });
+  if (r.left + Math.max(r.width, 170) > window.innerWidth) sugBox.style.left = window.innerWidth - Math.max(r.width, 170) - 8 + 'px';
+}
+function hideSug() { sugBox.style.display = 'none'; }
+document.addEventListener('focusin', e => { if (e.target.dataset && e.target.dataset.list) showSug(e.target); });
+document.addEventListener('input', e => { if (e.target.dataset && e.target.dataset.list) showSug(e.target); });
+document.addEventListener('focusout', e => { if (e.target === sugIn) setTimeout(() => { if (document.activeElement !== sugIn) hideSug(); }, 200); });
+document.addEventListener('scroll', e => { if (sugBox.style.display === 'block' && !sugBox.contains(e.target)) hideSug(); }, true);
+sugBox.addEventListener('mousedown', e => e.preventDefault());
+sugBox.addEventListener('click', e => {
+  const it = e.target.closest('[data-k]'); if (!it || !sugIn) return;
+  const v = sugList[+it.dataset.k];
+  if (sugIn.dataset.multi) { const p = sugIn.value.split(/[,،؛;]/).map(x => x.trim()); p[p.length - 1] = v; sugIn.value = p.filter(Boolean).join('، ') + '، '; }
+  else sugIn.value = v;
+  sugIn.dispatchEvent(new Event('input', { bubbles: true }));
+  if (!sugIn.dataset.multi) hideSug();
+});
 
 const COLORS = { 'احمر': '#d42a2a', 'ازرق': '#1f5fd1', 'اسود': '#111', 'ابيض': '#fff', 'اخضر': '#1e9e4a', 'اصفر': '#f2c919', 'رمادي': '#8a8f94', 'رصاصي': '#8a8f94',
   'بني': '#7a4a24', 'بيج': '#dcc9a6', 'كحلي': '#1c2a4f', 'وردي': '#f19cbb', 'بمبي': '#f19cbb', 'روز': '#f3b6c6', 'بنفسجي': '#7c3aed', 'موف': '#a17bc9',
@@ -495,9 +713,8 @@ function go(p) {
   window.scrollTo(0, 0);
 }
 $('#nav').addEventListener('click', e => { const b = e.target.closest('button'); if (b) go(b.dataset.p); });
-function refreshDate(id) { const el = $('#' + id); if (!el.dataset.touched) el.value = dtLocal(Date.now()); }
-$$('[data-now]').forEach(b => b.addEventListener('click', () => { const el = $('#' + b.dataset.now); el.value = dtLocal(Date.now()); delete el.dataset.touched; }));
-['sDate', 'bDate', 'xDate'].forEach(id => $('#' + id).addEventListener('change', e => e.target.dataset.touched = '1'));
+function refreshDate(id) { const el = $('#' + id); if (!el.dataset.touched) setDT(id, Date.now(), false); }
+$$('[data-now]').forEach(b => b.addEventListener('click', () => setDT(b.dataset.now, Date.now(), false)));
 
 /* ================= STOCK page ================= */
 let stF = 'all';
@@ -648,7 +865,7 @@ function saveSale() {
   for (const l of cart) if (inCart(l.vid) > C.V[l.vid].stock) return toast('الكمية أكبر من المخزون المتاح');
   const ts = tsOf('sDate'), tax = num($('#sTax').value);
   const before = new Set(C.plan.map(r => r.v.id + r.status));
-  S.txns.push({ id: uid(), type: 'sell', ts, tax, lines: cart.map(l => ({ itemId: l.itemId, vid: l.vid, qty: l.qty, price: l.price, list: l.list, disc: l.disc })), note: sNote.trim() });
+  S.txns.push({ id: uid(), type: 'sell', ts, tax, by: SY.user || '', lines: cart.map(l => ({ itemId: l.itemId, vid: l.vid, qty: l.qty, price: l.price, list: l.list, disc: l.disc })), note: sNote.trim() });
   S.settings.sellTax = tax;
   const vids = cart.map(l => l.vid);
   cart = []; sTax = null; sNote = ''; delete $('#sDate').dataset.touched;
@@ -690,7 +907,7 @@ function addRow(v) {
     d.innerHTML = `<div class="fix">${dot(v.color)}${esc(v.color || 'بدون لون')}</div><div class="fix ltr">${esc(v.size || '—')}</div>
       <input class="q" inputmode="numeric" placeholder="0"><button class="x" title="إخفاء">×</button>`;
   } else {
-    d.innerHTML = `<input class="c" placeholder="اللون" list="colorList"><input class="s" placeholder="المقاس"><input class="q" inputmode="numeric" placeholder="0"><button class="x">×</button>`;
+    d.innerHTML = `<input class="c" placeholder="اللون" data-list="colorList"><input class="s" placeholder="المقاس"><input class="q" inputmode="numeric" placeholder="0"><button class="x">×</button>`;
   }
   d.querySelector('.x').onclick = () => { d.remove(); updateCalc(); };
   $('#bRows').appendChild(d);
@@ -765,7 +982,7 @@ $('#bSave').onclick = () => {
     lines.push({ itemId: it.id, vid: v.id, qty: r.qty, cost: unit });
     delete S.ordered[v.id];
   }
-  S.txns.push({ id: uid(), type: 'buy', ts: tsOf('bDate'), lines, supplier: $('#bSup').value.trim(), note: $('#bNote').value.trim(),
+  S.txns.push({ id: uid(), type: 'buy', ts: tsOf('bDate'), by: SY.user || '', lines, supplier: $('#bSup').value.trim(), note: $('#bNote').value.trim(),
     lot: bPt === 'lot' ? price : null, tax });
   resetBuy(); persist(); refreshDate('bDate');
   toast(`تم حفظ الشراء — ${it.name} (${fmt(total)} قطعة)`);
@@ -856,7 +1073,7 @@ function renderExp() {
   const list = S.expenses.filter(e => e.ts >= a && e.ts < b).sort((x, y) => y.ts - x.ts);
   $('#xList').innerHTML = list.length ? `<h3>مصروفات الشهر (${list.length})</h3><div class="card" style="padding:4px 14px">` + list.map(e => `<div class="tx" data-x="${e.id}">
       <div style="flex:none;padding-top:2px"><span class="pill p-amb">${esc(e.cat)}</span></div>
-      <div class="t"><div class="sm mut">${fdateS(e.ts)} · ${ftime(e.ts)}${e.note ? ' · ' + esc(e.note) : ''}</div>
+      <div class="t"><div class="sm mut">${fdateS(e.ts)} · ${ftime(e.ts)}${e.note ? ' · ' + esc(e.note) : ''}${e.by ? ' · 👤 ' + esc(e.by) : ''}</div>
       <div class="txd"><button class="btn dan sm" data-xdel="${e.id}">حذف المصروف</button></div></div>
       <div class="amt" style="color:var(--red)">${egp(e.amount)}</div></div>`).join('') + '</div>' : `<div class="empty sm">لا توجد مصروفات في هذا الشهر.</div>`;
 }
@@ -869,14 +1086,14 @@ $('#xSave').onclick = () => {
   if (!cat) return toast('اكتب اسم المصروف');
   if (amount <= 0) return toast('اكتب المبلغ');
   const ts = tsOf('xDate');
-  S.expenses.push({ id: uid(), ts, cat, amount, note: $('#xNote').value.trim() });
+  S.expenses.push({ id: uid(), ts, cat, amount, by: SY.user || '', note: $('#xNote').value.trim() });
   $('#xAmt').value = ''; $('#xNote').value = ''; $('#xOther').value = ''; delete $('#xDate').dataset.touched;
   const d = new Date(ts); xM = { y: d.getFullYear(), m: d.getMonth() };
   persist(); refreshDate('xDate'); toast(`تم حفظ مصروف ${cat}: ${egp(amount)}`);
 };
 $('#xList').addEventListener('click', e => {
   const d = e.target.closest('[data-xdel]');
-  if (d) { if (!confirm('حذف المصروف ده؟')) return; S.expenses = S.expenses.filter(x => x.id !== d.dataset.xdel); persist(); toast('تم الحذف'); return; }
+  if (d) { mdConfirm('هيتشال من حساب الشهر.', { title: 'حذف المصروف؟', ok: 'حذف', danger: true }).then(ok => { if (!ok) return; S.expenses = S.expenses.filter(x => x.id !== d.dataset.xdel); persist(); toast('تم الحذف'); }); return; }
   const t = e.target.closest('.tx'); if (t) t.classList.toggle('open');
 });
 
@@ -902,7 +1119,7 @@ function renderHist() {
         <div style="text-align:left"><span class="ltr mut">${fmt(l.qty)} × ${fmt(pr)}</span><div><b>${egp(l.qty * pr)}</b></div>${prof}</div></div>`; }).join('');
     html += `<div class="tx" data-id="${t.id}"><div style="flex:none;padding-top:2px">${t.type === 'buy' ? '<span class="pill p-blu">شراء</span>' : '<span class="pill p-grn">بيع</span>'}</div>
       <div class="t"><div class="b" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(names)}</div>
-      <div class="sm mut">${ftime(t.ts)} · ${fmt(qty)} قطعة${t.lot ? ' · لوط' : ''}${t.supplier ? ' · ' + esc(t.supplier) : ''}</div>
+      <div class="sm mut">${ftime(t.ts)} · ${fmt(qty)} قطعة${t.lot ? ' · لوط' : ''}${t.supplier ? ' · ' + esc(t.supplier) : ''}${t.by ? ' · 👤 ' + esc(t.by) : ''}</div>
       <div class="txd">${det}${t.tax ? `<div class="mut">${t.type === 'sell' ? `ضريبة ${fmt(t.tax)}%: ${egp(tAmt)}` : `الأسعار شاملة ضريبة ${fmt(t.tax)}%`}</div>` : ''}${t.note ? '<div class="mut">ملاحظة: ' + esc(t.note) + '</div>' : ''}<button class="btn dan sm" style="margin-top:8px" data-del="${t.id}">حذف العملية</button></div></div>
       <div class="amt" style="color:${t.type === 'buy' ? 'var(--blu)' : 'var(--grn)'}">${egp(total)}</div></div>`;
   }
@@ -918,8 +1135,8 @@ $('#hList').addEventListener('click', e => {
     if (t.type === 'buy') {
       for (const l of t.lines) { const left = C.V[l.vid] ? C.V[l.vid].stock - l.qty : 0; if (left < 0) return toast('لا يمكن الحذف: جزء من البضاعة دي اتباع بالفعل'); }
     }
-    if (!confirm('حذف العملية دي؟ المخزون هيتعدل تلقائيًا.')) return;
-    S.txns = S.txns.filter(x => x !== t); persist(); toast('تم الحذف');
+    mdConfirm('المخزون هيتعدل تلقائيًا.', { title: 'حذف العملية؟', ok: 'حذف', danger: true }).then(ok => { if (!ok) return;
+      S.txns = S.txns.filter(x => x !== t); persist(); toast('تم الحذف'); });
     return;
   }
   const tx = e.target.closest('.tx'); if (tx) tx.classList.toggle('open');
@@ -930,7 +1147,7 @@ function openModal(html, tall) { $('#sheet').innerHTML = html; $('#sheet').class
 function closeModal() { $('#modal').classList.remove('on'); $('#sheet').innerHTML = ''; }
 $('#modal').addEventListener('click', e => { if (e.target.id === 'modal' || e.target.closest('[data-close]')) closeModal(); });
 const closeBtn = '<button class="ib" data-close aria-label="إغلاق"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>';
-window.onBack = () => { if ($('#modal').classList.contains('on')) { closeModal(); return true; } if (page !== 'stock') { go('stock'); return true; } return false; };
+window.onBack = () => { if (dlgStack.length) { dlgStack[dlgStack.length - 1](); return true; } if (sugBox.style.display === 'block') { hideSug(); return true; } if ($('#modal').classList.contains('on')) { closeModal(); return true; } if (page !== 'stock') { go('stock'); return true; } return false; };
 
 /* ================= search ================= */
 $('#bSearch').onclick = () => {
@@ -960,7 +1177,7 @@ function editItem(it) {
   let pm = it.priceMode;
   const vbox = (v, isNew) => { const r = v && C.V[v.id] || { stock: 0 }; return `<div class="ev" ${isNew ? 'data-new="1"' : `data-v="${v.id}"`}>
     <div class="cap"><span>${isNew ? 'لون/مقاس جديد' : `<span class="ltr">${esc(v.serial)}</span> · المخزون ${fmt(r.stock)}`}</span><button class="x" ${isNew ? '' : `data-dv="${v.id}"`}>×</button></div>
-    <div class="g"><div><label>اللون</label><input class="ec" value="${esc(v ? v.color : '')}" list="colorList"></div>
+    <div class="g"><div><label>اللون</label><input class="ec" value="${esc(v ? v.color : '')}" data-list="colorList"></div>
       <div><label>المقاس</label><input class="es" value="${esc(v ? v.size : '')}"></div>
       <div><label>حد الأمان</label><input class="ef" inputmode="numeric" placeholder="0" value="${v ? (v.safety || '') : (it.safety || '')}"></div>
       <div><label>سعر خاص (اختياري)</label><input class="ep" inputmode="decimal" placeholder="تلقائي" value="${v && v.price ? v.price : ''}"></div></div></div>`; };
@@ -1008,8 +1225,8 @@ function editItem(it) {
   };
   $('#eDel').onclick = () => {
     if (it.variants.some(v => usedVariant(v.id))) return toast('الصنف ده عليه عمليات شراء/بيع — احذفها من السجل الأول');
-    if (!confirm('حذف الصنف نهائيًا؟')) return;
-    S.items = S.items.filter(x => x !== it); closeModal(); persist(); toast('تم حذف الصنف');
+    mdConfirm(`«${esc(it.name)}» هيتشال نهائيًا.`, { title: 'حذف الصنف؟', ok: 'حذف', danger: true }).then(ok => { if (!ok) return;
+      S.items = S.items.filter(x => x !== it); closeModal(); persist(); toast('تم حذف الصنف'); });
   };
 }
 
@@ -1032,7 +1249,8 @@ $('#bSet').onclick = () => {
       <div><label>نبّهني قبلها بـ (يوم)</label><input id="tSoon" inputmode="numeric" value="${st.soonDays}"></div></div>
     <div class="hint">نقطة الطلب = حد الأمان + (متوسط البيع اليومي × مدة التوريد). الكمية المقترحة تغطي مدة التوريد + "الطلب يغطي".</div>
     <button class="btn" id="tSave">حفظ الإعدادات</button>
-    <h3>الحماية والنسخ الاحتياطي</h3>
+    <h3>المزامنة والحماية والنسخ الاحتياطي</h3>
+    <div class="sw"><span>المزامنة بين الموبايلات</span><button class="btn sec sm" id="tSync">${syOn() ? 'مفعّلة' : 'إعداد'}</button></div>
     <div class="sw"><span>قفل بالبصمة</span><button class="btn sec sm" id="tLock">…</button></div>
     <div class="sw"><span>حفظ نسخة احتياطية</span><button class="btn sec sm" id="tExp">حفظ</button></div>
     <div class="sw"><span>استرجاع نسخة احتياطية</span><button class="btn sec sm" id="tImp">استرجاع</button></div>
@@ -1048,12 +1266,14 @@ $('#bSet').onclick = () => {
   };
   $('#tAll').onclick = () => {
     const m = num($('#tMargin').value);
-    if (!confirm(`تطبيق هامش ${fmt(m)}% على كل الأصناف؟ هيلغي الهوامش الخاصة والأسعار اليدوية.`)) return;
-    st.margin = m; S.items.forEach(it => { it.priceMode = 'global'; it.variants.forEach(v => v.price = 0); });
-    closeModal(); persist(); toast('تم تطبيق الهامش على كل البضاعة');
+    mdConfirm('هيلغي الهوامش الخاصة والأسعار اليدوية لكل الأصناف.', { title: `تطبيق هامش ${fmt(m)}% على كل البضاعة؟`, ok: 'تطبيق' }).then(ok => { if (!ok) return;
+      st.margin = m; S.items.forEach(it => { it.priceMode = 'global'; it.variants.forEach(v => v.price = 0); });
+      closeModal(); persist(); toast('تم تطبيق الهامش على كل البضاعة'); });
   };
+  mdSelect($('#tRound'), 'تقريب سعر البيع');
   const rc = () => $('#tRndC').style.display = $('#tRound').value === 'custom' ? 'block' : 'none';
   $('#tRound').onchange = rc; rc();
+  $('#tSync').onclick = () => { closeModal(); setTimeout(openSync, 50); };
   $('#tExp').onclick = exportBackup;
   $('#tImp').onclick = () => $('#fileIn').click();
   $('#tCsv').onclick = exportCsv;
@@ -1077,8 +1297,8 @@ $('#fileIn').onchange = e => {
     try {
       const d = JSON.parse(rd.result);
       if (!d || !Array.isArray(d.items) || !Array.isArray(d.txns)) throw 0;
-      if (!confirm(`استرجاع النسخة؟ (${d.items.length} صنف، ${d.txns.length} عملية) — البيانات الحالية هتتستبدل.`)) return;
-      S = fix(d); closeModal(); persist(); toast('تم الاسترجاع');
+      mdConfirm(`فيها ${d.items.length} صنف و ${d.txns.length} عملية. البيانات الحالية هتتستبدل.`, { title: 'استرجاع النسخة؟', ok: 'استرجاع', danger: true }).then(ok => { if (!ok) return;
+        S = fix(d); closeModal(); persist(); toast('تم الاسترجاع'); });
     } catch (x) { toast('الملف ده مش نسخة احتياطية صحيحة'); }
   };
   rd.readAsText(f); e.target.value = '';
@@ -1091,6 +1311,247 @@ function lockUi(st) {
   b.onclick = () => st.on ? Android.lockDisable() : Android.lockEnable();
 }
 window.onLock = st => { if (st.error) toast(st.error); lockUi(st); };
+
+
+/* ================= cloud sync between phones (Firebase Firestore) ================= */
+const SKEY = 'store-sync', SNAPKEY = 'store-sync-snap';
+const jget = k => { try { return JSON.parse(localStorage.getItem(k)) || {}; } catch (e) { return {}; } };
+let SY = jget(SKEY), SNAPM = jget(SNAPKEY);
+const saveSY = () => localStorage.setItem(SKEY, JSON.stringify(SY));
+const saveSnap = () => localStorage.setItem(SNAPKEY, JSON.stringify(SNAPM));
+const syOn = () => !!(SY.p && SY.k && SY.shop);
+const syState = { busy: false, err: '', again: false };
+let syTimer = null, httpSeq = 0;
+const httpCb = {};
+const HOSTS = Object.assign({ id: 'https://identitytoolkit.googleapis.com', tok: 'https://securetoken.googleapis.com', fs: 'https://firestore.googleapis.com' }, window.SYNC_HOSTS || {});
+function http(method, url, headers, body) {
+  return new Promise(res => {
+    if (window.Android && Android.http) { const id = ++httpSeq; httpCb[id] = res; Android.http(id, method, url, JSON.stringify(headers || {}), body || ''); }
+    else fetch(url, { method, headers, body: body || undefined }).then(async r => res({ status: r.status, body: await r.text() })).catch(e => res({ status: 0, body: String(e) }));
+  });
+}
+window.onHttp = (id, status, body) => { const f = httpCb[id]; delete httpCb[id]; if (f) f({ status, body }); };
+function httpErr(r) {
+  if (!r.status) return new Error('لا يوجد اتصال بالإنترنت');
+  let m = ''; try { const j = JSON.parse(r.body); m = (j.error && (j.error.message || j.error.status)) || ''; } catch (e) {}
+  if (/ADMIN_ONLY|OPERATION_NOT_ALLOWED/.test(m)) return new Error('فعّل الدخول "Anonymous" في Firebase Authentication');
+  if (/API key not valid|API_KEY_INVALID/.test(m)) return new Error('الـ Web API Key غير صحيح');
+  if (r.status === 403) return new Error('مرفوض — راجع قواعد Firestore (Rules)');
+  if (r.status === 404) return new Error('المشروع أو قاعدة البيانات غير موجودة — راجع الـ Project ID وإنشاء Firestore');
+  return new Error(m || 'خطأ ' + r.status);
+}
+const fsBase = () => `${HOSTS.fs}/v1/projects/${SY.p}/databases/(default)/documents`;
+const docName = path => `projects/${SY.p}/databases/(default)/documents/${path}`;
+async function syToken() {
+  if (SY.idToken && Date.now() < (SY.exp || 0) - 120000) return SY.idToken;
+  let r, j;
+  if (SY.refresh) {
+    r = await http('POST', `${HOSTS.tok}/v1/token?key=${SY.k}`, { 'Content-Type': 'application/x-www-form-urlencoded' }, 'grant_type=refresh_token&refresh_token=' + encodeURIComponent(SY.refresh));
+    if (r.status === 200) { j = JSON.parse(r.body); SY.idToken = j.id_token; SY.refresh = j.refresh_token; SY.exp = Date.now() + (+j.expires_in) * 1000; saveSY(); return SY.idToken; }
+    if (!r.status) throw httpErr(r);
+  }
+  r = await http('POST', `${HOSTS.id}/v1/accounts:signUp?key=${SY.k}`, { 'Content-Type': 'application/json' }, '{"returnSecureToken":true}');
+  if (r.status !== 200) throw httpErr(r);
+  j = JSON.parse(r.body); SY.idToken = j.idToken; SY.refresh = j.refreshToken; SY.exp = Date.now() + (+j.expiresIn) * 1000; saveSY();
+  return SY.idToken;
+}
+const authH = tok => ({ 'Content-Type': 'application/json', Authorization: 'Bearer ' + tok });
+function hsh(s) { let h = 5381; for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0; return (h >>> 0).toString(36) + '.' + s.length; }
+// every piece of data is one record: items, transactions, expenses, "ordered" marks and the shared settings
+function syRecords() {
+  const R = {};
+  S.items.forEach(x => R['i_' + x.id] = ['item', JSON.stringify(x)]);
+  S.txns.forEach(x => R['t_' + x.id] = ['txn', JSON.stringify(x)]);
+  S.expenses.forEach(x => R['e_' + x.id] = ['exp', JSON.stringify(x)]);
+  for (const vid in S.ordered) R['o_' + vid] = ['ord', JSON.stringify({ vid, ts: S.ordered[vid] })];
+  R.settings = ['settings', JSON.stringify(S.settings)];
+  return R;
+}
+function localRec(id) {
+  const k = id.slice(0, 2), x = id.slice(2);
+  if (id === 'settings') return JSON.stringify(S.settings);
+  const arr = k === 'i_' ? S.items : k === 't_' ? S.txns : k === 'e_' ? S.expenses : null;
+  if (arr) { const o = arr.find(a => a.id === x); return o ? JSON.stringify(o) : undefined; }
+  if (k === 'o_') return S.ordered[x] ? JSON.stringify({ vid: x, ts: S.ordered[x] }) : undefined;
+}
+function applyRec(id, data, deleted) {
+  const k = id.slice(0, 2), x = id.slice(2);
+  if (id === 'settings') { if (!deleted) S.settings = Object.assign(fresh().settings, JSON.parse(data)); return; }
+  if (k === 'o_') { if (deleted) delete S.ordered[x]; else S.ordered[x] = JSON.parse(data).ts; return; }
+  const key = k === 'i_' ? 'items' : k === 't_' ? 'txns' : k === 'e_' ? 'expenses' : null; if (!key) return;
+  const arr = S[key], i = arr.findIndex(a => a.id === x);
+  if (deleted) { if (i >= 0) arr.splice(i, 1); return; }
+  const o = JSON.parse(data);
+  if (i >= 0) {
+    if (key === 'items') { const cur = arr[i]; Object.keys(cur).forEach(kk => delete cur[kk]); Object.assign(cur, o); } // keep the same object for open screens
+    else arr[i] = o;
+  } else arr.push(o);
+}
+function syWrite(id, kind, data, deleted) {
+  return { update: { name: docName(`shops/${SY.shop}/records/${id}`), fields: { kind: { stringValue: kind }, data: { stringValue: data }, deleted: { booleanValue: deleted }, by: { stringValue: SY.user || '' } } },
+    updateTransforms: [{ fieldPath: 'updated', setToServerValue: 'REQUEST_TIME' }] };
+}
+async function syPush(tok) {
+  const R = syRecords(), w = [], marks = [];
+  for (const id in R) { const h = hsh(R[id][1]); if (SNAPM[id] !== h) { w.push(syWrite(id, R[id][0], R[id][1], false)); marks.push([id, h]); } }
+  for (const id in SNAPM) if (!R[id]) { w.push(syWrite(id, '', '', true)); marks.push([id, null]); }
+  for (let i = 0; i < w.length; i += 400) {
+    const r = await http('POST', fsBase() + ':commit', authH(tok), JSON.stringify({ writes: w.slice(i, i + 400) }));
+    if (r.status !== 200) throw httpErr(r);
+    marks.slice(i, i + 400).forEach(([id, h]) => { if (h) SNAPM[id] = h; else delete SNAPM[id]; });
+    saveSnap();
+  }
+  return w.length;
+}
+async function syPull(tok) {
+  let cursor = SY.lastPull ? new Date(SY.lastPull - 120000).toISOString() : null, changed = 0, maxMs = SY.lastPull || 0;
+  for (let page = 0; page < 200; page++) {
+    const q = { from: [{ collectionId: 'records' }], orderBy: [{ field: { fieldPath: 'updated' }, direction: 'ASCENDING' }], limit: 500 };
+    if (cursor) q.where = { fieldFilter: { field: { fieldPath: 'updated' }, op: 'GREATER_THAN', value: { timestampValue: cursor } } };
+    const r = await http('POST', `${fsBase()}/shops/${SY.shop}:runQuery`, authH(tok), JSON.stringify({ structuredQuery: q }));
+    if (r.status !== 200) throw httpErr(r);
+    const docs = JSON.parse(r.body).filter(x => x.document).map(x => x.document);
+    for (const d of docs) {
+      const id = d.name.split('/').pop(), f = d.fields || {}, data = (f.data || {}).stringValue || '', del = !!(f.deleted || {}).booleanValue;
+      const up = (f.updated || {}).timestampValue; if (up) { cursor = up; maxMs = Math.max(maxMs, Date.parse(up)); }
+      const local = localRec(id);
+      const dirty = local !== undefined ? SNAPM[id] !== hsh(local) : !!SNAPM[id];
+      if (dirty) continue;                       // changed here and not sent yet: this phone's version goes up next
+      if (del) { if (local !== undefined) { applyRec(id, '', true); changed++; } delete SNAPM[id]; }
+      else { if (local !== data) { applyRec(id, data, false); changed++; } SNAPM[id] = hsh(data); }
+    }
+    if (docs.length < 500) break;
+  }
+  SY.lastPull = maxMs; saveSY(); saveSnap();
+  return changed;
+}
+// two phones that added new items offline can pick the same serial: the later item gets the next free number
+function fixSerials() {
+  const seen = new Set(); let max = 0, fixed = 0;
+  S.items.forEach(it => { const n = parseInt(String(it.serial).slice(1)) || 0; if (n > max) max = n; });
+  [...S.items].sort((a, b) => (a.created || 0) - (b.created || 0) || (a.id < b.id ? -1 : 1)).forEach(it => {
+    if (seen.has(it.serial)) {
+      const old = it.serial; it.serial = 'A' + String(++max).padStart(4, '0');
+      it.variants.forEach(v => v.serial = it.serial + String(v.serial).slice(old.length)); fixed++;
+    }
+    seen.add(it.serial);
+  });
+  S.seq = Math.max(S.seq || 0, max);
+  return fixed;
+}
+async function syncNow(manual) {
+  if (!syOn()) return;
+  if (syState.busy) { syState.again = true; return; }
+  syState.busy = true; syUi();
+  try {
+    const tok = await syToken();
+    await syPush(tok);
+    const n = await syPull(tok);
+    if (n) {
+      fixSerials();
+      try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {}
+      C = calc(); pushAlerts(); renderAll(true);
+      await syPush(tok);
+    }
+    syState.err = ''; SY.lastOk = Date.now(); saveSY();
+    if (manual) toast(n ? `تمت المزامنة — ${n} تحديث جديد` : 'تمت المزامنة — كل الموبايلات متطابقة');
+  } catch (e) {
+    syState.err = e.message || String(e);
+    if (manual) toast('تعذرت المزامنة: ' + syState.err, 4500);
+  }
+  syState.busy = false; syUi();
+  if (syState.again) { syState.again = false; scheduleSync(300); }
+}
+function scheduleSync(ms = 1500) { if (!syOn()) return; clearTimeout(syTimer); syTimer = setTimeout(() => syncNow(), ms); }
+setInterval(() => { if (document.visibilityState === 'visible') syncNow(); }, 20000);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') scheduleSync(300); });
+function syCode() { return 'STORE-' + btoa(unescape(encodeURIComponent(JSON.stringify({ p: SY.p, k: SY.k, s: SY.shop, n: SY.shopName || '' })))); }
+function syDecode(t) { try { const j = JSON.parse(decodeURIComponent(escape(atob(String(t).replace(/\s+/g, '').replace(/^STORE-/, ''))))); return j.p && j.k && j.s ? j : null; } catch (e) { return null; } }
+function syUi() {
+  const b = $('#bSync'); if (!b) return;
+  b.style.display = syOn() ? 'grid' : 'none';
+  const col = syState.busy ? 'var(--blu)' : syState.err ? 'var(--red)' : 'var(--grn)';
+  b.innerHTML = `<svg viewBox="0 0 24 24" style="stroke:${col}"><path d="M7 18a5 5 0 0 1-.5-9.97A6 6 0 0 1 18 9a4.5 4.5 0 0 1-.5 9z"/>${syState.busy ? '<path d="M10 13h4"/>' : syState.err ? '<path d="M12 10v3M12 15.5v.01"/>' : '<path d="M9.5 13.5l2 2 3.5-3.5"/>'}</svg>`;
+  const st = $('#ySt'); if (st) st.innerHTML = syStatusText();
+}
+function syStatusText() {
+  if (syState.busy) return '<span style="color:var(--blu)">جاري المزامنة…</span>';
+  if (syState.err) return `<span style="color:var(--red)">${esc(syState.err)}</span>`;
+  return SY.lastOk ? `<span style="color:var(--grn)">متزامن ✓</span> <span class="mut">آخر مزامنة ${fdateS(SY.lastOk)} ${ftime(SY.lastOk)}</span>` : '<span class="mut">لم تتم المزامنة بعد</span>';
+}
+function openSync() {
+  if (syOn()) {
+    openModal(`<div class="top"><h2>المزامنة بين الموبايلات</h2>${closeBtn}</div>
+      <div class="card" style="box-shadow:none"><div class="b" style="font-size:17px">${esc(SY.shopName || 'المحل')}</div>
+        <div class="sm" id="ySt" style="margin-top:4px">${syStatusText()}</div>
+        <div class="hint">البيانات بتتزامن تلقائيًا بعد كل عملية وكل 20 ثانية والتطبيق مفتوح. لو مفيش إنترنت بتتحفظ وتتبعت أول ما النت يرجع.</div></div>
+      <label>اسمك على الموبايل ده (بيظهر في السجل)</label><input id="yUser" value="${esc(SY.user || '')}">
+      <button class="btn" id="yNow">مزامنة الآن</button>
+      <button class="btn sec" id="yShare">مشاركة كود الانضمام لموبايل تاني</button>
+      <button class="btn dan" id="yOff">إيقاف المزامنة على الموبايل ده</button>`);
+    $('#yUser').onchange = () => { SY.user = $('#yUser').value.trim(); saveSY(); toast('تم حفظ الاسم'); };
+    $('#yNow').onclick = () => syncNow(true);
+    $('#yShare').onclick = () => {
+      const code = syCode(), txt = `كود الانضمام لمحل «${SY.shopName || ''}» في تطبيق المخزن:\n${code}`;
+      if (window.Android && Android.share) Android.share(txt);
+      else if (navigator.clipboard) navigator.clipboard.writeText(code).then(() => toast('تم نسخ الكود'));
+    };
+    $('#yOff').onclick = () => mdConfirm('البيانات هتفضل على الموبايل ده، بس مش هتتزامن مع باقي الموبايلات.', { title: 'إيقاف المزامنة؟', ok: 'إيقاف', danger: true }).then(ok => {
+      if (!ok) return; SY = { user: SY.user }; SNAPM = {}; saveSY(); saveSnap(); syState.err = ''; syUi(); closeModal(); toast('تم إيقاف المزامنة');
+    });
+    return;
+  }
+  let mode = 'join';
+  openModal(`<div class="top"><h2>المزامنة بين الموبايلات</h2>${closeBtn}</div>
+    <div class="hint" style="margin-bottom:6px">اربط كل موبايلات المحل ببعض: أي بيع أو شراء أو مصروف يتسجل على موبايل يظهر على الباقي خلال ثواني.</div>
+    <label>اسمك على الموبايل ده</label><input id="yUser" value="${esc(SY.user || '')}" placeholder="مثال: مينا">
+    <div class="seg" id="ySeg" style="margin-top:14px"><button data-m="join" class="on">انضمام لمحل موجود</button><button data-m="new">إنشاء محل جديد</button></div>
+    <div id="yJoin"><label>كود الانضمام</label><textarea id="yCode" dir="ltr" placeholder="الصق الكود اللي اتبعتلك من الموبايل الأساسي"></textarea></div>
+    <div id="yNew" style="display:none">
+      <label>اسم المحل</label><input id="yShop">
+      <label>Project ID (من Firebase)</label><input id="yP" dir="ltr" autocomplete="off" placeholder="my-store-12345">
+      <label>Web API Key (من Firebase)</label><input id="yK" dir="ltr" autocomplete="off" placeholder="AIza...">
+      <div class="hint">الخطوات موجودة في رسالة الإعداد. بتعملها مرة واحدة على الموبايل الأساسي بس.</div></div>
+    <button class="btn" id="yGo">ربط</button>`);
+  seg('ySeg', 'm', m => { mode = m; $('#yJoin').style.display = m === 'join' ? 'block' : 'none'; $('#yNew').style.display = m === 'new' ? 'block' : 'none'; });
+  $('#yGo').onclick = async () => {
+    const user = $('#yUser').value.trim(); if (!user) return toast('اكتب اسمك');
+    const btn = $('#yGo'); const prev = { ...SY };
+    let cfg;
+    if (mode === 'join') { cfg = syDecode($('#yCode').value); if (!cfg) return toast('الكود غير صحيح — انسخه كامل'); }
+    else {
+      const p = $('#yP').value.trim(), k = $('#yK').value.trim(), n = $('#yShop').value.trim();
+      if (!n || !p || !k) return toast('اكمل اسم المحل والـ Project ID والـ API Key');
+      cfg = { p, k, s: Array.from(crypto.getRandomValues(new Uint8Array(15)), b => 'abcdefghijkmnpqrstuvwxyz23456789'[b % 32]).join(''), n };
+    }
+    const hasData = S.items.length || S.txns.length || S.expenses.length;
+    if (mode === 'join' && hasData && !(await mdConfirm('الأصناف والعمليات المسجلة على الموبايل ده هتتضاف لبيانات المحل.', { title: 'دمج البيانات؟', ok: 'دمج' }))) return;
+    btn.disabled = true; btn.textContent = 'جاري الربط…';
+    try {
+      SY = { p: cfg.p, k: cfg.k, user, shopName: cfg.n };
+      const tok = await syToken();
+      if (mode === 'new') {
+        const r = await http('POST', fsBase() + ':commit', authH(tok), JSON.stringify({ writes: [{ update: { name: docName('shops/' + cfg.s), fields: { name: { stringValue: cfg.n }, created: { integerValue: String(Date.now()) } } }, currentDocument: { exists: false } }] }));
+        if (r.status !== 200) throw httpErr(r);
+      } else {
+        const r = await http('GET', `${fsBase()}/shops/${cfg.s}`, authH(tok));
+        if (r.status === 404) throw new Error('المحل غير موجود — تأكد من الكود');
+        if (r.status !== 200) throw httpErr(r);
+        try { SY.shopName = JSON.parse(r.body).fields.name.stringValue; } catch (e) {}
+      }
+      SY.shop = cfg.s; SY.lastPull = 0; SNAPM = {};
+      if (mode === 'join') SNAPM.settings = hsh(JSON.stringify(S.settings)); // take the shop's settings, not this phone's
+      saveSY(); saveSnap();
+      closeModal(); toast('تم الربط — جاري تحميل البيانات…');
+      await syncNow(true);
+      syUi();
+      if (mode === 'new') openSync();
+    } catch (e) {
+      SY = prev; saveSY(); btn.disabled = false; btn.textContent = 'ربط';
+      mdAlert(esc(e.message || String(e)), 'تعذر الربط');
+    }
+  };
+}
 
 /* ================= theme & render ================= */
 function applyTheme(dark) { document.documentElement.classList.toggle('dark', !!dark); try { window.Android && Android.setTheme(dark ? 'dark' : 'light'); } catch (e) {} }
@@ -1106,13 +1567,14 @@ function renderLists() {
   $('#colorList').innerHTML = ['أحمر', 'أسود', 'أبيض', 'أزرق', 'كحلي', 'رمادي', 'بيج', 'بني', 'أخضر', 'وردي', 'لبني', 'نبيتي', 'زيتي', 'موف', 'أوف وايت', ...[...cols].filter(c => !COLORS[c])].map(c => `<option value="${esc(c)}">`).join('');
   $('#supList').innerHTML = [...sups].map(s => `<option value="${esc(s)}">`).join('');
 }
-function renderAll() { renderStock(); renderPlan(); renderHist(); renderCart(); renderPick(); renderLists(); renderExp(); }
+function renderAll(fromSync) { renderStock(); renderPlan(); renderHist(); renderCart(); if (!(fromSync && sVar)) renderPick(); renderLists(); renderExp(); }
 
 C = calc();
 addRow();
 $('#bTax').value = S.settings.buyTax || '';
 refreshDate('sDate'); refreshDate('bDate'); refreshDate('xDate');
 renderAll(); pushAlerts();
+$('#bSync').onclick = openSync; syUi(); scheduleSync(800);
 </script>
 </body>
 </html>
