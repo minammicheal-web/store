@@ -97,7 +97,7 @@ public class MainActivity extends Activity {
                 i.addCategory(Intent.CATEGORY_OPENABLE);
                 i.setType("*/*");
                 try {
-                    startActivityForResult(Intent.createChooser(i, "اختر ملف النسخة الاحتياطية"), PICK);
+                    startActivityForResult(Intent.createChooser(i, L("اختر ملف النسخة الاحتياطية", "Choose the backup file")), PICK);
                 } catch (Exception e) {
                     fileCallback = null;
                     return false;
@@ -120,7 +120,7 @@ public class MainActivity extends Activity {
         super.onActivityResult(req, res, data);
         if (req == LOCK) {
             authing = false;
-            if (res == RESULT_OK) authOk(); else authFailed("لم يتم الفتح.");
+            if (res == RESULT_OK) authOk(); else authFailed(L("لم يتم الفتح.", "Not unlocked."));
             return;
         }
         if (req != PICK || fileCallback == null) return;
@@ -148,20 +148,20 @@ public class MainActivity extends Activity {
         v.setBackgroundColor(Color.rgb(14, 21, 19));
         v.setClickable(true);
         TextView t = new TextView(this);
-        t.setText("المخزن مقفول");
+        t.setText(L("المخزن مقفول", "Store is locked"));
         t.setTextColor(Color.WHITE);
         t.setTextSize(24);
         t.setGravity(Gravity.CENTER);
         v.addView(t);
         lockMsg = new TextView(this);
-        lockMsg.setText("استخدم البصمة أو قفل الشاشة للفتح.");
+        lockMsg.setText(L("استخدم البصمة أو قفل الشاشة للفتح.", "Use your fingerprint or screen lock to open."));
         lockMsg.setTextColor(Color.rgb(160, 178, 170));
         lockMsg.setTextSize(15);
         lockMsg.setGravity(Gravity.CENTER);
         lockMsg.setPadding(48, 24, 48, 40);
         v.addView(lockMsg);
         Button b = new Button(this);
-        b.setText("فتح");
+        b.setText(L("فتح", "Open"));
         b.setAllCaps(false);
         b.setTextSize(17);
         b.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
@@ -180,6 +180,8 @@ public class MainActivity extends Activity {
         return v;
     }
 
+    private String L(String ar, String en) { return "en".equals(getSharedPreferences("stock", MODE_PRIVATE).getString("lang", "ar")) ? en : ar; }
+
     private int dp(float x) { return Math.round(x * getResources().getDisplayMetrics().density); }
 
     private void auth(String purpose) {
@@ -187,21 +189,21 @@ public class MainActivity extends Activity {
         authPurpose = purpose;
         if (!deviceSecure()) {
             if ("unlock".equals(purpose)) { authOk(); return; }
-            authFailed("فعّل البصمة أو قفل الشاشة من إعدادات الموبايل أولاً.");
+            authFailed(L("فعّل البصمة أو قفل الشاشة من إعدادات الموبايل أولاً.", "Turn on fingerprint or screen lock in phone settings first."));
             return;
         }
         authing = true;
-        String title = "unlock".equals(purpose) ? "فتح المخزن" : "enable".equals(purpose) ? "تشغيل القفل" : "إيقاف القفل";
+        String title = "unlock".equals(purpose) ? L("فتح المخزن", "Open the store") : "enable".equals(purpose) ? L("تشغيل القفل", "Turn on lock") : L("إيقاف القفل", "Turn off lock");
         try {
             if (Build.VERSION.SDK_INT >= 28) {
                 BiometricPrompt.Builder b = new BiometricPrompt.Builder(this).setTitle(title)
-                        .setSubtitle("البصمة أو الوجه أو قفل الشاشة");
+                        .setSubtitle(L("البصمة أو الوجه أو قفل الشاشة", "Fingerprint, face or screen lock"));
                 if (Build.VERSION.SDK_INT >= 30) {
                     b.setAllowedAuthenticators(BiometricManager.Authenticators.BIOMETRIC_WEAK | BiometricManager.Authenticators.DEVICE_CREDENTIAL);
                 } else if (Build.VERSION.SDK_INT >= 29) {
                     b.setDeviceCredentialAllowed(true);
                 } else {
-                    b.setNegativeButton("إلغاء", getMainExecutor(), (d, w) -> { authing = false; authFailed("لم يتم الفتح."); });
+                    b.setNegativeButton(L("إلغاء", "Cancel"), getMainExecutor(), (d, w) -> { authing = false; authFailed(L("لم يتم الفتح.", "Not unlocked.")); });
                 }
                 b.build().authenticate(new CancellationSignal(), getMainExecutor(), new BiometricPrompt.AuthenticationCallback() {
                     @Override
@@ -212,13 +214,13 @@ public class MainActivity extends Activity {
                 });
             } else {
                 KeyguardManager km = (KeyguardManager) getSystemService(KEYGUARD_SERVICE);
-                Intent i = km.createConfirmDeviceCredentialIntent(title, "استخدم قفل الشاشة");
+                Intent i = km.createConfirmDeviceCredentialIntent(title, L("استخدم قفل الشاشة", "Use your screen lock"));
                 if (i == null) { authing = false; authOk(); return; }
                 startActivityForResult(i, LOCK);
             }
         } catch (Exception e) {
             authing = false;
-            authFailed(e.getMessage() == null ? "تعذر طلب البصمة." : e.getMessage());
+            authFailed(e.getMessage() == null ? L("تعذر طلب البصمة.", "Couldn't ask for the fingerprint.") : e.getMessage());
         }
     }
 
@@ -231,7 +233,7 @@ public class MainActivity extends Activity {
     }
 
     private void authFailed(String why) {
-        if ("unlock".equals(authPurpose)) { lockMsg.setText(why + "\nاضغط فتح للمحاولة مرة أخرى."); return; }
+        if ("unlock".equals(authPurpose)) { lockMsg.setText(why + L("\nاضغط فتح للمحاولة مرة أخرى.", "\nTap Open to try again.")); return; }
         sendLock(why);
     }
 
@@ -397,7 +399,7 @@ public class MainActivity extends Activity {
         public void share(String text) {
             runOnUiThread(() -> {
                 Intent i = new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text);
-                try { startActivity(Intent.createChooser(i, "مشاركة الكود")); } catch (Exception ignored) { }
+                try { startActivity(Intent.createChooser(i, L("مشاركة الكود", "Share code"))); } catch (Exception ignored) { }
             });
         }
 
@@ -457,6 +459,14 @@ public class MainActivity extends Activity {
                 Intent i = new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text);
                 try { startActivity(Intent.createChooser(i, title)); } catch (Exception ignored) { }
             });
+        }
+
+        @JavascriptInterface
+        public void setLang(String lang) {
+            StockWorker.prefs(MainActivity.this).edit().putString("lang", "en".equals(lang) ? "en" : "ar").apply();
+            runOnUiThread(() -> { if (lockView != null && lockView.getChildCount() > 2) {
+                ((TextView) lockView.getChildAt(0)).setText(L("المخزن مقفول", "Store is locked"));
+                ((Button) lockView.getChildAt(2)).setText(L("فتح", "Open")); } });
         }
 
         @JavascriptInterface

@@ -57,13 +57,15 @@ public class StockWorker extends Worker {
             if (o.optString("due", "9999").compareTo(today) > 0) continue;
             count++;
             if (count <= 4) {
-                if (names.length() > 0) names.append("، ");
+                if (names.length() > 0) names.append("en".equals(prefs(c).getString("lang", "ar")) ? ", " : "، ");
                 names.append(o.optString("title", ""));
             }
         }
         if (count == 0) return;
-        String text = count == 1 ? "صنف يحتاج طلب: " + names : count + " أصناف تحتاج طلب: " + names + (count > 4 ? "…" : "");
-        notify(c, 1, "الطلبات المخططة", text);
+        boolean en = "en".equals(prefs(c).getString("lang", "ar"));
+        String text = en ? (count == 1 ? "1 item needs ordering: " + names : count + " items need ordering: " + names + (count > 4 ? "…" : ""))
+                : (count == 1 ? "صنف يحتاج طلب: " + names : count + " أصناف تحتاج طلب: " + names + (count > 4 ? "…" : ""));
+        notify(c, 1, en ? "Planned orders" : "الطلبات المخططة", text);
         p.edit().putString("shown", today).apply();
     }
 
