@@ -736,7 +736,7 @@ if(D.readyState==='loading')D.addEventListener('DOMContentLoaded',boot);else boo
       </div>
       <label id="bSafL">حد الأمان لكل لون/مقاس (قطعة)</label>
       <input id="bSafety" inputmode="numeric" placeholder="مثال: 5 — يذكّرك لما المخزون يوصل له">
-      <div class="row">
+      <div class="row" id="bUnitRow">
         <div><label>وحدة البيع</label><input id="bUnit" data-list="unitList" autocomplete="off"></div>
         <div id="bWarW"><label>الضمان (شهور)</label><input id="bWar" inputmode="numeric"></div>
       </div>
@@ -1688,6 +1688,9 @@ sugBox.addEventListener('click', e => {
 });
 
 /* ================= store activity (logo + item fields per kind of shop) ================= */
+// APP_ACT locks this app to one activity from ACTS below: its fields, unit, expiry and serial tracking.
+// The activity picker, the field editor and the launcher-icon switching only exist when APP_ACT is ''.
+const APP_ACT = window.__APP_ACT != null ? window.__APP_ACT : 'clothes'; // tests/activities.py sets __APP_ACT = '' to unlock
 const AGROUPS = [['fashion', 'الملابس والموضة', 'Fashion'], ['health', 'الصحة والتجميل', 'Health & beauty'], ['food', 'الأغذية والمشروبات', 'Food & drinks'],
   ['tech', 'الإلكترونيات والأجهزة', 'Electronics'], ['home', 'البيت والديكور', 'Home & decor'], ['leisure', 'الكتب والألعاب والرياضة', 'Books, toys & sport'],
   ['build', 'العدد ومواد البناء', 'Hardware & building'], ['auto', 'السيارات والموتوسيكلات', 'Vehicles'], ['other', 'أنشطة أخرى', 'Other trades']];
@@ -1776,9 +1779,9 @@ const ACTMAP = Object.fromEntries(ACTS.map(a => [a.id, a]));
 const LL = s => { const p = String(s || '').split('|'); return EN && p[1] != null ? p[1] : p[0]; };
 const UNITS = ['قطعة|pc', 'علبة|box', 'شريط|strip', 'زجاجة|bottle', 'جوز|pair', 'كجم|kg', 'جم|g', 'لتر|L', 'متر|m', 'كرتونة|ctn', 'دستة|dozen', 'باكو|pack', 'شكارة|bag', 'لفة|roll', 'طن|ton'];
 const DECU = new Set(['كجم', 'كيلو', 'جم', 'جرام', 'لتر', 'متر', 'م', 'طن', 'kg', 'g', 'l', 'm', 'ton', 'ml', 'مل']);
-function actPreset() { return ACTMAP[S.settings.act] || ACTMAP.clothes; }
+function actPreset() { return ACTMAP[APP_ACT || S.settings.act] || ACTMAP.clothes; }
 function A() {
-  const p = actPreset(), o = S.settings.actCfg || {}, has = k => o[k] != null && o[k] !== '';
+  const p = actPreset(), o = (!APP_ACT && S.settings.actCfg) || {}, has = k => o[k] != null && o[k] !== '';
   return { id: p.id, ic: p.ic, name: tx(p.ar, p.en), f1: has('f1') ? o.f1 : LL(p.f1), f2: has('f2') ? o.f2 : LL(p.f2),
     color: has('color') ? !!o.color : p.color, exp: has('exp') ? !!o.exp : p.exp, sn: has('sn') ? !!o.sn : p.sn, dec: has('dec') ? !!o.dec : p.dec,
     unit: has('unit') ? o.unit : LL(p.unit), war: has('war') ? +o.war : p.war, x1: LL(p.x1), x2: LL(p.x2) };
@@ -1815,7 +1818,9 @@ function applyAct() {
   $$('#bRows .vrow:not([data-vid]) .c').forEach(x => { x.placeholder = a.f1; x.dataset.list = a.color ? 'colorList' : 'd1List'; });
   $$('#bRows .vrow:not([data-vid]) .s').forEach(x => x.placeholder = a.f2);
   $$('#bRows .vrow').forEach(r => syncRowX(r));
-  if (iconSent !== a.id && window.Android && Android.setIcon) { try { Android.setIcon(a.id); iconSent = a.id; } catch (e) {} }
+  const ui = !APP_ACT || !isPiece(a.unit) || a.dec || a.war > 0 || a.sn; $('#bUnitRow').style.display = ui ? '' : 'none';
+  const ik = APP_ACT ? 'default' : a.id; // a locked app keeps its own launcher icon
+  if (iconSent !== ik && window.Android && Android.setIcon) { try { Android.setIcon(ik); iconSent = ik; } catch (e) {} }
 }
 function rowX(r) {
   const a = A(); let h = '';
@@ -2608,7 +2613,7 @@ function renderStock() {
   if (stF === 'low') items = items.filter(it => worst(it).some(s => ['out', 'safety', 'rop'].includes(s)));
   if (stF === 'out') items = items.filter(it => it.variants.some(v => C.V[v.id].stock <= 0));
   if (stF === 'exp') { const ids = new Set(C.EXP.map(e => e.r.it.id)); items = items.filter(it => ids.has(it.id)); }
-  if (!S.items.length) { $('#stList').innerHTML = `<div class="empty">لسه مفيش أصناف.<br>ابدأ من تبويب <b>شراء</b> وسجّل أول بضاعة.${can('settings') ? `<br><button class="btn sec" id="stAct" style="margin-top:14px;width:auto;padding:10px 20px">${A().ic} ${tx('نشاط المحل: ', 'Store activity: ')}${esc(A().name)}</button>` : ''}</div>`; const sa = $('#stAct'); if (sa) sa.onclick = openActs; return; }
+  if (!S.items.length) { $('#stList').innerHTML = `<div class="empty">لسه مفيش أصناف.<br>ابدأ من تبويب <b>شراء</b> وسجّل أول بضاعة.${can('settings') && !APP_ACT ? `<br><button class="btn sec" id="stAct" style="margin-top:14px;width:auto;padding:10px 20px">${A().ic} ${tx('نشاط المحل: ', 'Store activity: ')}${esc(A().name)}</button>` : ''}</div>`; const sa = $('#stAct'); if (sa) sa.onclick = openActs; return; }
   if (!items.length) { $('#stList').innerHTML = `<div class="empty">لا توجد نتائج.</div>`; return; }
   $('#stList').innerHTML = items.map(it => {
     const stk = itemStock(it), sts = worst(it);
@@ -3139,7 +3144,7 @@ function editItem(it) {
     <div class="sm mut">الرقم المسلسل: <b class="ltr">${esc(it.serial)}</b></div>
     <label>اسم الصنف</label><input id="eName" value="${esc(it.name)}">
     <div class="row"><div><label>الكود / الباركود</label><div class="cf"><input id="eCode" value="${esc(it.code)}"><button type="button" class="scanb" data-scanfor="eCode" aria-label="مسح باركود"></button></div></div><div><label>مدة التوريد (أيام)</label><input id="eLead" inputmode="numeric" value="${it.lead}"></div></div>
-    <div class="row"><div><label>${tx('وحدة البيع', 'Selling unit')}</label><input id="eUnit" data-list="unitList" value="${esc(it.unit || '')}" placeholder="${esc(a.unit)}"></div>
+    <div class="row" ${!APP_ACT || !isPiece(a.unit) || a.dec || a.war > 0 || a.sn ? '' : 'style="display:none"'}><div><label>${tx('وحدة البيع', 'Selling unit')}</label><input id="eUnit" data-list="unitList" value="${esc(it.unit || '')}" placeholder="${esc(a.unit)}"></div>
       <div><label>${tx('الضمان (شهور)', 'Warranty (months)')}</label><input id="eWar" inputmode="numeric" value="${it.war != null ? it.war : ''}" placeholder="${a.war || 0}"></div></div>
     <label>طريقة تسعير البيع</label>
     <div class="seg" id="ePm"><button data-m="global" ${pm === 'global' ? 'class="on"' : ''}>الهامش العام (${fmt(S.settings.margin)}%)</button><button data-m="margin" ${pm === 'margin' ? 'class="on"' : ''}>هامش خاص</button><button data-m="manual" ${pm === 'manual' ? 'class="on"' : ''}>سعر يدوي</button></div>
@@ -3199,9 +3204,9 @@ $('#bSet').onclick = () => {
     <h3 style="margin-top:4px">المحل واللغة</h3>
     <label>اسم المحل — يظهر أعلى التطبيق وفي الإيصال</label><input id="tShop" value="${esc(st.shop.name)}" placeholder="DayFit">
     <label>لغة التطبيق</label>${langSeg()}
-    <label>${tx('نشاط المحل — بيغيّر اللوجو وحقول الشراء والبيع', 'Store activity — changes the logo and the buy/sell fields')}</label>
+    ${APP_ACT ? '' : `<label>${tx('نشاط المحل — بيغيّر اللوجو وحقول الشراء والبيع', 'Store activity — changes the logo and the buy/sell fields')}</label>
     <button type="button" class="actb" id="tAct"><span class="aic">${A().ic}</span><span style="flex:1">${esc(A().name)}<span class="sm mut" style="display:block">${esc(dims())}${A().exp ? tx(' · صلاحية', ' · expiry') : ''}${A().sn ? tx(' · سيريال', ' · serials') : ''}</span></span><span class="mut">›</span></button>
-    <button class="btn sec" id="tActF" style="margin-top:8px">${tx('تخصيص حقول الأصناف', 'Customise item fields')}</button>
+    <button class="btn sec" id="tActF" style="margin-top:8px">${tx('تخصيص حقول الأصناف', 'Customise item fields')}</button>`}
     <h3>التسعير</h3>
     <label>هامش الربح العام %</label><input id="tMargin" inputmode="decimal" value="${st.margin}">
     <div class="hint">يُطبّق على كل الأصناف اللي طريقة تسعيرها "الهامش العام".</div>
@@ -3255,8 +3260,8 @@ $('#bSet').onclick = () => {
   $('#tSave2').onclick = () => $('#tSave').click();
   wireLang(() => { const n = $('#tShop').value.trim(); if (n && n !== st.shop.name) { st.shop.name = n; try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} } });
   $('#tUsers').onclick = () => { closeModal(); setTimeout(openUsers, 50); };
-  $('#tAct').onclick = () => { closeModal(); setTimeout(openActs, 50); };
-  $('#tActF').onclick = () => { closeModal(); setTimeout(openActFields, 50); };
+  if (!APP_ACT) { $('#tAct').onclick = () => { closeModal(); setTimeout(openActs, 50); };
+    $('#tActF').onclick = () => { closeModal(); setTimeout(openActFields, 50); }; }
   if ($('#tSwitch')) $('#tSwitch').onclick = () => { closeModal(); logout(); };
   $('#tExp').onclick = exportBackup;
   $('#tReset').onclick = openReset;
