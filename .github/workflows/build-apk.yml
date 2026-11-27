@@ -47,6 +47,7 @@ jobs:
           mkdir -p $A/assets $A/res/mipmap-xxxhdpi
           cp index.html manifest.json icon-192.png icon-512.png $A/assets/
           cp icon-192.png $A/res/mipmap-xxxhdpi/ic_launcher.png
+          cp android/icons/ic_act_*.png $A/res/mipmap-xxxhdpi/
 
       - name: Build APK
         working-directory: android

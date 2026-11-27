@@ -6,6 +6,9 @@ import android.app.KeyguardManager;
 import android.content.ContentValues;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.content.ComponentName;
+import android.content.pm.ActivityInfo;
+import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
 import android.content.res.Configuration;
 import android.graphics.Color;
@@ -249,6 +252,27 @@ public class MainActivity extends Activity {
     protected void onStop() {
         super.onStop();
         leftAt = System.currentTimeMillis();
+        applyIcon();
+    }
+
+    /** Switches the launcher icon to the alias of the chosen store activity. Done when the app goes to the background, because launchers may refresh. */
+    private void applyIcon() {
+        try {
+            SharedPreferences p = StockWorker.prefs(this);
+            String want = p.getString("iconWant", null);
+            if (want == null || want.equals(p.getString("iconNow", "default"))) return;
+            PackageManager pm = getPackageManager();
+            String pkg = getPackageName();
+            ComponentName on = new ComponentName(pkg, pkg + ".act_" + want);
+            pm.getActivityInfo(on, PackageManager.MATCH_DISABLED_COMPONENTS); // throws if there is no such alias
+            pm.setComponentEnabledSetting(on, PackageManager.COMPONENT_ENABLED_STATE_ENABLED, PackageManager.DONT_KILL_APP);
+            PackageInfo pi = pm.getPackageInfo(pkg, PackageManager.GET_ACTIVITIES | PackageManager.MATCH_DISABLED_COMPONENTS);
+            if (pi.activities != null) for (ActivityInfo a : pi.activities) {
+                if (a.targetActivity == null || a.name.equals(on.getClassName()) || !a.name.contains(".act_")) continue;
+                pm.setComponentEnabledSetting(new ComponentName(pkg, a.name), PackageManager.COMPONENT_ENABLED_STATE_DISABLED, PackageManager.DONT_KILL_APP);
+            }
+            p.edit().putString("iconNow", want).apply();
+        } catch (Exception ignored) { }
     }
 
     @Override
@@ -467,6 +491,11 @@ public class MainActivity extends Activity {
             runOnUiThread(() -> { if (lockView != null && lockView.getChildCount() > 2) {
                 ((TextView) lockView.getChildAt(0)).setText(L("المخزن مقفول", "Store is locked"));
                 ((Button) lockView.getChildAt(2)).setText(L("فتح", "Open")); } });
+        }
+
+        @JavascriptInterface
+        public void setIcon(String key) {
+            if (key != null && key.matches("[a-z0-9_]+")) StockWorker.prefs(MainActivity.this).edit().putString("iconWant", key).apply();
         }
 
         @JavascriptInterface

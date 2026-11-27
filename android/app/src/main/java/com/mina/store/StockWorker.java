@@ -50,18 +50,25 @@ public class StockWorker extends Worker {
         String today = new SimpleDateFormat("yyyy-MM-dd", Locale.US).format(new Date());
         if (today.equals(p.getString("shown", ""))) return;
         JSONArray a = new JSONArray(p.getString("alerts", "[]"));
-        int count = 0;
-        StringBuilder names = new StringBuilder();
+        int count = 0, xc = 0;
+        StringBuilder names = new StringBuilder(), xn = new StringBuilder();
+        boolean en0 = "en".equals(prefs(c).getString("lang", "ar"));
         for (int i = 0; i < a.length(); i++) {
             JSONObject o = a.getJSONObject(i);
             if (o.optString("due", "9999").compareTo(today) > 0) continue;
+            if ("exp".equals(o.optString("k"))) {
+                if (++xc <= 3) { if (xn.length() > 0) xn.append(en0 ? ", " : "، "); xn.append(o.optString("title", "")); }
+                continue;
+            }
             count++;
             if (count <= 4) {
                 if (names.length() > 0) names.append("en".equals(prefs(c).getString("lang", "ar")) ? ", " : "، ");
                 names.append(o.optString("title", ""));
             }
         }
-        if (count == 0) return;
+        if (xc > 0) notify(c, 2, en0 ? "Expiry dates" : "تواريخ الصلاحية",
+                (en0 ? xc + " batch(es) expiring or expired: " : xc + " تشغيلة قربت تنتهي أو انتهت: ") + xn + (xc > 3 ? "…" : ""));
+        if (count == 0) { if (xc > 0) p.edit().putString("shown", today).apply(); return; }
         boolean en = "en".equals(prefs(c).getString("lang", "ar"));
         String text = en ? (count == 1 ? "1 item needs ordering: " + names : count + " items need ordering: " + names + (count > 4 ? "…" : ""))
                 : (count == 1 ? "صنف يحتاج طلب: " + names : count + " أصناف تحتاج طلب: " + names + (count > 4 ? "…" : ""));

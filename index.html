@@ -206,6 +206,22 @@ body.nocost .cost{display:none!important}
 .lg-pad{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;direction:ltr}
 .lg-pad button{height:64px;border-radius:999px!important;font-size:24px!important;font-weight:600;background:var(--card)!important;border:1px solid var(--line)!important;color:inherit;justify-content:center}
 .lg-pad button.ok{background:var(--acc)!important;color:#fff!important;border-color:var(--acc)!important}
+/* ---- store activity: logo, picker, expiry and serial fields ---- */
+.aic{display:inline-grid;place-items:center;width:1.3em;height:1.3em;font-size:.78em;border-radius:12px;background:var(--acc2);margin-inline-end:10px;vertical-align:.08em;line-height:1}
+.agrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
+.actc{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 6px;border:1.5px solid var(--line);border-radius:16px;background:var(--bg);color:inherit;font:inherit;font-size:13px;line-height:1.25;text-align:center;cursor:pointer;transition:border-color .2s,background .2s}
+.actc .e{font-size:28px;line-height:1}.actc.on{border-color:var(--acc);background:var(--acc2);color:var(--acc);font-weight:700}
+#aQ{margin:12px 0 2px}
+.actb{display:flex;align-items:center;gap:6px;width:100%;padding:12px 14px;border:1.5px solid var(--line);border-radius:16px;background:var(--bg);color:inherit;font:inherit;font-size:15px;text-align:start;cursor:pointer;margin-top:4px}
+.sw .aic{font-size:20px;width:38px;height:38px;margin-inline-end:6px}
+.actb .aic{font-size:22px;width:44px;height:44px;margin-inline-end:6px}
+.vrow .vx{grid-column:1/-1;display:flex;gap:6px;margin-top:-2px}
+.vrow .vx input{flex:1;min-width:0}
+.exb{flex:1;min-width:0;border:1.5px dashed var(--line);border-radius:12px;background:transparent;color:var(--mut);font:inherit;font-size:14px;padding:9px 8px;cursor:pointer}
+.exb.set{border-style:solid;color:inherit}
+.exn.near{color:var(--amb);font-weight:600}.exn.expd{color:var(--red);font-weight:700}
+.lg-ic{font-size:44px;width:76px;height:76px;margin:0 auto 10px;border-radius:24px;background:var(--acc2);display:grid;place-items:center}
+#bRows .vrow:has(.vx){border-bottom:1px dashed var(--line);padding-bottom:6px}
 /* ---- shared look with the other apps: big title + green dot, gear, pill tab bar under the header ---- */
 :root{--dot:#16a34a;--outline:#79868f}html.dark{--dot:#3ddc97;--outline:#8a98ab}
 #top{position:sticky;top:0;z-index:20;background:var(--bg);padding-top:env(safe-area-inset-top)}
@@ -686,7 +702,7 @@ if(D.readyState==='loading')D.addEventListener('DOMContentLoaded',boot);else boo
   <div class="stats" id="stats"></div>
   <div class="ac" style="margin-bottom:12px"><input id="stFilter" placeholder="فلترة الأصناف بالاسم أو الكود أو المسلسل…"></div>
   <div class="seg" id="stSeg" style="margin-bottom:12px">
-    <button data-f="all" class="on">الكل</button><button data-f="low">تحت حد الطلب</button><button data-f="out">نفد</button>
+    <button data-f="all" class="on">الكل</button><button data-f="low">تحت حد الطلب</button><button data-f="out">نفد</button><button data-f="exp" id="stExpB" style="display:none">الصلاحية</button>
   </div>
   <div id="stList"></div>
 </section>
@@ -718,25 +734,29 @@ if(D.readyState==='loading')D.addEventListener('DOMContentLoaded',boot);else boo
         <div><label>الكود / الباركود (اختياري)</label><div class="cf"><input id="bCode" placeholder="لو عندك كود"><button type="button" class="scanb" data-scanfor="bCode" aria-label="مسح باركود"></button></div></div>
         <div><label>مدة التوريد (أيام)</label><input id="bLead" inputmode="numeric"></div>
       </div>
-      <label>حد الأمان لكل لون/مقاس (قطعة)</label>
+      <label id="bSafL">حد الأمان لكل لون/مقاس (قطعة)</label>
       <input id="bSafety" inputmode="numeric" placeholder="مثال: 5 — يذكّرك لما المخزون يوصل له">
+      <div class="row">
+        <div><label>وحدة البيع</label><input id="bUnit" data-list="unitList" autocomplete="off"></div>
+        <div id="bWarW"><label>الضمان (شهور)</label><input id="bWar" inputmode="numeric"></div>
+      </div>
       <label>طريقة تسعير البيع</label>
       <div class="seg" id="bPm"><button data-m="global" class="on">الهامش العام</button><button data-m="margin">هامش خاص</button><button data-m="manual">سعر يدوي</button></div>
       <div id="bPmVal" style="display:none"><label id="bPmLbl"></label><input id="bPmIn" inputmode="decimal"></div>
     </div>
 
-    <h3>الألوان والمقاسات والكميات</h3>
+    <h3 id="bDimH">الألوان والمقاسات والكميات</h3>
     <div class="row">
-      <div><label>ألوان (افصل بفاصلة)</label><input id="gColors" placeholder="أحمر، أسود، كحلي" data-list="colorList" data-multi="1" autocomplete="off"></div>
-      <div><label>مقاسات (اختياري)</label><input id="gSizes" placeholder="S، M، L"></div>
+      <div><label id="gL1">ألوان (افصل بفاصلة)</label><input id="gColors" placeholder="أحمر، أسود، كحلي" data-list="colorList" data-multi="1" autocomplete="off"></div>
+      <div><label id="gL2">مقاسات (اختياري)</label><input id="gSizes" placeholder="S، M، L" data-list="d2List" data-multi="1" autocomplete="off"></div>
     </div>
     <button class="btn sec" id="gMake" style="margin-top:8px">إنشاء الصفوف</button>
-    <div class="vrow sm mut" style="margin-top:12px"><span>اللون</span><span>المقاس</span><span>الكمية</span><span></span></div>
+    <div class="vrow sm mut" style="margin-top:12px"><span id="bH1">اللون</span><span id="bH2">المقاس</span><span id="bH3">الكمية</span><span></span></div>
     <div id="bRows"></div>
     <button class="lnk" id="bAddRow">+ إضافة لون/مقاس</button>
 
     <h3>السعر</h3>
-    <div class="seg" id="bPt"><button data-p="piece" class="on">سعر القطعة</button><button data-p="lot">سعر اللوط كله</button></div>
+    <div class="seg" id="bPt"><button data-p="piece" class="on" id="bPtU">سعر القطعة</button><button data-p="lot">سعر اللوط كله</button></div>
     <div class="row">
       <div style="flex:2"><label id="bPriceLbl">سعر القطعة (ج.م)</label><input id="bPrice" inputmode="decimal"></div>
       <div><label>الضريبة %</label><input id="bTax" inputmode="decimal" placeholder="0"></div>
@@ -809,6 +829,9 @@ if(D.readyState==='loading')D.addEventListener('DOMContentLoaded',boot);else boo
 <datalist id="colorList"></datalist>
 <datalist id="supList"></datalist>
 <datalist id="custList"></datalist>
+<datalist id="d1List"></datalist>
+<datalist id="d2List"></datalist>
+<datalist id="unitList"></datalist>
 <div id="login" style="display:none"></div>
 <input type="file" id="fileIn" accept=".json,application/json" style="display:none">
 
@@ -820,7 +843,7 @@ const DAY = 864e5;
 function fresh() {
   return { v: 1, items: [], txns: [], expenses: [], customers: [], cpay: [], users: [], seq: 0, ordered: {},
     settings: { margin: 30, rnd: { mode: 'none', v: 0 }, buyTax: 0, sellTax: 0, forecastDays: 30, coverDays: 30, lead: 7, soonDays: 7,
-      shop: { name: 'DayFit', addr: '', phone: '', foot: 'شكرًا لزيارتكم' }, autoReceipt: true } };
+      shop: { name: 'DayFit', addr: '', phone: '', foot: 'شكرًا لزيارتكم' }, autoReceipt: true, act: 'clothes', actCfg: {}, expDays: 60 } };
 }
 function load() {
   try {
@@ -871,6 +894,12 @@ function parseLocal(s) { const t = new Date(s).getTime(); return isNaN(t) ? Date
 const LANG = (() => { try { return localStorage.getItem('store-lang') === 'en' ? 'en' : 'ar'; } catch (e) { return 'ar'; } })(), EN = LANG === 'en';
 const tx = (ar, en) => EN ? en : ar;
 const I18N = `ج.م|EGP
+ضمان حتى|Warranty until
+منتهي الصلاحية|Expired
+صلاحية قريبة|Expiring soon
+الصلاحية|Expiry
+وحدة البيع|Selling unit
+الضمان (شهور)|Warranty (months)
 آجل|Credit
 آخر تعامل|last activity
 آخر مزامنة|last sync
@@ -1658,6 +1687,203 @@ sugBox.addEventListener('click', e => {
   if (!sugIn.dataset.multi) hideSug();
 });
 
+/* ================= store activity (logo + item fields per kind of shop) ================= */
+const AGROUPS = [['fashion', 'الملابس والموضة', 'Fashion'], ['health', 'الصحة والتجميل', 'Health & beauty'], ['food', 'الأغذية والمشروبات', 'Food & drinks'],
+  ['tech', 'الإلكترونيات والأجهزة', 'Electronics'], ['home', 'البيت والديكور', 'Home & decor'], ['leisure', 'الكتب والألعاب والرياضة', 'Books, toys & sport'],
+  ['build', 'العدد ومواد البناء', 'Hardware & building'], ['auto', 'السيارات والموتوسيكلات', 'Vehicles'], ['other', 'أنشطة أخرى', 'Other trades']];
+// id, group, Arabic name, English name, logo, field 1, field 2, flags (c = field 1 is a colour, e = expiry dates & batches, n = serial / IMEI per piece, d = fractional quantities), unit, warranty months, examples 1, examples 2
+const ACTS = [
+  ['clothes', 'fashion', 'ملابس', 'Clothes', '👕', 'اللون|Color', 'المقاس|Size', 'c', 'قطعة|pc', 0, 'أحمر، أسود، كحلي|Red, Black, Navy', 'S، M، L|S, M, L'],
+  ['kids', 'fashion', 'ملابس أطفال', 'Kids clothes', '🧒', 'اللون|Color', 'السن/المقاس|Age/Size', 'c', 'قطعة|pc', 0, 'أزرق، وردي|Blue, Pink', '2، 4، 6 سنين|2Y, 4Y, 6Y'],
+  ['abaya', 'fashion', 'عبايات وطرح', 'Abayas & scarves', '🧕', 'اللون|Color', 'المقاس|Size', 'c', 'قطعة|pc', 0, 'أسود، بيج|Black, Beige', '52، 54، 56|52, 54, 56'],
+  ['sportswear', 'fashion', 'ملابس رياضية', 'Sportswear', '🎽', 'اللون|Color', 'المقاس|Size', 'c', 'قطعة|pc', 0, 'أسود، رمادي|Black, Grey', 'S، M، L|S, M, L'],
+  ['shoes', 'fashion', 'أحذية', 'Shoes', '👟', 'اللون|Color', 'المقاس|Size', 'c', 'جوز|pair', 0, 'أسود، بني|Black, Brown', '40، 41، 42|40, 41, 42'],
+  ['bags', 'fashion', 'شنط', 'Bags', '👜', 'اللون|Color', 'الحجم|Size', 'c', 'قطعة|pc', 0, 'أسود، جملي|Black, Camel', 'صغير، كبير|Small, Large'],
+  ['accessories', 'fashion', 'إكسسوارات', 'Accessories', '📿', 'اللون|Color', 'النوع|Type', 'c', 'قطعة|pc', 0, 'ذهبي، فضي|Gold, Silver', 'سلسلة، حلق|Necklace, Earrings'],
+  ['watches', 'fashion', 'ساعات', 'Watches', '⌚', 'اللون|Color', 'الموديل|Model', 'cn', 'قطعة|pc', 12, 'فضي، أسود|Silver, Black', 'كلاسيك، سبورت|Classic, Sport'],
+  ['jewelry', 'fashion', 'مجوهرات وذهب', 'Jewelry & gold', '💍', 'العيار|Karat', 'الوزن (جم)|Weight (g)', 'n', 'قطعة|pc', 0, '18، 21، 24|18K, 21K, 24K', '5، 10|5, 10'],
+  ['optics', 'fashion', 'نظارات وبصريات', 'Optics & eyewear', '👓', 'اللون|Color', 'الموديل|Model', 'c', 'قطعة|pc', 12, 'أسود، ذهبي|Black, Gold', 'شمس، طبي|Sun, Optical'],
+  ['fabrics', 'fashion', 'أقمشة', 'Fabrics', '🧵', 'اللون|Color', 'الخامة|Material', 'cd', 'متر|m', 0, 'أبيض، كحلي|White, Navy', 'قطن، كتان|Cotton, Linen'],
+  ['haberdashery', 'fashion', 'خردوات ومستلزمات خياطة', 'Sewing supplies', '🧷', 'اللون|Color', 'المقاس|Size', 'c', 'قطعة|pc', 0, 'أبيض، أسود|White, Black', 'صغير، كبير|Small, Large'],
+
+  ['pharmacy', 'health', 'صيدلية', 'Pharmacy', '💊', 'التركيز|Strength', 'الشكل الدوائي|Form', 'e', 'علبة|box', 0, '500mg، 1g|500mg, 1g', 'أقراص، شراب|Tablets, Syrup'],
+  ['vetpharm', 'health', 'صيدلية بيطرية', 'Vet pharmacy', '💉', 'التركيز|Strength', 'الشكل|Form', 'e', 'علبة|box', 0, '10ml، 50ml|10ml, 50ml', 'حقن، بودرة|Injection, Powder'],
+  ['medical', 'health', 'مستلزمات طبية', 'Medical supplies', '🩺', 'النوع|Type', 'المقاس|Size', 'e', 'قطعة|pc', 0, 'معقم، عادي|Sterile, Regular', 'S، M، L|S, M, L'],
+  ['meddevices', 'health', 'أجهزة طبية', 'Medical devices', '🩻', 'الموديل|Model', 'النوع|Type', 'n', 'قطعة|pc', 12, 'ديجيتال، زئبقي|Digital, Analog', 'ضغط، سكر|Blood pressure, Glucose'],
+  ['cosmetics', 'health', 'مستحضرات تجميل', 'Cosmetics', '💄', 'الدرجة|Shade', 'الحجم|Size', 'e', 'قطعة|pc', 0, 'نود، روز|Nude, Rose', '30ml، 50ml|30ml, 50ml'],
+  ['perfumes', 'health', 'عطور', 'Perfumes', '🌸', 'الحجم|Size', 'التركيز|Concentration', '', 'زجاجة|bottle', 0, '50ml، 100ml|50ml, 100ml', 'EDP، EDT|EDP, EDT'],
+  ['salon', 'health', 'مستلزمات صالونات', 'Salon supplies', '💇', 'النوع|Type', 'الحجم|Size', 'e', 'قطعة|pc', 0, 'صبغة، شامبو|Dye, Shampoo', '250ml، 1L|250ml, 1L'],
+  ['supplements', 'health', 'مكملات غذائية', 'Supplements', '💪', 'النكهة|Flavor', 'الحجم|Size', 'e', 'علبة|box', 0, 'فانيليا، شوكولاتة|Vanilla, Chocolate', '1kg، 2kg|1kg, 2kg'],
+
+  ['supermarket', 'food', 'سوبر ماركت', 'Supermarket', '🛒', 'النوع/النكهة|Type/Flavor', 'الحجم|Size', 'e', 'قطعة|pc', 0, 'سادة، فراولة|Plain, Strawberry', '250g، 1kg|250g, 1kg'],
+  ['grocery', 'food', 'بقالة وعطارة', 'Grocery & spices', '🧂', 'النوع|Type', 'العبوة|Pack', 'ed', 'كجم|kg', 0, 'كمون، فلفل|Cumin, Pepper', 'سايب، معبأ|Loose, Packed'],
+  ['vegetables', 'food', 'خضار وفاكهة', 'Fruits & vegetables', '🥦', 'الصنف|Variety', 'الدرجة|Grade', 'd', 'كجم|kg', 0, 'بلدي، مستورد|Local, Imported', 'أولى، تانية|1st, 2nd'],
+  ['meat', 'food', 'لحوم ودواجن', 'Meat & poultry', '🥩', 'القطعية|Cut', 'الدرجة|Grade', 'ed', 'كجم|kg', 0, 'فيليه، كفتة|Fillet, Mince', 'بلدي، مستورد|Local, Imported'],
+  ['fish', 'food', 'أسماك', 'Fish & seafood', '🐟', 'النوع|Type', 'الحجم|Size', 'ed', 'كجم|kg', 0, 'بلطي، جمبري|Tilapia, Shrimp', 'صغير، كبير|Small, Large'],
+  ['dairy', 'food', 'ألبان وأجبان', 'Dairy & cheese', '🧀', 'النوع|Type', 'العبوة|Pack', 'ed', 'كجم|kg', 0, 'رومي، فيتا|Rumi, Feta', 'سايب، علبة|Loose, Pack'],
+  ['bakery', 'food', 'مخبز وحلويات', 'Bakery & sweets', '🥐', 'النوع|Type', 'الحجم|Size', 'e', 'قطعة|pc', 0, 'كرواسون، جاتوه|Croissant, Cake', 'صغير، كبير|Small, Large'],
+  ['cafe', 'food', 'كافيه ومطعم', 'Café & restaurant', '☕', 'الحجم|Size', 'الإضافات|Extras', 'e', 'قطعة|pc', 0, 'صغير، وسط، كبير|S, M, L', 'سادة، بلبن|Plain, Milk'],
+  ['nuts', 'food', 'محمصة ومكسرات وبن', 'Nuts & coffee roastery', '🥜', 'النوع|Type', 'التحميص|Roast', 'ed', 'كجم|kg', 0, 'لوز، كاجو|Almond, Cashew', 'فاتح، غامق|Light, Dark'],
+  ['drinks', 'food', 'مياه ومشروبات', 'Water & drinks', '🥤', 'النكهة|Flavor', 'الحجم|Size', 'e', 'قطعة|pc', 0, 'برتقال، مانجو|Orange, Mango', '330ml، 1L|330ml, 1L'],
+
+  ['mobiles', 'tech', 'موبايلات', 'Mobile phones', '📱', 'اللون|Color', 'المساحة|Storage', 'cn', 'قطعة|pc', 12, 'أسود، أزرق|Black, Blue', '128GB، 256GB|128GB, 256GB'],
+  ['mobacc', 'tech', 'إكسسوارات موبايل', 'Phone accessories', '🎧', 'اللون|Color', 'الموديل المتوافق|Fits model', 'c', 'قطعة|pc', 6, 'أسود، أبيض|Black, White', 'iPhone 15، A55|iPhone 15, A55'],
+  ['repair', 'tech', 'صيانة وقطع غيار موبايل', 'Phone repair parts', '🔧', 'الموديل المتوافق|Fits model', 'النوع|Type', '', 'قطعة|pc', 3, 'iPhone 13، A54|iPhone 13, A54', 'شاشة، بطارية|Screen, Battery'],
+  ['computers', 'tech', 'كمبيوتر ولابتوب', 'Computers & laptops', '💻', 'الموديل|Model', 'الرامات/التخزين|RAM/Storage', 'n', 'قطعة|pc', 12, 'i5، i7|i5, i7', '8/256، 16/512|8/256, 16/512'],
+  ['electronics', 'tech', 'إلكترونيات', 'Electronics', '📺', 'الموديل|Model', 'اللون|Color', 'n', 'قطعة|pc', 12, '43 بوصة، 55 بوصة|43", 55"', 'أسود، فضي|Black, Silver'],
+  ['appliances', 'tech', 'أجهزة منزلية', 'Home appliances', '🧺', 'الموديل|Model', 'اللون|Color', 'n', 'قطعة|pc', 24, '7 كيلو، 9 كيلو|7kg, 9kg', 'أبيض، فضي|White, Silver'],
+  ['gaming', 'tech', 'ألعاب فيديو', 'Video games', '🎮', 'المنصة|Platform', 'الإصدار|Edition', 'n', 'قطعة|pc', 12, 'PS5، Xbox|PS5, Xbox', 'عادي، ديلوكس|Standard, Deluxe'],
+  ['cameras', 'tech', 'كاميرات ومراقبة', 'Cameras & CCTV', '📷', 'الموديل|Model', 'الدقة/العدسة|Resolution/Lens', 'n', 'قطعة|pc', 12, 'داخلي، خارجي|Indoor, Outdoor', '2MP، 4MP|2MP, 4MP'],
+  ['music', 'tech', 'آلات موسيقية', 'Musical instruments', '🎸', 'الموديل|Model', 'اللون|Color', 'n', 'قطعة|pc', 12, 'كلاسيك، إلكتريك|Classic, Electric', 'خشبي، أسود|Wood, Black'],
+
+  ['housewares', 'home', 'أدوات منزلية', 'Housewares', '🍳', 'النوع|Type', 'المقاس|Size', '', 'قطعة|pc', 0, 'تيفال، ستانلس|Non-stick, Steel', '24 سم، 28 سم|24cm, 28cm'],
+  ['furniture', 'home', 'أثاث', 'Furniture', '🛋️', 'الخامة/اللون|Finish', 'المقاس|Size', '', 'قطعة|pc', 12, 'زان، أبيض|Beech, White', '160×200، 120×200|160×200, 120×200'],
+  ['bedding', 'home', 'مفروشات', 'Bedding & linens', '🛏️', 'اللون|Color', 'المقاس|Size', 'c', 'قطعة|pc', 0, 'أبيض، رمادي|White, Grey', 'سنجل، دبل|Single, Double'],
+  ['carpets', 'home', 'سجاد وستائر', 'Carpets & curtains', '🧶', 'اللون|Color', 'المقاس|Size', 'c', 'قطعة|pc', 0, 'بيج، أحمر|Beige, Red', '2×3، 3×4|2×3, 3×4'],
+  ['lighting', 'home', 'إضاءة ونجف', 'Lighting', '💡', 'القدرة|Wattage', 'لون الإضاءة|Light color', '', 'قطعة|pc', 12, '9W، 12W|9W, 12W', 'أبيض، وورم|White, Warm'],
+  ['flowers', 'home', 'ورد ونباتات', 'Flowers & plants', '💐', 'النوع|Type', 'الحجم|Size', '', 'قطعة|pc', 0, 'جوري، توليب|Rose, Tulip', 'صغير، كبير|Small, Large'],
+  ['gifts', 'home', 'هدايا وأنتيكات', 'Gifts & decor', '🎁', 'النوع|Type', 'الحجم|Size', '', 'قطعة|pc', 0, 'فازة، برواز|Vase, Frame', 'صغير، كبير|Small, Large'],
+  ['cleaning', 'home', 'منظفات', 'Cleaning supplies', '🧼', 'النوع/الريحة|Type/Scent', 'الحجم|Size', 'e', 'قطعة|pc', 0, 'ليمون، لافندر|Lemon, Lavender', '1L، 3L|1L, 3L'],
+
+  ['stationery', 'leisure', 'مكتبة وأدوات مكتبية', 'Stationery', '✏️', 'اللون|Color', 'النوع|Type', 'c', 'قطعة|pc', 0, 'أزرق، أحمر|Blue, Red', 'جاف، رصاص|Pen, Pencil'],
+  ['books', 'leisure', 'كتب', 'Books', '📚', 'الطبعة|Edition', 'الغلاف|Cover', '', 'قطعة|pc', 0, 'الأولى، التانية|1st, 2nd', 'عادي، فاخر|Paperback, Hardcover'],
+  ['toys', 'leisure', 'لعب أطفال', 'Toys', '🪀', 'السن|Age', 'الموديل|Model', '', 'قطعة|pc', 0, '3+، 6+|3+, 6+', 'صغير، كبير|Small, Large'],
+  ['baby', 'leisure', 'مستلزمات أطفال', 'Baby supplies', '🍼', 'المقاس|Size', 'النوع|Type', 'e', 'قطعة|pc', 0, '1، 2، 3|1, 2, 3', 'حفاض، لبن|Diapers, Formula'],
+  ['sports', 'leisure', 'أدوات رياضية', 'Sports equipment', '⚽', 'اللون|Color', 'المقاس|Size', 'c', 'قطعة|pc', 0, 'أسود، أحمر|Black, Red', '4، 5|4, 5'],
+  ['bikes', 'leisure', 'دراجات', 'Bicycles', '🚲', 'اللون|Color', 'المقاس|Size', 'cn', 'قطعة|pc', 12, 'أسود، أحمر|Black, Red', '20، 26|20", 26"'],
+  ['crafts', 'leisure', 'خامات ورسم', 'Arts & crafts', '🎨', 'اللون|Color', 'المقاس|Size', 'c', 'قطعة|pc', 0, 'أحمر، أزرق|Red, Blue', 'A4، A3|A4, A3'],
+
+  ['tools', 'build', 'عدد وأدوات', 'Tools & hardware', '🛠️', 'المقاس|Size', 'النوع|Type', 'n', 'قطعة|pc', 12, '10 مم، 13 مم|10mm, 13mm', 'كهربائي، يدوي|Power, Hand'],
+  ['electrical', 'build', 'أدوات كهربائية', 'Electrical supplies', '🔌', 'القدرة/المقاس|Rating', 'النوع|Type', '', 'قطعة|pc', 12, '16A، 2.5 مم|16A, 2.5mm', 'فيشة، سلك|Socket, Cable'],
+  ['plumbing', 'build', 'أدوات صحية', 'Plumbing & sanitary', '🚿', 'المقاس|Size', 'النوع|Type', '', 'قطعة|pc', 12, '½ بوصة، ¾ بوصة|½", ¾"', 'خلاط، كوع|Mixer, Elbow'],
+  ['building', 'build', 'مواد بناء', 'Building materials', '🧱', 'النوع|Type', 'المقاس|Size', 'd', 'قطعة|pc', 0, 'أسمنت، حديد|Cement, Steel', '10 مم، 12 مم|10mm, 12mm'],
+  ['paints', 'build', 'دهانات', 'Paints', '🖌️', 'اللون|Color', 'العبوة|Pack', 'ce', 'قطعة|pc', 0, 'أبيض، بيج|White, Beige', 'ربع، جالون|Quart, Gallon'],
+  ['tiles', 'build', 'سيراميك وبورسلين', 'Tiles & ceramics', '🏠', 'اللون/الموديل|Color/Design', 'المقاس|Size', 'd', 'متر|m', 0, 'أبيض لامع، رخامي|Glossy white, Marble', '60×60، 30×60|60×60, 30×60'],
+
+  ['autoparts', 'auto', 'قطع غيار سيارات', 'Auto parts', '🚗', 'موديل العربية|Car model', 'رقم القطعة|Part no.', '', 'قطعة|pc', 6, 'لانسر 2015، فيرنا|Lancer 2015, Verna', 'أصلي، تجاري|OEM, Aftermarket'],
+  ['tires', 'auto', 'كاوتش وزيوت', 'Tires & oils', '🛞', 'المقاس/اللزوجة|Size/Grade', 'الماركة|Brand', '', 'قطعة|pc', 12, '195/65R15، 5W-30|195/65R15, 5W-30', 'ميشلان، موبيل|Michelin, Mobil'],
+  ['caracc', 'auto', 'إكسسوارات سيارات', 'Car accessories', '🚙', 'النوع|Type', 'الموديل المتوافق|Fits model', '', 'قطعة|pc', 0, 'فرش، كاميرا|Mats, Camera', 'عام، تويوتا|Universal, Toyota'],
+  ['motorcycles', 'auto', 'موتوسيكلات وسكوتر', 'Motorcycles & scooters', '🏍️', 'اللون|Color', 'الموديل|Model', 'cn', 'قطعة|pc', 12, 'أسود، أحمر|Black, Red', '150cc، 200cc|150cc, 200cc'],
+
+  ['pets', 'other', 'مستلزمات حيوانات أليفة', 'Pet supplies', '🐾', 'النوع|Type', 'الحجم|Size', 'e', 'قطعة|pc', 0, 'قطط، كلاب|Cats, Dogs', '1kg، 4kg|1kg, 4kg'],
+  ['agri', 'other', 'زراعة وبذور ومبيدات', 'Seeds & agriculture', '🌱', 'النوع|Type', 'العبوة|Pack', 'e', 'قطعة|pc', 0, 'طماطم، خيار|Tomato, Cucumber', '100g، 1kg|100g, 1kg'],
+  ['kiosk', 'other', 'كشك وسجائر', 'Kiosk & tobacco', '🚬', 'النوع|Type', 'العبوة|Pack', 'e', 'قطعة|pc', 0, 'كليوباترا، مارلبورو|Cleopatra, Marlboro', 'علبة، خرطوشة|Pack, Carton'],
+  ['wholesale', 'other', 'جملة وتوزيع', 'Wholesale & distribution', '📦', 'النوع|Type', 'العبوة|Pack', 'e', 'كرتونة|ctn', 0, 'عادي، لايت|Regular, Light', '12، 24|12, 24'],
+  ['printing', 'other', 'مطبعة وتصوير', 'Printing & copy', '🖨️', 'المقاس|Size', 'النوع|Type', '', 'قطعة|pc', 0, 'A4، A3|A4, A3', 'أبيض، ملون|B&W, Color'],
+  ['custom', 'other', 'نشاط آخر (مخصص)', 'Other (custom)', '🏪', 'الخاصية 1|Option 1', 'الخاصية 2|Option 2', '', 'قطعة|pc', 0, '', '']
+].map(a => ({ id: a[0], g: a[1], ar: a[2], en: a[3], ic: a[4], f1: a[5], f2: a[6], color: a[7].includes('c'), exp: a[7].includes('e'), sn: a[7].includes('n'), dec: a[7].includes('d'), unit: a[8], war: a[9], x1: a[10], x2: a[11] }));
+const ACTMAP = Object.fromEntries(ACTS.map(a => [a.id, a]));
+const LL = s => { const p = String(s || '').split('|'); return EN && p[1] != null ? p[1] : p[0]; };
+const UNITS = ['قطعة|pc', 'علبة|box', 'شريط|strip', 'زجاجة|bottle', 'جوز|pair', 'كجم|kg', 'جم|g', 'لتر|L', 'متر|m', 'كرتونة|ctn', 'دستة|dozen', 'باكو|pack', 'شكارة|bag', 'لفة|roll', 'طن|ton'];
+const DECU = new Set(['كجم', 'كيلو', 'جم', 'جرام', 'لتر', 'متر', 'م', 'طن', 'kg', 'g', 'l', 'm', 'ton', 'ml', 'مل']);
+function actPreset() { return ACTMAP[S.settings.act] || ACTMAP.clothes; }
+function A() {
+  const p = actPreset(), o = S.settings.actCfg || {}, has = k => o[k] != null && o[k] !== '';
+  return { id: p.id, ic: p.ic, name: tx(p.ar, p.en), f1: has('f1') ? o.f1 : LL(p.f1), f2: has('f2') ? o.f2 : LL(p.f2),
+    color: has('color') ? !!o.color : p.color, exp: has('exp') ? !!o.exp : p.exp, sn: has('sn') ? !!o.sn : p.sn, dec: has('dec') ? !!o.dec : p.dec,
+    unit: has('unit') ? o.unit : LL(p.unit), war: has('war') ? +o.war : p.war, x1: LL(p.x1), x2: LL(p.x2) };
+}
+const unitOf = it => (it && it.unit) || A().unit;
+const decOf = it => A().dec || DECU.has(String(unitOf(it)).trim().toLowerCase());
+const qOf = (x, it) => decOf(it) ? Math.round(num(x) * 1000) / 1000 : Math.round(num(x));
+const warOf = it => it && it.war != null && it.war !== '' ? +it.war : A().war;
+const isPiece = u => ['قطعة', 'pc', 'piece'].includes(String(u).trim().toLowerCase());
+const perU = it => tx('سعر ال' + unitOf(it), 'Price per ' + unitOf(it));
+const dims = () => { const a = A(); return a.f1 + '/' + a.f2; };
+function addMonths(ts, m) { const d = new Date(ts); d.setMonth(d.getMonth() + (+m || 0)); return d.getTime(); }
+const expDays = () => +S.settings.expDays || 60;
+const exTs = ex => new Date(ex + 'T00:00').getTime();
+function expState(ex) { if (!ex) return ''; const t = exTs(ex), d0 = startOfDay(Date.now()); return t < d0 ? 'expd' : t <= d0 + expDays() * DAY ? 'near' : 'ok'; }
+const fExp = ex => ex ? new Date(exTs(ex)).toLocaleDateString(LOC, { day: 'numeric', month: 'numeric', year: 'numeric' }) : '';
+const lotOrd = (a, b) => (a.exp || '9999').localeCompare(b.exp || '9999');
+const splitSn = s => String(s || '').split(/[\s,،;؛]+/).map(x => x.trim()).filter(Boolean);
+function lotTxt(l) { const s = expState(l.exp); return `<span class="exn ${s}">${l.exp ? (s === 'expd' ? tx('انتهت ', 'Expired ') : tx('صلاحية ', 'Exp ')) + fExp(l.exp) : ''}${l.batch ? (l.exp ? ' · ' : '') + tx('تشغيلة ', 'Batch ') + '<span class="ltr">' + esc(l.batch) + '</span>' : ''}</span>`; }
+let iconSent = '';
+function applyAct() {
+  const a = A(), it = bSel || { unit: $('#bUnit').value.trim() }, txt = (id, s) => { const e = $('#' + id); if (e && e.textContent !== s) e.textContent = s; };
+  txt('bDimH', tx(`${a.f1} و${a.f2} والكميات`, `${a.f1}, ${a.f2} & quantities`));
+  txt('gL1', tx(`${a.f1} (افصل بفاصلة)`, `${a.f1} (comma separated)`)); txt('gL2', tx(`${a.f2} (اختياري)`, `${a.f2} (optional)`));
+  $('#gColors').placeholder = a.x1; $('#gSizes').placeholder = a.x2; $('#gColors').dataset.list = a.color ? 'colorList' : 'd1List';
+  txt('bH1', a.f1); txt('bH2', a.f2); txt('bH3', tx('الكمية', 'Qty'));
+  txt('bAddRow', '+ ' + tx('إضافة ', 'Add ') + dims());
+  txt('bSafL', tx(`حد الأمان لكل ${dims()} (${unitOf(it)})`, `Safety stock per ${dims()} (${unitOf(it)})`));
+  txt('bPtU', perU(it)); if (bPt !== 'lot') txt('bPriceLbl', perU(it) + tx(' (ج.م)', ' (EGP)'));
+  $('#bUnit').placeholder = a.unit;
+  $('#bWarW').style.display = a.war > 0 || a.sn ? '' : 'none'; $('#bWar').placeholder = String(a.war || 0);
+  const eb = $('#stExpB'); if (eb) eb.style.display = a.exp ? '' : 'none';
+  if (!a.exp && stF === 'exp') { stF = 'all'; $$('#stSeg button').forEach(x => x.classList.toggle('on', x.dataset.f === 'all')); }
+  $$('#bRows .vrow:not([data-vid]) .c').forEach(x => { x.placeholder = a.f1; x.dataset.list = a.color ? 'colorList' : 'd1List'; });
+  $$('#bRows .vrow:not([data-vid]) .s').forEach(x => x.placeholder = a.f2);
+  $$('#bRows .vrow').forEach(r => syncRowX(r));
+  if (iconSent !== a.id && window.Android && Android.setIcon) { try { Android.setIcon(a.id); iconSent = a.id; } catch (e) {} }
+}
+function rowX(r) {
+  const a = A(); let h = '';
+  if (a.exp) h += `<div class="vx" data-x="e"><button type="button" class="exb" data-exp="">${tx('تاريخ الصلاحية', 'Expiry date')}</button><input class="bt" placeholder="${tx('رقم التشغيلة (اختياري)', 'Batch no. (optional)')}"></div>`;
+  if (a.sn) h += `<div class="vx" data-x="n"><div class="cf" style="flex:1"><input class="sn" dir="ltr" placeholder="${tx('السيريال / IMEI — افصل بفاصلة', 'Serial / IMEI — comma separated')}"><button type="button" class="scanb" data-scanadd aria-label="${tx('مسح', 'Scan')}"></button></div></div>`;
+  return h;
+}
+function syncRowX(r) {
+  const a = A(), want = (a.exp ? 'e' : '') + (a.sn ? 'n' : ''), have = $$('.vx', r).map(x => x.dataset.x).join('');
+  if (want === have) return;
+  $$('.vx', r).forEach(x => x.remove()); r.insertAdjacentHTML('beforeend', rowX(r));
+}
+function openActs() {
+  const cur = actPreset().id;
+  openModal(`<div class="top"><h2>${tx('نشاط المحل', 'Store activity')}</h2>${closeBtn}</div>
+    <div class="hint" style="margin-top:0">${tx('اللوجو وحقول الشراء والبيع بتتغير حسب النشاط. الأصناف المسجلة مش بتتمسح.', 'The logo and the buy/sell fields follow the activity. Your saved items stay as they are.')}</div>
+    <input id="aQ" placeholder="${tx('ابحث عن نشاط…', 'Search activities…')}" autocomplete="off">
+    <div id="aL">${AGROUPS.map(g => `<div class="ag"><h3>${tx(g[1], g[2])}</h3><div class="agrid">${ACTS.filter(a => a.g === g[0]).map(a => `<button type="button" class="actc ${a.id === cur ? 'on' : ''}" data-aid="${a.id}" data-s="${esc(norm(a.ar + ' ' + a.en))}"><span class="e">${a.ic}</span><span class="t">${esc(tx(a.ar, a.en))}</span></button>`).join('')}</div></div>`).join('')}</div>`, true);
+  $('#aQ').oninput = () => { const q = norm($('#aQ').value);
+    $$('#aL .ag').forEach(g => { let n = 0; $$('.actc', g).forEach(b => { const ok = !q || b.dataset.s.includes(q); b.style.display = ok ? '' : 'none'; n += ok; }); g.style.display = n ? '' : 'none'; }); };
+  $('#aL').onclick = e => { const b = e.target.closest('[data-aid]'); if (!b) return;
+    const st = S.settings; closeModal();
+    if (b.dataset.aid === cur && st.act) return;
+    st.act = b.dataset.aid; st.actCfg = {}; persist();
+    const a = A(); toast(tx(`تم — النشاط: ${a.name}. الحقول: ${dims()}`, `Done — activity: ${a.name}. Fields: ${dims()}`), 3500);
+    if (b.dataset.aid === 'custom') setTimeout(openActFields, 350);
+  };
+}
+function openActFields() {
+  const a = A(), p = actPreset();
+  openModal(`<div class="top"><h2>${tx('حقول الأصناف', 'Item fields')}</h2>${closeBtn}</div>
+    <div class="sw" style="margin-top:0"><span><span class="aic">${a.ic}</span> ${esc(a.name)}</span><button class="btn sec sm" id="fAct">${tx('تغيير النشاط', 'Change')}</button></div>
+    <div class="row"><div><label>${tx('اسم الخاصية الأولى', 'First option name')}</label><input id="fF1" value="${esc(a.f1)}"></div><div><label>${tx('اسم الخاصية التانية', 'Second option name')}</label><input id="fF2" value="${esc(a.f2)}"></div></div>
+    <div class="row"><div><label>${tx('وحدة البيع', 'Selling unit')}</label><input id="fU" data-list="unitList" value="${esc(a.unit)}"></div><div><label>${tx('الضمان (شهور)', 'Warranty (months)')}</label><input id="fW" inputmode="numeric" value="${a.war || ''}" placeholder="0"></div></div>
+    <label class="ck" style="margin-top:12px"><input type="checkbox" id="fC" ${a.color ? 'checked' : ''}> ${tx('الخاصية الأولى لون (تظهر دايرة باللون)', 'First option is a colour (shows a colour dot)')}</label>
+    <label class="ck" style="margin-top:10px"><input type="checkbox" id="fE" ${a.exp ? 'checked' : ''}> ${tx('تاريخ صلاحية ورقم تشغيلة — البيع من الأقرب انتهاءً', 'Expiry dates & batches — sell the earliest expiry first')}</label>
+    <div id="fEw"><label>${tx('نبّهني قبل انتهاء الصلاحية بـ (يوم)', 'Warn me before expiry (days)')}</label><input id="fED" inputmode="numeric" value="${expDays()}"></div>
+    <label class="ck" style="margin-top:10px"><input type="checkbox" id="fN" ${a.sn ? 'checked' : ''}> ${tx('سيريال / IMEI لكل قطعة', 'Serial / IMEI for each piece')}</label>
+    <label class="ck" style="margin-top:10px"><input type="checkbox" id="fD" ${a.dec ? 'checked' : ''}> ${tx('كميات بكسور (وزن أو طول)', 'Fractional quantities (weight or length)')}</label>
+    <div class="hint">${tx('الضمان بيتطبع في الإيصال لما يكون أكبر من صفر.', 'The warranty is printed on the receipt when it is more than zero.')}</div>
+    <button class="btn" id="fSave">${tx('حفظ', 'Save')}</button>
+    <button class="btn sec" id="fReset">${tx('رجوع لإعدادات النشاط الأصلية', 'Back to the activity defaults')}</button>`);
+  const ew = () => $('#fEw').style.display = $('#fE').checked ? '' : 'none'; $('#fE').onchange = ew; ew();
+  $('#fAct').onclick = () => { closeModal(); setTimeout(openActs, 50); };
+  $('#fReset').onclick = () => { S.settings.actCfg = {}; closeModal(); persist(); toast(tx('رجعت إعدادات النشاط', 'Activity defaults restored')); };
+  $('#fSave').onclick = () => {
+    const c = {}, s = (k, v, d) => { if (v !== d) c[k] = v; };
+    s('f1', $('#fF1').value.trim() || LL(p.f1), LL(p.f1)); s('f2', $('#fF2').value.trim() || LL(p.f2), LL(p.f2));
+    s('unit', $('#fU').value.trim() || LL(p.unit), LL(p.unit)); s('war', Math.max(0, Math.round(num($('#fW').value))), p.war);
+    s('color', $('#fC').checked, p.color); s('exp', $('#fE').checked, p.exp); s('sn', $('#fN').checked, p.sn); s('dec', $('#fD').checked, p.dec);
+    S.settings.actCfg = c; S.settings.expDays = Math.max(1, Math.round(num($('#fED').value)) || 60);
+    closeModal(); persist(); toast(tx('تم حفظ الحقول', 'Fields saved'));
+  };
+}
+function snInfo(e) {
+  const [it, v] = findVariant(e.vid), s = e.sale, w = s && it ? warOf(it) : 0, wu = w > 0 ? addMonths(s.ts, w) : 0, ok = wu >= Date.now();
+  return `<div class="card" style="box-shadow:none"><div class="sm mut">${tx('سيريال / IMEI', 'Serial / IMEI')}</div><div class="b ltr" style="font-size:18px">${esc(e.sn)}</div>
+    <div class="b" style="margin-top:8px">${esc(it ? it.name : '؟')}</div><div class="sm">${v ? vlabel(v) : ''}</div>
+    <div class="kv" style="grid-template-columns:1fr 1fr">
+      <div><b>${e.inTs ? fdateS(e.inTs) : '—'}</b><span>${tx('تاريخ الشراء', 'Bought')}</span></div>
+      <div><b>${s ? fdateS(s.ts) : e.dead ? tx('مرتجع تالف', 'Returned damaged') : tx('في المخزن', 'In stock')}</b><span>${s ? tx('تاريخ البيع', 'Sold') : tx('الحالة', 'Status')}</span></div>
+      ${s ? `<div><b>${esc(s.cname || '—')}</b><span>${tx('العميل', 'Customer')}</span></div><div><b class="ltr">#${rno(s)}</b><span>${tx('الفاتورة', 'Invoice')}</span></div>` : ''}
+      ${wu ? `<div><b style="color:${ok ? 'var(--grn)' : 'var(--red)'}">${new Date(wu).toLocaleDateString(LOC)}</b><span>${ok ? tx('الضمان سارٍ حتى', 'Warranty until') : tx('الضمان انتهى في', 'Warranty ended')}</span></div>` : ''}
+    </div>${s ? `<button class="btn sec sm" id="snRc">${tx('عرض الفاتورة', 'Show invoice')}</button>` : ''}</div>`;
+}
+function showSn(e) { $('#qRes').innerHTML = snInfo(e); const b = $('#qRes #snRc'); if (b) b.onclick = () => openReceipt(e.sale); }
+let snHit = null;
+
 const COLORS = { 'احمر': '#d42a2a', 'ازرق': '#1f5fd1', 'اسود': '#111', 'ابيض': '#fff', 'اخضر': '#1e9e4a', 'اصفر': '#f2c919', 'رمادي': '#8a8f94', 'رصاصي': '#8a8f94',
   'بني': '#7a4a24', 'بيج': '#dcc9a6', 'كحلي': '#1c2a4f', 'وردي': '#f19cbb', 'بمبي': '#f19cbb', 'روز': '#f3b6c6', 'بنفسجي': '#7c3aed', 'موف': '#a17bc9',
   'برتقالي': '#f97316', 'ذهبي': '#d4a017', 'فضي': '#c0c0c0', 'زيتي': '#6b6b2a', 'لبني': '#9cc7f0', 'سماوي': '#5ec8f2', 'نبيتي': '#6d1a2a', 'عنابي': '#7b1e2e',
@@ -1670,8 +1896,11 @@ function colorCss(name) {
   return en || 'linear-gradient(135deg,#f87171,#facc15,#4ade80,#60a5fa)';
 }
 const dot = c => `<span class="dot" style="background:${colorCss(c)}"></span>`;
-function vlabel(v) { return `${dot(v.color)}${esc(v.color || 'بدون لون')}${v.size ? ' · <span class="ltr">' + esc(v.size) + '</span>' : ''}`; }
-function vtext(it, v) { return `${it.name} — ${v.color || 'بدون لون'}${v.size ? ' ' + v.size : ''}`; }
+function vlabel(v) {
+  if (A().color) return `${dot(v.color)}${esc(v.color || 'بدون لون')}${v.size ? ' · <span class="ltr">' + esc(v.size) + '</span>' : ''}`;
+  return v.color || v.size ? [v.color ? esc(v.color) : '', v.size ? '<span class="ltr">' + esc(v.size) + '</span>' : ''].filter(Boolean).join(' · ') : tx('أساسي', 'Standard');
+}
+function vtext(it, v) { const p = [v.color, v.size].filter(Boolean).join(' '); return `${it.name} — ${p || (A().color ? 'بدون لون' : tx('أساسي', 'Standard'))}`; }
 
 /* ================= model helpers ================= */
 const itemById = id => S.items.find(i => i.id === id);
@@ -1679,7 +1908,7 @@ function findVariant(vid) { for (const it of S.items) { const v = it.variants.fi
 function newItem(name) {
   S.seq++;
   return { id: uid(), serial: 'A' + String(S.seq).padStart(4, '0'), name: name.trim(), code: '', lead: S.settings.lead, safety: 0,
-    priceMode: 'global', margin: S.settings.margin, price: 0, variants: [], vseq: 0, created: Date.now() };
+    priceMode: 'global', margin: S.settings.margin, price: 0, variants: [], vseq: 0, unit: A().unit, created: Date.now() };
 }
 function newVariant(it, color, size) {
   it.vseq = (it.vseq || 0) + 1;
@@ -1710,8 +1939,8 @@ function sellPrice(it, v, cost) {
 }
 function calc() {
   const now = Date.now(), st = S.settings, N = st.forecastDays || 30;
-  const V = {}, lineCost = {};
-  for (const it of S.items) for (const v of it.variants) V[v.id] = { stock: 0, avg: 0, last: 0, soldN: 0, first: null, it, v };
+  const V = {}, lineCost = {}, alloc = {}, SN = {}, EXP = [];
+  for (const it of S.items) for (const v of it.variants) V[v.id] = { stock: 0, avg: 0, last: 0, soldN: 0, first: null, it, v, lots: [], sns: [] };
   const tx = [...S.txns].sort((a, b) => a.ts - b.ts);
   for (const t of tx) t.lines.forEach((l, i) => {
     const r = V[l.vid]; if (!r) return;
@@ -1719,20 +1948,29 @@ function calc() {
       const q = l.qty;
       r.avg = r.stock > 0 ? (r.stock * r.avg + q * l.cost) / (r.stock + q) : l.cost;
       r.stock += q; r.last = l.cost; if (r.first == null) r.first = t.ts;
+      if (l.exp || l.batch) { const k = (l.exp || '') + '|' + (l.batch || ''); let lot = r.lots.find(x => x.k === k); if (!lot) r.lots.push(lot = { k, exp: l.exp || '', batch: l.batch || '', qty: 0 }); lot.qty += q; }
+      (l.sn || []).forEach(x => { r.sns.push(x); SN[norm(x)] = { sn: x, vid: l.vid, inTs: t.ts, sale: null }; });
     } else if (t.type === 'ret') {
       const oc = lineCost[t.ref + ':' + l.li], c = oc != null ? oc : r.avg;
       lineCost[t.id + ':' + i] = c;
-      if (t.restock !== false) { r.avg = r.stock > 0 ? (r.stock * r.avg + l.qty * c) / (r.stock + l.qty) : c; r.stock += l.qty; }
+      if (t.restock !== false) { r.avg = r.stock > 0 ? (r.stock * r.avg + l.qty * c) / (r.stock + l.qty) : c; r.stock += l.qty;
+        let back = l.qty; for (const a of alloc[t.ref + ':' + l.li] || []) { if (back <= 1e-9) break; const q = Math.min(back, a[1]); a[0].qty += q; a[1] -= q; back -= q; } }
+      (l.sn || []).forEach(x => { const e = SN[norm(x)]; if (e) { e.sale = null; e.dead = t.restock === false; } if (t.restock !== false && !r.sns.includes(x)) r.sns.push(x); });
       if (t.ts >= now - N * DAY && t.ts <= now) r.soldN -= l.qty;
     } else {
       lineCost[t.id + ':' + i] = r.avg;
       r.stock -= l.qty;
+      let need = l.qty; const al = alloc[t.id + ':' + i] = [];
+      for (const x of r.lots.filter(x => x.qty > 1e-9).sort(lotOrd)) { if (need <= 1e-9) break; const q = Math.min(need, x.qty); x.qty -= q; need -= q; al.push([x, q]); }
+      (l.sn || []).forEach(x => { const j = r.sns.indexOf(x); if (j >= 0) r.sns.splice(j, 1); const e = SN[norm(x)]; if (e) e.sale = t; else SN[norm(x)] = { sn: x, vid: l.vid, sale: t }; });
       if (t.ts >= now - N * DAY && t.ts <= now) r.soldN += l.qty;
     }
   });
   const plan = [];
   for (const id in V) {
     const r = V[id], it = r.it, v = r.v;
+    r.lots = r.lots.filter(x => x.qty > 1e-9).sort(lotOrd);
+    r.lots.forEach(x => { const s = expState(x.exp); if (s === 'near' || s === 'expd') EXP.push({ r, lot: x, st: s }); });
     r.price = sellPrice(it, v, r.avg);
     const days = r.first == null ? N : Math.max(7, Math.min(N, (now - r.first) / DAY));
     r.daily = Math.max(0, r.soldN) / days;
@@ -1754,7 +1992,7 @@ function calc() {
   }
   const ordered = S.ordered;
   plan.forEach(r => { r.ordered = ordered[r.v.id] || null; });
-  return { V, lineCost, plan };
+  return { V, lineCost, plan, SN, EXP };
 }
 function itemStock(it) { return it.variants.reduce((s, v) => s + (C.V[v.id] ? C.V[v.id].stock : 0), 0); }
 function itemPriceText(it) {
@@ -1763,7 +2001,7 @@ function itemPriceText(it) {
   const a = Math.min(...ps), b = Math.max(...ps);
   return a === b ? egp(a) : fmt(a) + ' – ' + egp(b);
 }
-const ST = { out: ['نفد', 'p-red'], safety: ['تحت حد الأمان', 'p-red'], rop: ['اطلب الآن', 'p-amb'], soon: ['قريبًا', 'p-blu'], ok: ['متوفر', 'p-grn'], new: ['جديد', 'p-mut'] };
+const ST = { expd: ['منتهي الصلاحية', 'p-red'], near: ['صلاحية قريبة', 'p-amb'], out: ['نفد', 'p-red'], safety: ['تحت حد الأمان', 'p-red'], rop: ['اطلب الآن', 'p-amb'], soon: ['قريبًا', 'p-blu'], ok: ['متوفر', 'p-grn'], new: ['جديد', 'p-mut'] };
 const pill = s => `<span class="pill ${ST[s][1]}">${ST[s][0]}</span>`;
 
 /* ================= users, permissions ================= */
@@ -1799,6 +2037,7 @@ function showLogin() {
 }
 function drawLogin() {
   $('#login').innerHTML = `<div class="lg">
+    <div class="lg-ic">${A().ic}</div>
     <div class="lg-t">${esc(S.settings.shop.name || 'DayFit')}<span style="color:var(--dot)">.</span></div>
     <div class="mut">${lgU ? tx('اكتب رمز PIN بتاع ', 'Enter the PIN for ') + esc(lgU.name) : 'اختار اسمك'}</div>
     <div class="chips lg-u">${S.users.map(u => `<button class="vchip ${lgU === u ? 'on' : ''}" data-u="${u.id}">👤 ${esc(u.name)}</button>`).join('')}</div>
@@ -1906,8 +2145,9 @@ function scanCode() {
 }
 window.onScan = (id, text, err) => { const f = scanCb[id]; delete scanCb[id]; if (err) toast('تعذر فتح ماسح الباركود: ' + err, 4000); if (f) f(text == null ? null : String(text).trim()); };
 function byCode(code) {
-  const q = norm(code); if (!q) return null;
+  const q = norm(code); if (!q) return null; snHit = null;
   for (const it of S.items) for (const v of it.variants) if (v.code && norm(v.code) === q) return [it, v];
+  const e = C && C.SN[q]; if (e) { const [it, v] = findVariant(e.vid); if (it) { snHit = e; return [it, v]; } }
   for (const it of S.items) {
     if ((it.code && norm(it.code) === q) || norm(it.serial) === q) return [it, null];
     const v = it.variants.find(v => norm(v.serial) === q); if (v) return [it, v];
@@ -1916,6 +2156,8 @@ function byCode(code) {
 }
 function codeTaken(code, ex) { const q = norm(code); return S.items.some(i => i !== ex && (norm(i.code) === q || i.variants.some(v => v.code && norm(v.code) === q))); }
 document.addEventListener('click', async e => {
+  const ba = e.target.closest('[data-scanadd]');
+  if (ba) { const t = ba.previousElementSibling, v = await scanCode(); if (v != null && t) { const cur = splitSn(t.value); if (!cur.includes(v)) cur.push(v); t.value = cur.join(', '); t.dispatchEvent(new Event('input', { bubbles: true })); } return; }
   const b = e.target.closest('[data-scanfor]'); if (!b) return;
   const t = b.dataset.scanfor === 'prev' ? b.previousElementSibling : $('#' + b.dataset.scanfor);
   const v = await scanCode(); if (v != null && t) { t.value = v; t.dispatchEvent(new Event('input', { bubbles: true })); }
@@ -2066,7 +2308,9 @@ function openReturn(t) {
     const p = e.target.closest('[data-pay]'); if (p) { pay = p.dataset.pay; $('#rtPay', d.el).innerHTML = payChips(pay, extra); return; }
     if (e.target.closest('[data-x]')) return d.close(null);
     if (!e.target.closest('[data-ok]')) return;
-    const lines = rows.filter(r => q[r.i] > 0).map(r => ({ itemId: r.l.itemId, vid: r.l.vid, qty: q[r.i], price: r.l.price, list: r.l.list || r.l.price, li: r.i }));
+    const lines = rows.filter(r => q[r.i] > 0).map(r => { const o = { itemId: r.l.itemId, vid: r.l.vid, qty: q[r.i], price: r.l.price, list: r.l.list || r.l.price, li: r.i };
+      if (r.l.sn && r.l.sn.length) { const gone = S.txns.filter(x => x.type === 'ret' && x.ref === t.id).flatMap(x => x.lines.filter(y => y.li === r.i).flatMap(y => y.sn || [])); o.sn = r.l.sn.filter(x => !gone.includes(x)).slice(0, q[r.i]); }
+      return o; });
     if (!lines.length) return toast('اختار الكمية اللي راجعة');
     const rt = { id: uid(), type: 'ret', ts: Math.max(Date.now(), t.ts + 1000), ref: t.id, tax: t.tax || 0, pay, restock: $('#rtStock', d.el).checked, by: who(), lines, note: $('#rtNote', d.el).value.trim() };
     if (t.cid) { rt.cid = t.cid; rt.cname = t.cname; }
@@ -2079,10 +2323,10 @@ function openReturn(t) {
 const RC_CSS = `.rc{font-family:system-ui,'Segoe UI',Tahoma,Arial,sans-serif;color:#000;background:#fff;font-size:13px;line-height:1.45;padding:10px 12px}
 .rc .c{text-align:center}.rc .shop{font-size:24px;font-weight:800;letter-spacing:.5px}.rc .s{font-size:11.5px;color:#333}
 .rc .hr{border-top:1px dashed #000;margin:8px 0}.rc .kv{display:flex;justify-content:space-between;gap:8px}.rc .b{font-weight:700}
-.rc .ln{margin:5px 0}.rc .ln .nm{font-weight:600}.rc .ln .vr{font-size:11.5px;color:#333}.rc .tt{font-size:16px;font-weight:800}.rc .n{direction:ltr;unicode-bidi:isolate}`;
+.rc .ln{margin:5px 0}.rc .ln .nm{font-weight:600}.rc .ln .vr{font-size:11.5px;color:#333}.rc .tt{font-size:16px;font-weight:800}.rc .lg{font-size:30px;line-height:1.1}.rc .n{direction:ltr;unicode-bidi:isolate}`;
 document.head.insertAdjacentHTML('beforeend', '<style>' + RC_CSS + '</style>');
 function rcLines(t) {
-  return t.lines.map((l, i) => { const [it, v] = findVariant(l.vid) || []; return { name: it ? it.name : 'صنف', vr: v ? [v.color, v.size].filter(Boolean).join(' — ') : '', qty: l.qty, price: l.price, list: l.list || l.price, disc: l.disc || 0, back: t.type === 'sell' ? returnedQty(t.id, i) : 0 }; });
+  return t.lines.map((l, i) => { const [it, v] = findVariant(l.vid) || [], w = it && t.type === 'sell' ? warOf(it) : 0; return { name: it ? it.name : 'صنف', vr: v ? [v.color, v.size].filter(Boolean).join(' — ') : '', sn: l.sn || [], war: w > 0 ? addMonths(t.ts, w) : 0, qty: l.qty, price: l.price, list: l.list || l.price, disc: l.disc || 0, back: t.type === 'sell' ? returnedQty(t.id, i) : 0 }; });
 }
 function rcModel(t) {
   const lines = rcLines(t), sub = lines.reduce((s, l) => s + l.qty * l.price, 0), gross = lines.reduce((s, l) => s + l.qty * l.list, 0), tax = taxOf(sub, t.tax);
@@ -2094,7 +2338,7 @@ function rcModel(t) {
 const nn = n => `<span class="n">${fmt(n)}</span>`;
 function receiptBody(t) {
   const m = rcModel(t), sh = m.sh, kv = (a, b, cls = '') => `<div class="kv ${cls}"><span>${a}</span><span>${b}</span></div>`;
-  return `<div class="rc"><div class="c"><div class="shop">${esc(sh.name || 'DayFit')}</div>${sh.addr ? `<div class="s">${esc(sh.addr)}</div>` : ''}${sh.phone ? `<div class="s n">${esc(sh.phone)}</div>` : ''}</div>
+  return `<div class="rc"><div class="c"><div class="lg">${A().ic}</div><div class="shop">${esc(sh.name || 'DayFit')}</div>${sh.addr ? `<div class="s">${esc(sh.addr)}</div>` : ''}${sh.phone ? `<div class="s n">${esc(sh.phone)}</div>` : ''}</div>
     <div class="hr"></div>
     ${kv(m.isRet ? 'إيصال مرتجع' : 'فاتورة بيع', `<b class="n">#${rno(t)}</b>`)}
     ${kv('التاريخ', new Date(t.ts).toLocaleDateString(LOC, { day: 'numeric', month: 'numeric', year: 'numeric' }) + ' ' + ftime(t.ts))}
@@ -2103,6 +2347,7 @@ function receiptBody(t) {
     <div class="hr"></div>
     ${m.lines.map(l => `<div class="ln"><div class="nm">${esc(l.name)}</div>${l.vr ? `<div class="vr">${esc(l.vr)}</div>` : ''}
       <div class="kv"><span>${nn(l.qty)} × ${nn(l.price)}${l.disc ? ` <span class="s">(خصم ${fmt(l.disc)}% من ${fmt(l.list)})</span>` : ''}</span><span class="b">${nn(l.qty * l.price)}</span></div>
+      ${l.sn.length ? `<div class="vr">S/N: <span class="n">${esc(l.sn.join(', '))}</span></div>` : ''}${l.war ? `<div class="vr">ضمان حتى ${new Date(l.war).toLocaleDateString(LOC, { day: 'numeric', month: 'numeric', year: 'numeric' })}</div>` : ''}
       ${l.back ? `<div class="s">مرتجع منها ${fmt(l.back)}</div>` : ''}</div>`).join('')}
     <div class="hr"></div>
     ${m.disc > 0.004 ? kv('قبل الخصم', nn(m.sub + m.disc)) + kv('الخصم', '− ' + nn(m.disc)) : ''}
@@ -2121,11 +2366,12 @@ function receiptDoc(t) {
 }
 function receiptText(t) {
   const m = rcModel(t), sh = m.sh, L = [];
-  L.push(`*${sh.name || 'DayFit'}*`); if (sh.addr) L.push(sh.addr); if (sh.phone) L.push('📞 ' + sh.phone);
+  L.push(`${A().ic} *${sh.name || 'DayFit'}*`); if (sh.addr) L.push(sh.addr); if (sh.phone) L.push('📞 ' + sh.phone);
   L.push(`${m.isRet ? 'إيصال مرتجع' : 'فاتورة'} رقم #${rno(t)}`, new Date(t.ts).toLocaleDateString(LOC, { day: 'numeric', month: 'numeric', year: 'numeric' }) + ' ' + ftime(t.ts));
   if (t.cname) L.push('العميل: ' + t.cname);
   L.push('──────────');
-  m.lines.forEach(l => { L.push(`• ${l.name}${l.vr ? ' (' + l.vr + ')' : ''}`); L.push(`   ${fmt(l.qty)} × ${fmt(l.price)} = ${fmt(l.qty * l.price)} ج.م${l.disc ? ` (خصم ${fmt(l.disc)}%)` : ''}`); });
+  m.lines.forEach(l => { L.push(`• ${l.name}${l.vr ? ' (' + l.vr + ')' : ''}`); L.push(`   ${fmt(l.qty)} × ${fmt(l.price)} = ${fmt(l.qty * l.price)} ج.م${l.disc ? ` (خصم ${fmt(l.disc)}%)` : ''}`);
+    if (l.sn.length) L.push('   S/N: ' + l.sn.join(', ')); if (l.war) L.push('   ضمان حتى ' + new Date(l.war).toLocaleDateString(LOC, { day: 'numeric', month: 'numeric', year: 'numeric' })); });
   L.push('──────────');
   if (m.disc > 0.004) L.push(`الخصم: ${fmt(m.disc)} ج.م`);
   if (m.tax) L.push(`ضريبة ${fmt(t.tax)}%: ${fmt(m.tax)} ج.م`);
@@ -2216,7 +2462,8 @@ function ac(input, onPick, opts = {}) {
     if (!q.trim()) { hide(); return; }
     list = findItems(q);
     if (!list.length) {
-      if (opts.empty) { box.innerHTML = `<div class="acempty">${opts.empty(q)}</div>`; box.style.display = 'block'; } else hide();
+      const eh = opts.empty && opts.empty(q);
+      if (eh) { box.innerHTML = `<div class="acempty">${eh}</div>`; box.style.display = 'block'; } else hide();
       return;
     }
     hi = -1;
@@ -2284,10 +2531,11 @@ function go(p) {
 }
 $('#nav').addEventListener('click', e => { const b = e.target.closest('button'); if (b) go(b.dataset.p); });
 function setTitle() {
-  const n = String(S.settings.shop.name || 'DayFit').trim() || 'DayFit', t = $('#ttl');
-  if (t.firstChild && t.firstChild.nodeType === 3 ? t.firstChild.data !== n : true) {
-    const dot = t.querySelector('.mk-dot'); t.textContent = n; if (dot) t.appendChild(dot);
-  }
+  const n = String(S.settings.shop.name || 'DayFit').trim() || 'DayFit', t = $('#ttl'), ic = A().ic;
+  let ie = t.querySelector('.aic'); if (!ie) { ie = document.createElement('span'); ie.className = 'aic'; ie.setAttribute('aria-hidden', 'true'); t.prepend(ie); }
+  if (ie.textContent !== ic) ie.textContent = ic;
+  let tn = [...t.childNodes].find(x => x.nodeType === 3 && x.data.trim()); [...t.childNodes].forEach(x => { if (x.nodeType === 3 && x !== tn) x.remove(); });
+  if (!tn) { tn = document.createTextNode(n); ie.after(tn); } else if (tn.data !== n) tn.data = n;
   const m = n.match(/[A-Za-z\u00C0-\u024F\u0600-\u06FF]/), d = m && /[\u0600-\u06FF]/.test(m[0]) ? 'rtl' : 'ltr';
   const h = $('#top header'); if (h.getAttribute('dir') !== d) h.setAttribute('dir', d);
   if (document.title !== n) document.title = n;
@@ -2339,30 +2587,34 @@ function renderStats() {
   for (const t of S.txns) if ((t.type === 'sell' || t.type === 'ret') && t.ts >= d0) t.lines.forEach(l => { todayS += (t.type === 'ret' ? -1 : 1) * l.qty * l.price; });
   const debt = can('credit') ? Object.values(custBals()).reduce((s, b) => s + Math.max(0, b), 0) : 0;
   const mf = monthFig(new Date(m0).getFullYear(), new Date(m0).getMonth());
+  const ex = A().exp ? C.EXP.length : 0;
   $('#stats').innerHTML = `
-    <div class="stat"><div class="k">قطع في المخزن</div><div class="v">${fmt(pcs)}</div></div>
+    <div class="stat"><div class="k">${isPiece(A().unit) ? 'قطع في المخزن' : tx('الكمية في المخزن', 'Quantity in stock')}</div><div class="v">${fmt(pcs)}</div></div>
     <div class="stat cost"><div class="k">قيمة المخزون (بالتكلفة)</div><div class="v">${egp(val)}</div></div>
     <div class="stat"><div class="k">مبيعات اليوم</div><div class="v">${egp(todayS)}</div></div>
+    ${ex ? `<div class="stat" id="expStat" style="cursor:pointer"><div class="k">${tx('صلاحية قريبة/منتهية', 'Expiring / expired')}</div><div class="v" style="color:var(--red)">${fmt(ex)}</div><div class="k">${tx('تشغيلة', 'batches')}</div></div>` : ''}
     ${debt > 0 ? `<div class="stat" id="debtStat" style="cursor:pointer"><div class="k">ديون على العملاء</div><div class="v" style="color:var(--red)">${egp(debt)}</div></div>` : ''}
     <div class="stat cost" id="netStat" style="cursor:pointer"><div class="k">صافي ربح الشهر</div><div class="v" style="color:${mf.net >= 0 ? 'var(--grn)' : 'var(--red)'}">${egp(mf.net)}</div><div class="k">بعد مصروفات ${egp(mf.exp)}</div></div>`;
   $('#netStat').onclick = () => can('expenses') && go('exp');
   const ds = $('#debtStat'); if (ds) ds.onclick = () => go('cust');
+  const es = $('#expStat'); if (es) es.onclick = () => { stF = 'exp'; $$('#stSeg button').forEach(x => x.classList.toggle('on', x.dataset.f === 'exp')); renderStock(); };
 }
 let openItems = new Set();
 function renderStock() {
   renderStats();
   const q = $('#stFilter').value.trim();
   let items = q ? findItems(q, 500) : [...S.items].sort((a, b) => a.name.localeCompare(b.name, 'ar'));
-  const worst = it => it.variants.map(v => C.V[v.id].status);
+  const worst = it => it.variants.map(v => C.V[v.id].status), exw = it => { let w = ''; for (const v of it.variants) for (const l of C.V[v.id].lots) { const s = expState(l.exp); if (s === 'expd') return 'expd'; if (s === 'near') w = 'near'; } return w; };
   if (stF === 'low') items = items.filter(it => worst(it).some(s => ['out', 'safety', 'rop'].includes(s)));
   if (stF === 'out') items = items.filter(it => it.variants.some(v => C.V[v.id].stock <= 0));
-  if (!S.items.length) { $('#stList').innerHTML = `<div class="empty">لسه مفيش أصناف.<br>ابدأ من تبويب <b>شراء</b> وسجّل أول بضاعة.</div>`; return; }
+  if (stF === 'exp') { const ids = new Set(C.EXP.map(e => e.r.it.id)); items = items.filter(it => ids.has(it.id)); }
+  if (!S.items.length) { $('#stList').innerHTML = `<div class="empty">لسه مفيش أصناف.<br>ابدأ من تبويب <b>شراء</b> وسجّل أول بضاعة.${can('settings') ? `<br><button class="btn sec" id="stAct" style="margin-top:14px;width:auto;padding:10px 20px">${A().ic} ${tx('نشاط المحل: ', 'Store activity: ')}${esc(A().name)}</button>` : ''}</div>`; const sa = $('#stAct'); if (sa) sa.onclick = openActs; return; }
   if (!items.length) { $('#stList').innerHTML = `<div class="empty">لا توجد نتائج.</div>`; return; }
   $('#stList').innerHTML = items.map(it => {
     const stk = itemStock(it), sts = worst(it);
-    const top = ['out', 'safety', 'rop', 'soon'].find(s => sts.includes(s));
+    const top = ['out', 'safety', 'rop', 'soon'].find(s => sts.includes(s)), xw = A().exp ? exw(it) : '';
     const rows = it.variants.map(v => { const r = C.V[v.id]; return `<tr>
-      <td>${vlabel(v)}<div class="sm mut ltr">${esc(v.serial)}</div></td>
+      <td>${vlabel(v)}<div class="sm mut ltr">${esc(v.serial)}</div>${r.lots.slice(0, 3).map(l => `<div class="sm">${lotTxt(l)} <span class="mut">(${fmt(l.qty)})</span></div>`).join('')}${r.sns.length ? `<div class="sm mut">${fmt(r.sns.length)} ${tx('سيريال متاح', 'serials in stock')}</div>` : ''}</td>
       <td class="b" style="color:${r.stock > 0 ? 'inherit' : 'var(--red)'}">${fmt(r.stock)}</td>
       <td class="mut">${fmt(v.safety)}</td>
       <td>${r.price ? fmt(r.price) : '—'}</td>
@@ -2370,10 +2622,10 @@ function renderStock() {
     return `<div class="item ${openItems.has(it.id) ? 'open' : ''}" data-id="${it.id}">
       <div class="ihead"><div class="t"><div class="nm">${esc(it.name)}</div>
         <div class="sm mut"><span class="ltr">${esc(it.serial)}</span>${it.code ? ' · كود <span class="ltr">' + esc(it.code) + '</span>' : ''} · ${itemPriceText(it)}</div>
-        <div style="margin-top:4px">${[...new Set(it.variants.map(v => v.color))].map(dot).join('')} ${top ? pill(top) : ''}</div></div>
-        <div class="q"><div class="n">${fmt(stk)}</div><div class="sm mut">قطعة</div></div></div>
+        <div style="margin-top:4px">${A().color ? [...new Set(it.variants.map(v => v.color))].map(dot).join('') : ''} ${top ? pill(top) : ''} ${xw ? pill(xw) : ''}</div></div>
+        <div class="q"><div class="n">${fmt(stk)}</div><div class="sm mut">${esc(unitOf(it))}</div></div></div>
       <div class="ibody">
-        <table><tr><th>اللون/المقاس</th><th>المخزون</th><th>الأمان</th><th>السعر</th><th></th></tr>${rows}</table>
+        <table><tr><th>${esc(dims())}</th><th>المخزون</th><th>الأمان</th><th>السعر</th><th></th></tr>${rows}</table>
         <div class="sm mut" style="margin-top:8px">مدة التوريد: ${fmt(it.lead)} يوم · التسعير: ${pmText(it)}</div>
         <div class="row" style="margin-top:10px">
           ${can('editItems') ? '<button class="btn sec sm" data-a="edit">تعديل الصنف</button>' : ''}
@@ -2400,37 +2652,44 @@ $('#stList').addEventListener('click', e => {
 });
 
 /* ================= SELL page ================= */
-let cart = [], sSel = null, sVar = null;
+let cart = [], sSel = null, sVar = null, pickSn = new Set();
+const cartSn = () => cart.flatMap(l => l.sn || []);
 const inCart = vid => cart.filter(l => l.vid === vid).reduce((s, l) => s + l.qty, 0);
 ac($('#sItem'), (it, v) => pickSell(it, v), { scan: true,
   onType: () => { sSel = null; sVar = null; $('#sPick').innerHTML = ''; },
   empty: q => `لا يوجد صنف باسم «${esc(q)}». سجّله من تبويب الشراء أولاً.`
 });
 function pickSell(it, pv) {
-  sSel = it; sVar = null;
+  sSel = it; sVar = null; pickSn = new Set();
+  const hit = snHit; snHit = null;
   const avail = it.variants.filter(v => C.V[v.id].stock - inCart(v.id) > 0);
   if (pv) { if (avail.includes(pv)) sVar = pv; else toast(`${vtext(it, pv)} — مفيش منه في المخزون`); }
   else if (avail.length === 1) sVar = avail[0];
+  if (hit && sVar && hit.vid === sVar.id) { if (hit.sale || cartSn().includes(hit.sn)) toast(tx('السيريال ده مش في المخزن', 'That serial is not in stock')); else pickSn.add(hit.sn); }
   renderPick();
 }
 function renderPick() {
   const it = sSel; if (!it) { $('#sPick').innerHTML = ''; return; }
   const chips = it.variants.map(v => {
     const left = C.V[v.id].stock - inCart(v.id);
-    return `<button class="vchip ${sVar && sVar.id === v.id ? 'on' : ''}" data-v="${v.id}" ${left > 0 ? '' : 'disabled'}>${vlabel(v)}<small>متاح ${fmt(left)}</small></button>`;
+    const lt = A().exp && C.V[v.id].lots[0];
+    return `<button class="vchip ${sVar && sVar.id === v.id ? 'on' : ''}" data-v="${v.id}" ${left > 0 ? '' : 'disabled'}>${vlabel(v)}<small>متاح ${fmt(left)}</small>${lt && lt.exp ? `<small>${lotTxt({ exp: lt.exp })}</small>` : ''}</button>`;
   }).join('');
-  const r = sVar ? C.V[sVar.id] : null;
-  $('#sPick').innerHTML = `<label>اختر اللون/المقاس</label><div class="chips" id="sChips">${chips}</div>
+  const r = sVar ? C.V[sVar.id] : null, snMode = !!(r && r.sns.length), avSn = r ? r.sns.filter(x => !cartSn().includes(x)) : [];
+  $('#sPick').innerHTML = `<label>${tx('اختر ', 'Choose ')}${esc(dims())}</label><div class="chips" id="sChips">${chips}</div>
+    ${sVar && snMode ? `<label>${tx('اختر السيريال / IMEI', 'Choose serial / IMEI')}</label><div class="chips" id="sSn">${avSn.map(x => `<button type="button" class="vchip ${pickSn.has(x) ? 'on' : ''}" data-sn="${esc(x)}"><span class="ltr">${esc(x)}</span></button>`).join('')}</div>` : ''}
+    ${sVar && r.lots.length && r.lots[0].exp ? `<div class="hint">${tx('هيتباع من الأقرب انتهاءً:', 'Sold from the earliest expiry:')} ${lotTxt(r.lots[0])}</div>` : ''}
     ${sVar ? `<div class="row" style="margin-top:6px">
-      <div><label>الكمية</label><input id="sQty" inputmode="numeric" value="1"></div>
-      <div><label>سعر القطعة (ج.م)</label><input id="sPrice" inputmode="decimal" value="${r.price ? r.price : ''}" ${!can('discount') && r.price ? 'readonly' : ''}></div></div>
+      <div><label>${tx('الكمية', 'Quantity')} (${esc(unitOf(it))})</label><input id="sQty" inputmode="${decOf(it) ? 'decimal' : 'numeric'}" value="${snMode ? pickSn.size : 1}" ${snMode ? 'readonly' : ''}></div>
+      <div><label>${perU(it)} (ج.م)</label><input id="sPrice" inputmode="decimal" value="${r.price ? r.price : ''}" ${!can('discount') && r.price ? 'readonly' : ''}></div></div>
       <div class="row" ${can('discount') ? '' : 'style="display:none"'}>
       <div><label>خصم %</label><input id="sDisc" inputmode="decimal" placeholder="0"></div>
       <div><label>السعر بعد الخصم</label><input id="sNet" inputmode="decimal" placeholder="${r.price ? r.price : ''}"></div></div>
       ${can('discount') ? '<div class="hint">اكتب نسبة الخصم أو السعر بعد الخصم مباشرة — التاني بيتحسب لوحده.<span class="cost"> التكلفة: ' + egp(r.avg) + '</span></div>' : ''}
       <button class="btn" id="sAdd">إضافة للفاتورة</button>` : ''}`;
-  $$('#sChips .vchip').forEach(b => b.onclick = () => { sVar = it.variants.find(v => v.id === b.dataset.v); renderPick(); });
+  $$('#sChips .vchip').forEach(b => b.onclick = () => { if (sVar && sVar.id === b.dataset.v) return; sVar = it.variants.find(v => v.id === b.dataset.v); pickSn = new Set(); renderPick(); });
   if (!sVar) return;
+  $$('#sSn [data-sn]').forEach(b => b.onclick = () => { const x = b.dataset.sn; if (pickSn.has(x)) pickSn.delete(x); else pickSn.add(x); b.classList.toggle('on', pickSn.has(x)); $('#sQty').value = pickSn.size; });
   const fromDisc = () => { const p = num($('#sPrice').value), d = num($('#sDisc').value);
     $('#sNet').value = $('#sDisc').value.trim() && p ? roundP(p * (1 - d / 100)) : ''; $('#sNet').placeholder = p || ''; };
   $('#sPrice').oninput = fromDisc;
@@ -2440,7 +2699,9 @@ function renderPick() {
   $('#sAdd').onclick = addToCart;
 }
 function addToCart() {
-  const qty = Math.round(num($('#sQty').value)), list = num($('#sPrice').value);
+  const snMode = C.V[sVar.id].sns.length > 0;
+  const qty = snMode ? pickSn.size : qOf($('#sQty').value, sSel), list = num($('#sPrice').value);
+  if (snMode && !qty) return toast(tx('اختار السيريال / IMEI', 'Choose the serial / IMEI'));
   const price = $('#sNet').value.trim() ? num($('#sNet').value) : list;
   const left = C.V[sVar.id].stock - inCart(sVar.id);
   if (qty <= 0) return toast('اكتب الكمية');
@@ -2448,8 +2709,8 @@ function addToCart() {
   if (list <= 0 || price <= 0) return toast('اكتب سعر البيع');
   if (price > list) return toast('السعر بعد الخصم أكبر من السعر الأصلي');
   if (!can('discount') && (price < list || (C.V[sVar.id].price && list < C.V[sVar.id].price))) return toast('مش مسموح لك تعمل خصم');
-  cart.push({ itemId: sSel.id, vid: sVar.id, qty, list, price, disc: list > price ? ($('#sDisc').value.trim() ? num($('#sDisc').value) : +((1 - price / list) * 100).toFixed(2)) : 0 });
-  $('#sItem').value = ''; sSel = null; sVar = null; renderPick(); renderCart();
+  cart.push(Object.assign({ itemId: sSel.id, vid: sVar.id, qty, list, price, disc: list > price ? ($('#sDisc').value.trim() ? num($('#sDisc').value) : +((1 - price / list) * 100).toFixed(2)) : 0 }, snMode ? { sn: [...pickSn] } : {}));
+  $('#sItem').value = ''; sSel = null; sVar = null; pickSn = new Set(); renderPick(); renderCart();
   toast('تمت الإضافة للفاتورة');
 }
 let sTax = null, sNote = '', sPay = null, bPay = null, sCust = '', sPhone = '', sPaid = '';
@@ -2461,13 +2722,13 @@ function renderBuyPay() { if (bPay == null) bPay = S.settings.buyPay || 'كاش'
 $('#bPayC').addEventListener('click', e => { const b = e.target.closest('[data-pay]'); if (!b) return; bPay = b.dataset.pay; renderBuyPay(); });
 function taxOf(sub, pct) { return Math.round(sub * (pct || 0)) / 100; }
 function renderCart() {
-  if (!cart.length) { $('#sCart').innerHTML = `<div class="mut sm">الفاتورة فاضية. اختر صنف ولون وأضفه.</div>`; return; }
+  if (!cart.length) { $('#sCart').innerHTML = `<div class="mut sm">${A().color ? 'الفاتورة فاضية. اختر صنف ولون وأضفه.' : tx('الفاتورة فاضية. اختر صنف وأضفه.', 'The invoice is empty. Choose an item and add it.')}</div>`; return; }
   if (sTax == null) sTax = S.settings.sellTax || 0;
   if (sPay == null) sPay = S.settings.sellPay || 'كاش';
   if (sPay === CREDIT && !can('credit')) sPay = 'كاش';
   const sub = cart.reduce((s, l) => s + l.qty * l.price, 0), disc = cart.reduce((s, l) => s + l.qty * (l.list - l.price), 0);
   $('#sCart').innerHTML = `<h2>الفاتورة</h2>` + cart.map((l, i) => { const [it, v] = findVariant(l.vid); return `<div class="ln">
-      <div style="flex:1;min-width:0"><div class="b">${esc(it.name)}</div><div class="sm">${vlabel(v)}</div>
+      <div style="flex:1;min-width:0"><div class="b">${esc(it.name)}</div><div class="sm">${vlabel(v)}</div>${l.sn ? `<div class="sm mut ltr">S/N: ${esc(l.sn.join(', '))}</div>` : ''}
         ${l.disc ? `<div class="sm" style="color:var(--red)">خصم ${fmt(l.disc)}% (بدلاً من ${fmt(l.list)})</div>` : ''}</div>
       <div class="sm" style="text-align:end"><span class="ltr">${fmt(l.qty)} × ${fmt(l.price)}</span><div class="b">${egp(l.qty * l.price)}</div></div>
       <button class="x" data-i="${i}">×</button></div>`; }).join('') +
@@ -2509,7 +2770,7 @@ function saveSale() {
   if (sPay === CREDIT && num(sPaid) > total) return toast('المدفوع أكبر من الإجمالي');
   const before = new Set(C.plan.map(r => r.v.id + r.status));
   const c = custFor(sCust, sPhone);
-  const t = { id: uid(), type: 'sell', ts, tax, pay: sPay, by: who(), lines: cart.map(l => ({ itemId: l.itemId, vid: l.vid, qty: l.qty, price: l.price, list: l.list, disc: l.disc })), note: sNote.trim() };
+  const t = { id: uid(), type: 'sell', ts, tax, pay: sPay, by: who(), lines: cart.map(l => Object.assign({ itemId: l.itemId, vid: l.vid, qty: l.qty, price: l.price, list: l.list, disc: l.disc }, l.sn ? { sn: l.sn } : {})), note: sNote.trim() };
   if (c) { t.cid = c.id; t.cname = c.name; }
   if (sPay === CREDIT) t.paid = Math.max(0, num(sPaid));
   S.txns.push(t);
@@ -2542,28 +2803,38 @@ function updateBuyInfo() {
   if (!bSel && name) { const ex = S.items.find(i => norm(i.name) === norm(name)); if (ex) { pickBuy(ex); return; } }
   if (bSel) {
     $('#bNew').style.display = 'none';
-    $('#bInfo').innerHTML = `<div class="note">صنف موجود · <span class="ltr">${esc(bSel.serial)}</span> · المخزون الحالي ${fmt(itemStock(bSel))} قطعة. اكتب الكمية لكل لون، أو أضف لون/مقاس جديد.</div>`;
+    $('#bInfo').innerHTML = `<div class="note">${isPiece(unitOf(bSel)) && A().color ? `صنف موجود · <span class="ltr">${esc(bSel.serial)}</span> · المخزون الحالي ${fmt(itemStock(bSel))} قطعة. اكتب الكمية لكل لون، أو أضف لون/مقاس جديد.` : tx('صنف موجود', 'Existing item') + ` · <span class="ltr">${esc(bSel.serial)}</span> · ${tx('المخزون الحالي', 'In stock')} ${fmt(itemStock(bSel))} ${esc(unitOf(bSel))}`}</div>`;
   } else if (name) {
     $('#bNew').style.display = 'block';
     $('#bInfo').innerHTML = `<div class="note">صنف جديد — هياخد رقم مسلسل <b class="ltr">A${String(S.seq + 1).padStart(4, '0')}</b> تلقائيًا.</div>`;
     if (!$('#bLead').value) $('#bLead').value = S.settings.lead;
   } else { $('#bNew').style.display = 'none'; $('#bInfo').innerHTML = ''; }
+  applyAct();
 }
 function addRow(v) {
   const d = document.createElement('div'); d.className = 'vrow';
+  const a = A(), im = decOf(bSel || { unit: $('#bUnit').value.trim() }) ? 'decimal' : 'numeric';
   if (v) {
     d.dataset.vid = v.id;
-    d.innerHTML = `<div class="fix">${dot(v.color)}${esc(v.color || 'بدون لون')}</div><div class="fix ltr">${esc(v.size || '—')}</div>
-      <input class="q" inputmode="numeric" placeholder="0"><button class="x" title="إخفاء">×</button>`;
+    d.innerHTML = `<div class="fix">${a.color ? dot(v.color) : ''}${esc(v.color || (a.color ? 'بدون لون' : '—'))}</div><div class="fix ltr">${esc(v.size || '—')}</div>
+      <input class="q" inputmode="${im}" placeholder="0"><button class="x" title="إخفاء">×</button>`;
   } else {
-    d.innerHTML = `<input class="c" placeholder="اللون" data-list="colorList"><input class="s" placeholder="المقاس"><input class="q" inputmode="numeric" placeholder="0"><button class="x">×</button>`;
+    d.innerHTML = `<input class="c" placeholder="${esc(a.f1)}" data-list="${a.color ? 'colorList' : 'd1List'}"><input class="s" placeholder="${esc(a.f2)}" data-list="d2List"><input class="q" inputmode="${im}" placeholder="0"><button class="x">×</button>`;
   }
+  d.insertAdjacentHTML('beforeend', rowX(d));
   d.querySelector('.x').onclick = () => { d.remove(); updateCalc(); };
   $('#bRows').appendChild(d);
   return d;
 }
 $('#bAddRow').onclick = () => { const r = addRow(); r.querySelector('.c').focus(); };
-$('#bRows').addEventListener('input', updateCalc);
+$('#bRows').addEventListener('input', e => {
+  if (e.target.classList.contains('sn')) { const n = splitSn(e.target.value).length, q = e.target.closest('.vrow').querySelector('.q'); if (n && num(q.value) !== n) q.value = n; }
+  updateCalc();
+});
+$('#bRows').addEventListener('click', e => {
+  const b = e.target.closest('.exb'); if (!b || !window.MK) return;
+  MK.pickDate(b.dataset.exp, v => { b.dataset.exp = v || ''; b.textContent = v ? fExp(v) : tx('تاريخ الصلاحية', 'Expiry date'); b.classList.toggle('set', !!v); }, { clear: true, btn: b });
+});
 $('#gMake').onclick = () => {
   const cols = splitList($('#gColors').value), sizes = splitList($('#gSizes').value);
   if (!cols.length && !sizes.length) return toast('اكتب الألوان (والمقاسات لو فيه)');
@@ -2586,36 +2857,47 @@ function seg(id, attr, cb) {
   $('#' + id).addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; $$('#' + id + ' button').forEach(x => x.classList.toggle('on', x === b)); cb(b.dataset[attr]); });
 }
 seg('bPm', 'm', m => { bPm = m; $('#bPmVal').style.display = m === 'global' ? 'none' : 'block'; $('#bPmLbl').textContent = m === 'margin' ? 'هامش الربح %' : 'سعر البيع للقطعة (ج.م)'; $('#bPmIn').value = m === 'margin' ? S.settings.margin : ''; updateCalc(); });
-seg('bPt', 'p', p => { bPt = p; $('#bPriceLbl').textContent = p === 'lot' ? 'سعر اللوط كله (ج.م)' : 'سعر القطعة (ج.م)'; updateCalc(); });
+seg('bPt', 'p', p => { bPt = p; $('#bPriceLbl').textContent = p === 'lot' ? 'سعر اللوط كله (ج.م)' : perU(bSel || { unit: $('#bUnit').value.trim() }) + tx(' (ج.م)', ' (EGP)'); updateCalc(); });
+$('#bUnit').addEventListener('input', () => { applyAct(); const im = decOf({ unit: $('#bUnit').value.trim() }) ? 'decimal' : 'numeric'; $$('#bRows .q').forEach(q => q.inputMode = im); updateCalc(); });
 $('#bPrice').addEventListener('input', updateCalc);
 $('#bTax').addEventListener('input', updateCalc);
 $('#bPmIn').addEventListener('input', updateCalc);
 function readRows() {
-  return $$('#bRows .vrow').map(r => ({ vid: r.dataset.vid || null, color: r.dataset.vid ? null : r.querySelector('.c').value.trim(), size: r.dataset.vid ? null : r.querySelector('.s').value.trim(), qty: Math.round(num(r.querySelector('.q').value)) })).filter(x => x.qty > 0);
+  const it = bSel || { unit: $('#bUnit').value.trim() }, val = (r, c) => { const e = r.querySelector(c); return e ? e.value.trim() : ''; };
+  return $$('#bRows .vrow').map(r => { const eb = r.querySelector('.exb');
+    return { vid: r.dataset.vid || null, color: r.dataset.vid ? null : val(r, '.c'), size: r.dataset.vid ? null : val(r, '.s'), qty: qOf(val(r, '.q'), it),
+      exp: eb ? eb.dataset.exp || '' : '', batch: val(r, '.bt'), sn: splitSn(val(r, '.sn')) }; }).filter(x => x.qty > 0);
 }
 function updateCalc() {
-  const rows = readRows(), total = rows.reduce((s, r) => s + r.qty, 0), price = num($('#bPrice').value);
-  if (!total || !price) { $('#bCalc').innerHTML = total ? `<div class="hint">إجمالي القطع: ${fmt(total)}</div>` : ''; return; }
+  const rows = readRows(), total = rows.reduce((s, r) => s + r.qty, 0), price = num($('#bPrice').value), u = unitOf(bSel || { unit: $('#bUnit').value.trim() }), pc = isPiece(u);
+  if (!total || !price) { $('#bCalc').innerHTML = total ? `<div class="hint">${pc ? 'إجمالي القطع' : tx('إجمالي الكمية', 'Total quantity')}: ${fmt(total, 3)}</div>` : ''; return; }
   const tax = num($('#bTax').value), base = bPt === 'lot' ? price / total : price;
   const unit = base * (1 + tax / 100), sum = unit * total;
   let sp = '';
   const mode = bSel ? bSel.priceMode : bPm;
   if (mode === 'manual') { const p = bSel ? bSel.price : num($('#bPmIn').value); sp = p ? egp(p) + ' (يدوي)' : ''; }
   else { const m = mode === 'margin' ? (bSel ? bSel.margin : num($('#bPmIn').value)) : S.settings.margin; sp = egp(roundP(unit * (1 + m / 100))) + ` (هامش ${fmt(m)}%)`; }
-  $('#bCalc').innerHTML = `<div class="note">إجمالي القطع: <b>${fmt(total)}</b> · تكلفة القطعة${tax ? ' شاملة الضريبة' : ''}: <b>${egp(unit)}</b> · الإجمالي: <b>${egp(sum)}</b>${tax ? ` (منها ضريبة ${egp(sum - base * total)})` : ''}${sp ? '<br>سعر البيع المتوقع: <b>' + sp + '</b>' : ''}</div>`;
+  $('#bCalc').innerHTML = `<div class="note">${pc ? 'إجمالي القطع' : tx('إجمالي الكمية', 'Total quantity')}: <b>${fmt(total, 3)}</b> · ${pc ? 'تكلفة القطعة' : tx('تكلفة ال' + u, 'Cost per ' + u)}${tax ? ' شاملة الضريبة' : ''}: <b>${egp(unit)}</b> · الإجمالي: <b>${egp(sum)}</b>${tax ? ` (منها ضريبة ${egp(sum - base * total)})` : ''}${sp ? '<br>سعر البيع المتوقع: <b>' + sp + '</b>' : ''}</div>`;
 }
 $('#bSave').onclick = () => {
   const name = $('#bItem').value.trim();
   if (!name) return toast('اكتب اسم الصنف');
   const rows = readRows(), total = rows.reduce((s, r) => s + r.qty, 0), price = num($('#bPrice').value);
-  if (!total) return toast('اكتب الكمية لكل لون');
+  if (!total) return toast(A().color ? 'اكتب الكمية لكل لون' : tx('اكتب الكمية', 'Enter the quantity'));
   if (price <= 0) return toast('اكتب سعر الشراء');
+  const allSn = rows.flatMap(r => r.sn);
+  for (const r of rows) if (r.sn.length && r.sn.length !== r.qty) return toast(tx(`عدد السيريالات (${r.sn.length}) لازم يساوي الكمية (${fmt(r.qty)})`, `Serial count (${r.sn.length}) must equal the quantity (${fmt(r.qty)})`), 3500);
+  if (new Set(allSn.map(norm)).size < allSn.length) return toast(tx('فيه سيريال متكرر', 'A serial is repeated'));
+  const dup = allSn.find(x => { const e = C.SN[norm(x)]; return e && !e.sale && !e.dead; });
+  if (dup) return toast(tx(`السيريال ${dup} موجود في المخزن بالفعل`, `Serial ${dup} is already in stock`), 3500);
   let it = bSel;
   if (!it) {
     const code = $('#bCode').value.trim();
     if (code && codeTaken(code)) return toast('الكود ده مستخدم لصنف تاني');
     it = newItem(name);
     it.code = code; it.lead = num($('#bLead').value) || S.settings.lead; it.safety = Math.round(num($('#bSafety').value));
+    if ($('#bUnit').value.trim()) it.unit = $('#bUnit').value.trim();
+    if ($('#bWar').value.trim() !== '' && A().war !== Math.round(num($('#bWar').value))) it.war = Math.max(0, Math.round(num($('#bWar').value)));
     it.priceMode = bPm;
     if (bPm === 'margin') it.margin = num($('#bPmIn').value);
     if (bPm === 'manual') it.price = num($('#bPmIn').value);
@@ -2628,17 +2910,19 @@ $('#bSave').onclick = () => {
   for (const r of rows) {
     let v = r.vid ? it.variants.find(x => x.id === r.vid) : it.variants.find(x => sameVariant(x, r.color, r.size));
     if (!v) v = newVariant(it, r.color, r.size);
-    lines.push({ itemId: it.id, vid: v.id, qty: r.qty, cost: unit });
+    const ln = { itemId: it.id, vid: v.id, qty: r.qty, cost: unit };
+    if (r.exp) ln.exp = r.exp; if (r.batch) ln.batch = r.batch; if (r.sn.length) ln.sn = r.sn;
+    lines.push(ln);
     delete S.ordered[v.id];
   }
   S.txns.push({ id: uid(), type: 'buy', ts: tsOf('bDate'), pay: bPay, by: who(), lines, supplier: $('#bSup').value.trim(), note: $('#bNote').value.trim(),
     lot: bPt === 'lot' ? price : null, tax });
   resetBuy(); persist(); refreshDate('bDate');
-  toast(`تم حفظ الشراء — ${it.name} (${fmt(total)} قطعة)`);
+  toast(`تم حفظ الشراء — ${it.name} (${fmt(total, 3)} ${unitOf(it)})`);
 };
 function resetBuy() {
   bSel = null;
-  ['bItem', 'bCode', 'bLead', 'bSafety', 'bPmIn', 'bPrice', 'bSup', 'bNote', 'gColors', 'gSizes'].forEach(id => $('#' + id).value = '');
+  ['bItem', 'bCode', 'bLead', 'bSafety', 'bPmIn', 'bPrice', 'bSup', 'bNote', 'gColors', 'gSizes', 'bUnit', 'bWar'].forEach(id => $('#' + id).value = '');
   $('#bRows').innerHTML = ''; addRow();
   $('#bCalc').innerHTML = ''; delete $('#bDate').dataset.touched;
   $('#bTax').value = S.settings.buyTax || ''; bPay = null; renderBuyPay();
@@ -2680,6 +2964,7 @@ $('#plList').addEventListener('click', e => {
 function pushAlerts() {
   if (!window.Android || !Android.setAlerts) return;
   const a = C.plan.filter(r => !r.ordered && r.orderBy != null).map(r => ({ key: r.v.id, title: vtext(r.it, r.v), due: ymd(r.orderBy) }));
+  if (A().exp) for (const id in C.V) for (const l of C.V[id].lots) if (l.exp) a.push({ key: 'x' + id + l.k, k: 'exp', title: vtext(C.V[id].it, C.V[id].v) + ' (' + fExp(l.exp) + ')', due: ymd(exTs(l.exp) - expDays() * DAY) });
   try { Android.setAlerts(JSON.stringify(a)); } catch (e) {}
 }
 
@@ -2819,9 +3104,9 @@ window.onBack = () => { if (dlgStack.length) { dlgStack[dlgStack.length - 1](); 
 /* ================= search ================= */
 $('#bSearch').onclick = () => {
   openModal(`<div class="top"><h2>بحث عن صنف</h2>${closeBtn}</div>
-    <div class="ac"><input id="qIn" placeholder="اكتب اسم الصنف أو الكود أو المسلسل…" autocomplete="off"></div><div id="qRes" style="margin-top:12px"></div>`, true);
+    <div class="ac"><input id="qIn" placeholder="${tx('اسم الصنف أو الكود أو المسلسل أو IMEI…', 'Item name, code, serial or IMEI…')}" autocomplete="off"></div><div id="qRes" style="margin-top:12px"></div>`, true);
   const inp = $('#qIn');
-  ac(inp, it => showItem(it), { scan: true, onType: () => { $('#qRes').innerHTML = ''; }, empty: q => `<b style="color:var(--red)">غير موجود</b> — لا يوجد صنف باسم «${esc(q)}».` });
+  ac(inp, it => { const h = snHit; snHit = null; if (h) showSn(h); else showItem(it); }, { scan: true, onType: () => { const e = C.SN[norm(inp.value)]; if (e) showSn(e); else $('#qRes').innerHTML = ''; }, empty: q => C.SN[norm(q)] ? '' : `<b style="color:var(--red)">غير موجود</b> — لا يوجد صنف باسم «${esc(q)}».` });
   setTimeout(() => inp.focus(), 60);
 };
 function showItem(it) {
@@ -2831,8 +3116,8 @@ function showItem(it) {
       <div class="sm mut"><span class="ltr">${esc(it.serial)}</span>${it.code ? ' · كود <span class="ltr">' + esc(it.code) + '</span>' : ''}</div></div>
       <div style="flex:none">${stk > 0 ? '<span class="pill p-grn">موجود</span>' : '<span class="pill p-red">نفد</span>'}</div></div>
     <div class="kv" style="grid-template-columns:1fr 1fr"><div><b>${itemPriceText(it)}</b><span>سعر البيع</span></div><div><b>${fmt(stk)}</b><span>إجمالي المتاح</span></div></div>
-    <h3>الألوان المتاحة</h3>
-    <table>${it.variants.map(v => { const r = C.V[v.id]; return `<tr><td>${vlabel(v)}</td><td class="b" style="color:${r.stock > 0 ? 'var(--grn)' : 'var(--red)'}">${r.stock > 0 ? 'متاح ' + fmt(r.stock) : 'نفد'}</td><td>${r.price ? egp(r.price) : '—'}</td></tr>`; }).join('')}</table>
+    <h3>${A().color ? 'الألوان المتاحة' : tx('المتاح', 'Available')}</h3>
+    <table>${it.variants.map(v => { const r = C.V[v.id]; return `<tr><td>${vlabel(v)}</td><td class="b" style="color:${r.stock > 0 ? 'var(--grn)' : 'var(--red)'}">${r.stock > 0 ? 'متاح ' + fmt(r.stock) : 'نفد'}${r.lots[0] && r.lots[0].exp ? `<div class="sm" style="font-weight:400">${lotTxt(r.lots[0])}</div>` : ''}</td><td>${r.price ? egp(r.price) : '—'}</td></tr>`; }).join('')}</table>
     <div class="row" style="margin-top:12px"><button class="btn sm" id="qSell">بيع</button>${can('buy') ? '<button class="btn sec sm" id="qBuy">شراء</button>' : ''}${can('editItems') ? '<button class="btn sec sm" id="qEdit">تعديل</button>' : ''}</div></div>`;
   $('#qSell').onclick = () => { closeModal(); go('sell'); $('#sItem').value = it.name; pickSell(it); };
   if ($('#qBuy')) $('#qBuy').onclick = () => { closeModal(); go('buy'); $('#bItem').value = it.name; pickBuy(it); };
@@ -2842,25 +3127,28 @@ function showItem(it) {
 /* ================= edit item ================= */
 function editItem(it) {
   let pm = it.priceMode;
+  const a = A();
   const vbox = (v, isNew) => { const r = v && C.V[v.id] || { stock: 0 }; return `<div class="ev" ${isNew ? 'data-new="1"' : `data-v="${v.id}"`}>
-    <div class="cap"><span>${isNew ? 'لون/مقاس جديد' : `<span class="ltr">${esc(v.serial)}</span> · المخزون ${fmt(r.stock)}`}</span><button class="x" ${isNew ? '' : `data-dv="${v.id}"`}>×</button></div>
-    <div class="g"><div><label>اللون</label><input class="ec" value="${esc(v ? v.color : '')}" data-list="colorList"></div>
-      <div><label>المقاس</label><input class="es" value="${esc(v ? v.size : '')}"></div>
+    <div class="cap"><span>${isNew ? (a.color ? 'لون/مقاس جديد' : esc(dims()) + tx(' جديد', ' — new')) : `<span class="ltr">${esc(v.serial)}</span> · المخزون ${fmt(r.stock)}`}</span><button class="x" ${isNew ? '' : `data-dv="${v.id}"`}>×</button></div>
+    <div class="g"><div><label>${esc(a.f1)}</label><input class="ec" value="${esc(v ? v.color : '')}" data-list="${a.color ? 'colorList' : 'd1List'}"></div>
+      <div><label>${esc(a.f2)}</label><input class="es" value="${esc(v ? v.size : '')}" data-list="d2List"></div>
       <div><label>حد الأمان</label><input class="ef" inputmode="numeric" placeholder="0" value="${v ? (v.safety || '') : (it.safety || '')}"></div>
       <div><label>سعر خاص (اختياري)</label><input class="ep" inputmode="decimal" placeholder="تلقائي" value="${v && v.price ? v.price : ''}"></div></div>
-    <label>باركود اللون/المقاس (اختياري)</label><div class="cf"><input class="eb" dir="ltr" value="${esc(v ? v.code || '' : '')}" placeholder="امسحه أو اكتبه"><button type="button" class="scanb" data-scanfor="prev" aria-label="مسح باركود"></button></div></div>`; };
+    <label>${a.color ? 'باركود اللون/المقاس (اختياري)' : tx('باركود (اختياري)', 'Barcode (optional)')}</label><div class="cf"><input class="eb" dir="ltr" value="${esc(v ? v.code || '' : '')}" placeholder="امسحه أو اكتبه"><button type="button" class="scanb" data-scanfor="prev" aria-label="مسح باركود"></button></div></div>`; };
   openModal(`<div class="top"><h2>تعديل الصنف</h2>${closeBtn}</div>
     <div class="sm mut">الرقم المسلسل: <b class="ltr">${esc(it.serial)}</b></div>
     <label>اسم الصنف</label><input id="eName" value="${esc(it.name)}">
     <div class="row"><div><label>الكود / الباركود</label><div class="cf"><input id="eCode" value="${esc(it.code)}"><button type="button" class="scanb" data-scanfor="eCode" aria-label="مسح باركود"></button></div></div><div><label>مدة التوريد (أيام)</label><input id="eLead" inputmode="numeric" value="${it.lead}"></div></div>
+    <div class="row"><div><label>${tx('وحدة البيع', 'Selling unit')}</label><input id="eUnit" data-list="unitList" value="${esc(it.unit || '')}" placeholder="${esc(a.unit)}"></div>
+      <div><label>${tx('الضمان (شهور)', 'Warranty (months)')}</label><input id="eWar" inputmode="numeric" value="${it.war != null ? it.war : ''}" placeholder="${a.war || 0}"></div></div>
     <label>طريقة تسعير البيع</label>
     <div class="seg" id="ePm"><button data-m="global" ${pm === 'global' ? 'class="on"' : ''}>الهامش العام (${fmt(S.settings.margin)}%)</button><button data-m="margin" ${pm === 'margin' ? 'class="on"' : ''}>هامش خاص</button><button data-m="manual" ${pm === 'manual' ? 'class="on"' : ''}>سعر يدوي</button></div>
     <div id="ePmV"><label id="ePmL"></label><input id="ePmIn" inputmode="decimal"></div>
-    <h3>الألوان والمقاسات</h3>
-    <div class="row"><div><label>حد أمان لكل الألوان</label><input id="eAllF" inputmode="numeric" placeholder="مثال: 5"></div><button class="btn sec sm" id="eAllB" style="flex:none">تطبيق</button></div>
+    <h3>${a.color ? 'الألوان والمقاسات' : esc(a.f1 + ' و' + a.f2)}</h3>
+    <div class="row"><div><label>${a.color ? 'حد أمان لكل الألوان' : tx('حد أمان للكل', 'Safety stock for all')}</label><input id="eAllF" inputmode="numeric" placeholder="مثال: 5"></div><button class="btn sec sm" id="eAllB" style="flex:none">تطبيق</button></div>
     <div class="hint">"سعر خاص" اختياري للون/مقاس معيّن — لو فاضي يتحسب من طريقة التسعير.</div>
     <div id="eT">${it.variants.map(v => vbox(v)).join('')}</div>
-    <button class="lnk" id="eAdd">+ إضافة لون/مقاس</button>
+    <button class="lnk" id="eAdd">+ ${tx('إضافة ', 'Add ')}${esc(dims())}</button>
     <button class="btn" id="eSave">حفظ التعديلات</button>
     <button class="btn dan" id="eDel">حذف الصنف</button>`);
   const setPm = m => { pm = m; $('#ePmV').style.display = m === 'global' ? 'none' : 'block'; $('#ePmL').textContent = m === 'margin' ? 'هامش الربح %' : 'سعر البيع للقطعة (ج.م)'; $('#ePmIn').value = m === 'margin' ? (it.margin || S.settings.margin) : (it.price || ''); };
@@ -2881,6 +3169,8 @@ function editItem(it) {
     const bcs = $$('#eT .eb').map(x => x.value.trim()).filter(Boolean);
     if (new Set(bcs.map(norm)).size < bcs.length || bcs.some(b => norm(b) === norm(code) || codeTaken(b, it))) return toast('فيه باركود متكرر أو مستخدم لصنف تاني');
     it.name = name; it.code = code; it.lead = num($('#eLead').value); it.priceMode = pm;
+    const eu = $('#eUnit').value.trim(); if (eu) it.unit = eu; else delete it.unit;
+    const ew = $('#eWar').value.trim(); if (ew !== '') it.war = Math.max(0, Math.round(num(ew))); else delete it.war;
     if (pm === 'margin') it.margin = num($('#ePmIn').value);
     if (pm === 'manual') it.price = num($('#ePmIn').value);
     it.variants = it.variants.filter(v => !removed.has(v.id));
@@ -2909,6 +3199,9 @@ $('#bSet').onclick = () => {
     <h3 style="margin-top:4px">المحل واللغة</h3>
     <label>اسم المحل — يظهر أعلى التطبيق وفي الإيصال</label><input id="tShop" value="${esc(st.shop.name)}" placeholder="DayFit">
     <label>لغة التطبيق</label>${langSeg()}
+    <label>${tx('نشاط المحل — بيغيّر اللوجو وحقول الشراء والبيع', 'Store activity — changes the logo and the buy/sell fields')}</label>
+    <button type="button" class="actb" id="tAct"><span class="aic">${A().ic}</span><span style="flex:1">${esc(A().name)}<span class="sm mut" style="display:block">${esc(dims())}${A().exp ? tx(' · صلاحية', ' · expiry') : ''}${A().sn ? tx(' · سيريال', ' · serials') : ''}</span></span><span class="mut">›</span></button>
+    <button class="btn sec" id="tActF" style="margin-top:8px">${tx('تخصيص حقول الأصناف', 'Customise item fields')}</button>
     <h3>التسعير</h3>
     <label>هامش الربح العام %</label><input id="tMargin" inputmode="decimal" value="${st.margin}">
     <div class="hint">يُطبّق على كل الأصناف اللي طريقة تسعيرها "الهامش العام".</div>
@@ -2962,6 +3255,8 @@ $('#bSet').onclick = () => {
   $('#tSave2').onclick = () => $('#tSave').click();
   wireLang(() => { const n = $('#tShop').value.trim(); if (n && n !== st.shop.name) { st.shop.name = n; try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} } });
   $('#tUsers').onclick = () => { closeModal(); setTimeout(openUsers, 50); };
+  $('#tAct').onclick = () => { closeModal(); setTimeout(openActs, 50); };
+  $('#tActF').onclick = () => { closeModal(); setTimeout(openActFields, 50); };
   if ($('#tSwitch')) $('#tSwitch').onclick = () => { closeModal(); logout(); };
   $('#tExp').onclick = exportBackup;
   $('#tReset').onclick = openReset;
@@ -3324,9 +3619,14 @@ function renderLists() {
   S.txns.forEach(t => t.supplier && sups.add(t.supplier));
   $('#colorList').innerHTML = ['أحمر', 'أسود', 'أبيض', 'أزرق', 'كحلي', 'رمادي', 'بيج', 'بني', 'أخضر', 'وردي', 'لبني', 'نبيتي', 'زيتي', 'موف', 'أوف وايت', ...[...cols].filter(c => !COLORS[c])].map(c => `<option value="${esc(c)}">`).join('');
   $('#supList').innerHTML = [...sups].map(s => `<option value="${esc(s)}">`).join('');
+  const d1 = new Set(splitList(A().x1)), d2 = new Set(splitList(A().x2)), us = new Set(UNITS.map(LL));
+  S.items.forEach(it => { if (it.unit) us.add(it.unit); it.variants.forEach(v => { if (v.color) d1.add(v.color); if (v.size) d2.add(v.size); }); });
+  $('#d1List').innerHTML = [...d1].map(s => `<option value="${esc(s)}">`).join('');
+  $('#d2List').innerHTML = [...d2].map(s => `<option value="${esc(s)}">`).join('');
+  $('#unitList').innerHTML = [...us].map(s => `<option value="${esc(s)}">`).join('');
   $('#custList').innerHTML = S.customers.map(c => `<option value="${esc(c.name)}">`).join('');
 }
-function renderAll(fromSync) { applyPerms(); setTitle(); renderStock(); renderPlan(); renderHist(); renderCart(); if (!(fromSync && sVar)) renderPick(); renderLists(); renderExp(); renderCust(); checkLogin(); }
+function renderAll(fromSync) { applyPerms(); applyAct(); setTitle(); renderStock(); renderPlan(); renderHist(); renderCart(); if (!(fromSync && sVar)) renderPick(); renderLists(); renderExp(); renderCust(); checkLogin(); }
 
 C = calc();
 addRow();
