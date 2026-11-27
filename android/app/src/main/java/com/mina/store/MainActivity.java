@@ -11,7 +11,12 @@ import android.content.pm.ActivityInfo;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
 import android.content.res.Configuration;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
 import android.graphics.Color;
+import android.graphics.Matrix;
+import android.media.ExifInterface;
+import android.util.Base64;
 import android.graphics.drawable.GradientDrawable;
 import android.hardware.biometrics.BiometricManager;
 import android.hardware.biometrics.BiometricPrompt;
@@ -55,6 +60,9 @@ import com.google.mlkit.vision.codescanner.GmsBarcodeScanning;
 public class MainActivity extends Activity {
     private static final int PICK = 1;
     private static final int LOCK = 6;
+    private static final int PHOTO = 7;
+    private int photoReq = 0;
+    private Uri photoOut = null;
     private WebView web;
     private ValueCallback<Uri[]> fileCallback;
     private LinearLayout lockView;
@@ -126,11 +134,93 @@ public class MainActivity extends Activity {
             if (res == RESULT_OK) authOk(); else authFailed(L("لم يتم الفتح.", "Not unlocked."));
             return;
         }
+        if (req == PHOTO) { gotPhoto(res, data); return; }
         if (req != PICK || fileCallback == null) return;
         Uri[] out = null;
         if (res == RESULT_OK && data != null && data.getData() != null) out = new Uri[]{ data.getData() };
         fileCallback.onReceiveValue(out);
         fileCallback = null;
+    }
+
+    /* ---------- supplier-invoice photos: camera or gallery, stored in files/photos ---------- */
+
+    private File photoDir() { File d = new File(getFilesDir(), "photos"); d.mkdirs(); return d; }
+
+    private File photoFile(String id) { return new File(photoDir(), id.replaceAll("[^A-Za-z0-9_-]", "") + ".jpg"); }
+
+    private void openPhotoPicker(int req) {
+        photoReq = req; photoOut = null;
+        Intent gal = new Intent(Intent.ACTION_GET_CONTENT); gal.setType("image/*"); gal.addCategory(Intent.CATEGORY_OPENABLE);
+        Intent chooser = Intent.createChooser(gal, L("صورة فاتورة المورد", "Supplier invoice photo"));
+        try {
+            Intent cam = new Intent(MediaStore.ACTION_IMAGE_CAPTURE);
+            ContentValues cv = new ContentValues();
+            cv.put(MediaStore.Images.Media.DISPLAY_NAME, "store_invoice_" + System.currentTimeMillis() + ".jpg");
+            cv.put(MediaStore.Images.Media.MIME_TYPE, "image/jpeg");
+            if (Build.VERSION.SDK_INT >= 29) cv.put(MediaStore.Images.Media.RELATIVE_PATH, Environment.DIRECTORY_PICTURES + "/Store");
+            photoOut = getContentResolver().insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, cv);
+            if (photoOut != null) {
+                cam.putExtra(MediaStore.EXTRA_OUTPUT, photoOut);
+                cam.addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION | Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            }
+            chooser.putExtra(Intent.EXTRA_INITIAL_INTENTS, new Intent[]{ cam });
+        } catch (Exception e) { photoOut = null; }
+        try { startActivityForResult(chooser, PHOTO); }
+        catch (Exception e) { photoDone(null, e.getMessage()); }
+    }
+
+    private void gotPhoto(int res, Intent data) {
+        final Uri camUri = photoOut; photoOut = null;
+        if (res != RESULT_OK) { dropUri(camUri); photoDone(null, null); return; }
+        final Uri picked = data != null ? data.getData() : null;
+        final Bitmap thumb = (picked == null && data != null && data.getExtras() != null && data.getExtras().get("data") instanceof Bitmap) ? (Bitmap) data.getExtras().get("data") : null;
+        new Thread(() -> {
+            String url = null, err = null;
+            try {
+                Uri src = picked != null ? picked : camUri;
+                Bitmap b = src != null ? loadScaled(src, 1600) : null;
+                if (b == null) b = thumb;
+                if (b == null) err = L("مفيش صورة", "No photo");
+                else {
+                    ByteArrayOutputStream out = new ByteArrayOutputStream();
+                    b.compress(Bitmap.CompressFormat.JPEG, 72, out);
+                    url = "data:image/jpeg;base64," + Base64.encodeToString(out.toByteArray(), Base64.NO_WRAP);
+                }
+            } catch (Throwable e) { err = String.valueOf(e.getMessage()); }
+            if (picked != null) dropUri(camUri); else if (camUri != null) dropUri(camUri);
+            photoDone(url, err);
+        }).start();
+    }
+
+    private void dropUri(Uri u) { if (u == null) return; try { getContentResolver().delete(u, null, null); } catch (Exception ignored) {} }
+
+    private Bitmap loadScaled(Uri u, int max) throws Exception {
+        BitmapFactory.Options o = new BitmapFactory.Options(); o.inJustDecodeBounds = true;
+        try (InputStream in = getContentResolver().openInputStream(u)) { BitmapFactory.decodeStream(in, null, o); }
+        if (o.outWidth <= 0 || o.outHeight <= 0) return null;
+        int sample = 1; while (Math.max(o.outWidth, o.outHeight) / (sample * 2) >= max) sample *= 2;
+        BitmapFactory.Options o2 = new BitmapFactory.Options(); o2.inSampleSize = sample;
+        Bitmap b;
+        try (InputStream in = getContentResolver().openInputStream(u)) { b = BitmapFactory.decodeStream(in, null, o2); }
+        if (b == null) return null;
+        int rot = 0;
+        try (InputStream in = getContentResolver().openInputStream(u)) {
+            if (Build.VERSION.SDK_INT >= 24) {
+                int or = new ExifInterface(in).getAttributeInt(ExifInterface.TAG_ORIENTATION, ExifInterface.ORIENTATION_NORMAL);
+                rot = or == ExifInterface.ORIENTATION_ROTATE_90 ? 90 : or == ExifInterface.ORIENTATION_ROTATE_180 ? 180 : or == ExifInterface.ORIENTATION_ROTATE_270 ? 270 : 0;
+            }
+        } catch (Exception ignored) {}
+        float s = Math.min(1f, (float) max / Math.max(b.getWidth(), b.getHeight()));
+        if (s < 1f || rot != 0) {
+            Matrix m = new Matrix(); m.postScale(s, s); m.postRotate(rot);
+            b = Bitmap.createBitmap(b, 0, 0, b.getWidth(), b.getHeight(), m, true);
+        }
+        return b;
+    }
+
+    private void photoDone(String url, String err) {
+        final int r = photoReq;
+        sendJs("window.onPhoto&&window.onPhoto(" + r + "," + JSONObject.quote(url == null ? "" : url) + "," + JSONObject.quote(err == null ? "" : err) + ")");
     }
 
     /* ---------- fingerprint / screen-lock protection ---------- */
@@ -332,6 +422,34 @@ public class MainActivity extends Activity {
 
     /** Functions the page can call as Android.xxx(). */
     private class Bridge {
+        @JavascriptInterface
+        public void pickPhoto(final int req) { runOnUiThread(() -> openPhotoPicker(req)); }
+
+        @JavascriptInterface
+        public boolean savePhoto(String id, String dataUrl) {
+            try {
+                int c = dataUrl.indexOf(','); byte[] b = Base64.decode(c >= 0 ? dataUrl.substring(c + 1) : dataUrl, Base64.DEFAULT);
+                try (FileOutputStream o = new FileOutputStream(photoFile(id))) { o.write(b); }
+                return true;
+            } catch (Exception e) { return false; }
+        }
+
+        @JavascriptInterface
+        public String getPhoto(String id) {
+            File f = photoFile(id); if (!f.exists()) return "";
+            try (InputStream in = new java.io.FileInputStream(f)) {
+                ByteArrayOutputStream o = new ByteArrayOutputStream(); byte[] buf = new byte[16384]; int n;
+                while ((n = in.read(buf)) > 0) o.write(buf, 0, n);
+                return "data:image/jpeg;base64," + Base64.encodeToString(o.toByteArray(), Base64.NO_WRAP);
+            } catch (Exception e) { return ""; }
+        }
+
+        @JavascriptInterface
+        public boolean hasPhoto(String id) { return photoFile(id).exists(); }
+
+        @JavascriptInterface
+        public void delPhoto(String id) { photoFile(id).delete(); }
+
         /** Paints the status bar (and nav bar) like the top of the page; darkIcons for light colours. */
         @JavascriptInterface
         public void setBars(final String color, final boolean darkIcons) {

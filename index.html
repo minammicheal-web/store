@@ -237,6 +237,20 @@ body.nocost .cost{display:none!important}
 .lpm button{display:flex;align-items:center;gap:14px;padding:16px 6px;border:0;border-bottom:1px solid var(--line);background:none;color:inherit;font:inherit;font-size:17px;text-align:start;cursor:pointer}
 .lpm button:last-child{border-bottom:0}.lpm button span{font-size:20px;width:28px;text-align:center}.lpm .dan{color:var(--red)}
 #stList .item .ihead{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+/* ---- invoice tabs, receipt picture, photos ---- */
+.iqk{margin-bottom:10px}
+.isum{margin:2px 4px 10px}.isum:empty{display:none}.irng .hint{margin:4px 2px 10px}
+.ivb{display:block;width:100%;text-align:start;background:var(--card);color:inherit;font:inherit;border:1px solid var(--line);border-radius:20px;padding:12px 14px;margin-bottom:10px;cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.05)}
+.ivt{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.ivt b{font-size:18px;letter-spacing:.3px}
+.ivn{margin-top:4px;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ivf{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:8px}.ivf>b{margin-inline-end:auto;font-size:16px}
+.ivimg{background:#e9edf1;border-radius:16px;padding:12px;display:flex;justify-content:center}
+.rcimg{display:block;width:100%;max-width:320px;height:auto;background:#fff;border-radius:6px;box-shadow:0 4px 14px rgba(0,0,0,.18)}
+.phs{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.pht{position:relative;width:84px;height:84px;border-radius:14px;overflow:hidden;background:var(--line);cursor:pointer}
+.pht img{width:100%;height:100%;object-fit:cover;display:block}.pht.miss::after{content:"؟";position:absolute;inset:0;display:grid;place-items:center;color:var(--mut);font-size:24px}
+.pht .x{position:absolute;top:4px;inset-inline-end:4px;width:26px;height:26px;border-radius:50%;border:0;background:rgba(0,0,0,.55);color:#fff;font-size:16px;line-height:1;padding:0}
+.phv{padding:0!important;overflow:auto;max-height:75vh}.phv img{display:block;width:100%;height:auto}.phv img.z{width:230%;max-width:none}
 /* ---- shared look with the other apps: big title + green dot, gear, pill tab bar under the header ---- */
 :root{--dot:#16a34a;--outline:#79868f}html.dark{--dot:#3ddc97;--outline:#8a98ab}
 #top{position:sticky;top:0;z-index:20;background:var(--bg);padding-top:env(safe-area-inset-top)}
@@ -704,6 +718,8 @@ if(D.readyState==='loading')D.addEventListener('DOMContentLoaded',boot);else boo
   <button data-p="home" class="on"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg>الرئيسية</button>
   <button data-p="sell"><svg viewBox="0 0 24 24"><path d="M6 6h15l-1.5 9h-12z"/><path d="M6 6L5 3H2"/><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/></svg>بيع</button>
   <button data-p="buy"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/><rect x="3" y="3" width="18" height="18" rx="4"/></svg>شراء</button>
+  <button data-p="sinv"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6M9 16h3"/></svg>فواتير البيع</button>
+  <button data-p="pinv" class="cost"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M12 7v8M9 12l3 3 3-3"/></svg>فواتير الشراء</button>
   <button data-p="plan"><svg viewBox="0 0 24 24"><path d="M9 4h6v3H9z"/><path d="M8 5H6a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1h-2"/><path d="M9 13l2 2 4-4"/></svg>الطلبات<span class="bdg" id="plBdg" style="display:none"></span></button>
   <button data-p="cust"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0M17 11h5M19.5 8.5v5"/></svg>العملاء</button>
   <button data-p="exp"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M16 15h2"/><path d="M6 6V5a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg>المصروفات</button>
@@ -793,9 +809,13 @@ if(D.readyState==='loading')D.addEventListener('DOMContentLoaded',boot);else boo
     <div class="chips" id="bPayC" style="margin-top:4px"></div>
     <div class="row">
       <div><label>المورد (اختياري)</label><input id="bSup" data-list="supList"></div>
+      <div><label>موبايل المورد (اختياري)</label><input id="bSupPh" inputmode="tel" dir="ltr" placeholder="01xxxxxxxxx"></div>
     </div>
     <label>ملاحظات (اختياري)</label>
     <input id="bNote">
+    <label>صورة فاتورة المورد (اختياري)</label>
+    <div class="phs" id="bPhs"></div>
+    <button type="button" class="btn sec" id="bPhAdd" style="margin-top:6px">📷 صوّر فاتورة المورد أو اختار صورة</button>
     <button class="btn" id="bSave">حفظ الشراء</button>
   </div>
 </section>
@@ -842,6 +862,8 @@ if(D.readyState==='loading')D.addEventListener('DOMContentLoaded',boot);else boo
 </section>
 
 <!-- ============ HISTORY ============ -->
+<section class="page" id="pg-sinv"><div class="inv" data-k="sell"></div></section>
+<section class="page" id="pg-pinv"><div class="inv" data-k="buy"></div></section>
 <section class="page" id="pg-hist">
   <div class="seg" id="hSeg" style="margin-bottom:12px">
     <button data-f="all" class="on">الكل</button><button data-f="sell">البيع</button><button data-f="ret">المرتجع</button><button data-f="buy" class="cost">الشراء</button>
@@ -870,7 +892,7 @@ const DAY = 864e5;
 function fresh() {
   return { v: 1, items: [], txns: [], expenses: [], customers: [], cpay: [], users: [], seq: 0, ordered: {},
     settings: { margin: 30, rnd: { mode: 'none', v: 0 }, buyTax: 0, sellTax: 0, forecastDays: 30, coverDays: 30, lead: 7, soonDays: 7,
-      shop: { name: 'DayFit', addr: '', phone: '', foot: 'شكرًا لزيارتكم' }, autoReceipt: true, act: 'clothes', actCfg: {}, expDays: 60 } };
+      shop: { name: 'DayFit', addr: '', phone: '', foot: 'شكرًا لزيارتكم' }, autoReceipt: true, retDays: 14, act: 'clothes', actCfg: {}, expDays: 60 } };
 }
 function load() {
   try {
@@ -888,6 +910,7 @@ function fix(d) {
   d.settings.shop = Object.assign(fresh().settings.shop, old.shop || {});
   d.txns = d.txns || []; d.ordered = d.ordered || {}; d.seq = d.seq || 0; d.expenses = d.expenses || [];
   d.customers = d.customers || []; d.cpay = d.cpay || []; d.users = d.users || [];
+  fixNos(d);
   return d;
 }
 let S = load();
@@ -921,6 +944,20 @@ function parseLocal(s) { const t = new Date(s).getTime(); return isNaN(t) ? Date
 const LANG = (() => { try { return localStorage.getItem('store-lang') === 'en' ? 'en' : 'ar'; } catch (e) { return 'ar'; } })(), EN = LANG === 'en';
 const tx = (ar, en) => EN ? en : ar;
 const I18N = `ج.م|EGP
+فواتير البيع|Sales invoices
+فواتير الشراء|Purchase invoices
+موبايل العميل (اختياري)|Customer phone (optional)
+موبايل المورد (اختياري)|Supplier phone (optional)
+موبايل المورد|Supplier phone
+صورة فاتورة المورد (اختياري)|Supplier invoice photo (optional)
+📷 صوّر فاتورة المورد أو اختار صورة|📷 Photograph the supplier invoice or pick a photo
+فاتورة شراء|Purchase invoice
+سجّلها|Recorded by
+شامل ضريبة|Including tax
+صورة لفاتورة المورد|supplier invoice photo(s)
+الاستبدال والاسترجاع خلال|Exchange & return within
+— حتى|— until
+فترة الاستبدال والاسترجاع (يوم)|Exchange & return period (days)
 الرئيسية|Home
 عملية جديدة|New transaction
 ضمان حتى|Warranty until
@@ -2052,7 +2089,7 @@ let permKey = '';
 function applyPerms() {
   const key = S.users.length + '|' + curUid + '|' + JSON.stringify(me() || {});
   if (key === permKey) return; permKey = key;
-  const vis = { buy: can('buy'), plan: can('buy'), exp: can('expenses'), cust: can('credit') };
+  const vis = { buy: can('buy'), plan: can('buy'), pinv: can('buy') && can('seeCost'), exp: can('expenses'), cust: can('credit') };
   TABS = ALLTABS.filter(p => vis[p] !== false);
   $$('#nav button').forEach(b => { const want = TABS.includes(b.dataset.p) ? '' : 'none'; if (b.style.display !== want) b.style.display = want; });
   const nc = !can('seeCost'); if (document.body.classList.contains('nocost') !== nc) document.body.classList.toggle('nocost', nc);
@@ -2198,7 +2235,7 @@ document.addEventListener('click', async e => {
 });
 
 /* ================= sales helpers, customers ================= */
-const rno = t => String(t.id).slice(-6).toUpperCase();
+const rno = t => t.no ? NOPRE[t.type] + pad5(t.no) : String(t.id).slice(-6).toUpperCase();
 function saleTotal(t) { const s = t.lines.reduce((a, l) => a + l.qty * l.price, 0); return Math.round((s + taxOf(s, t.tax)) * 100) / 100; }
 function returnedQty(saleId, li) {
   let n = 0; for (const x of S.txns) if (x.type === 'ret' && x.ref === saleId) for (const l of x.lines) if (l.li === li) n += l.qty; return n;
@@ -2310,8 +2347,14 @@ function editCust(c) {
 }
 
 /* ================= returns ================= */
-function openReturn(t) {
+function openReturn(t, late) {
   if (!t) return;
+  const ri = retInfo(t);
+  if (ri && !ri.ok && !late && t.lines.some((l, i) => l.qty - returnedQty(t.id, i) > 0)) {
+    mdConfirm(tx(`الفاتورة دي عدّت فترة الاستبدال والاسترجاع (${ri.days} يوم — انتهت ${new Date(ri.until).toLocaleDateString(LOC)}). تكمّل برضه؟`, `This invoice is past the return period (${ri.days} days — ended ${new Date(ri.until).toLocaleDateString(LOC)}). Continue anyway?`),
+      { title: tx('غير قابلة للاستبدال والاسترجاع', 'Past the return period'), ok: tx('كمّل', 'Continue') }).then(ok => { if (ok) openReturn(t, true); });
+    return;
+  }
   const rows = t.lines.map((l, i) => ({ l, i, max: l.qty - returnedQty(t.id, i) })).filter(r => r.max > 0);
   if (!rows.length) return toast('الفاتورة دي اترجعت كلها');
   let pay = t.pay === CREDIT ? CREDIT : (t.pay || 'كاش');
@@ -2346,7 +2389,7 @@ function openReturn(t) {
       if (r.l.sn && r.l.sn.length) { const gone = S.txns.filter(x => x.type === 'ret' && x.ref === t.id).flatMap(x => x.lines.filter(y => y.li === r.i).flatMap(y => y.sn || [])); o.sn = r.l.sn.filter(x => !gone.includes(x)).slice(0, q[r.i]); }
       return o; });
     if (!lines.length) return toast('اختار الكمية اللي راجعة');
-    const rt = { id: uid(), type: 'ret', ts: Math.max(Date.now(), t.ts + 1000), ref: t.id, tax: t.tax || 0, pay, restock: $('#rtStock', d.el).checked, by: who(), lines, note: $('#rtNote', d.el).value.trim() };
+    const rt = { id: uid(), type: 'ret', no: nextNo('ret'), ts: Math.max(Date.now(), t.ts + 1000), ref: t.id, tax: t.tax || 0, pay, restock: $('#rtStock', d.el).checked, by: who(), lines, note: $('#rtNote', d.el).value.trim() };
     if (t.cid) { rt.cid = t.cid; rt.cname = t.cname; }
     S.txns.push(rt); d.close(true); persist();
     toast(`تم تسجيل المرتجع — ${pay === CREDIT ? 'اتخصم من حساب العميل' : 'رد'} ${egp(saleTotal(rt))}`, 3500);
@@ -2392,11 +2435,12 @@ function receiptBody(t) {
     ${m.retAmt ? kv('مرتجعات', '− ' + nn(m.retAmt)) + kv('الصافي', nn(m.total - m.retAmt), 'b') : ''}
     ${m.bal != null && Math.abs(m.bal) > 0.004 ? kv(m.bal > 0 ? 'إجمالي المستحق على حسابك' : 'رصيدك عندنا', nn(Math.abs(m.bal)) + ' ج.م', 'b') : ''}
     ${t.note ? `<div class="s" style="margin-top:6px">ملاحظة: ${esc(t.note)}</div>` : ''}
+    ${!m.isRet && retInfo(t) ? `<div class="c s" style="margin-top:6px">الاستبدال والاسترجاع خلال ${fmt(retInfo(t).days)} يوم — حتى ${new Date(retInfo(t).until).toLocaleDateString(LOC, { day: 'numeric', month: 'numeric', year: 'numeric' })}</div>` : ''}
     <div class="hr"></div><div class="c">${esc(sh.foot || 'شكرًا لزيارتكم')}</div><div class="c s" style="margin-top:2px">${esc(sh.name || 'DayFit')}</div></div>`;
 }
-function receiptDoc(t) {
+function receiptDoc(t, body) {
   return `<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>${esc(S.settings.shop.name || 'DayFit')} #${rno(t)}</title>
-    <style>@page{margin:6mm}body{margin:0;background:#fff}.rc{max-width:76mm;margin:0 auto}${RC_CSS}</style></head><body>${tr(receiptBody(t))}</body></html>`.replace('lang="ar" dir="rtl"', EN ? 'lang="en" dir="ltr"' : 'lang="ar" dir="rtl"');
+    <style>@page{margin:6mm}body{margin:0;background:#fff}.rc{max-width:76mm;margin:0 auto}${RC_CSS}</style></head><body>${tr(body || receiptBody(t))}</body></html>`.replace('lang="ar" dir="rtl"', EN ? 'lang="en" dir="ltr"' : 'lang="ar" dir="rtl"');
 }
 function receiptText(t) {
   const m = rcModel(t), sh = m.sh, L = [];
@@ -2414,6 +2458,7 @@ function receiptText(t) {
   if (!m.isRet && t.pay === CREDIT) L.push(`المدفوع: ${fmt(t.paid || 0)} ج.م — الباقي: ${fmt(m.total - (t.paid || 0))} ج.م`);
   if (m.retAmt) L.push(`مرتجعات: ${fmt(m.retAmt)} ج.م — الصافي: ${fmt(m.total - m.retAmt)} ج.م`);
   if (m.bal != null && m.bal > 0.004) L.push(`إجمالي المستحق على حسابك: ${fmt(m.bal)} ج.م`);
+  if (!m.isRet && retInfo(t)) L.push(`الاستبدال والاسترجاع خلال ${fmt(retInfo(t).days)} يوم — حتى ${new Date(retInfo(t).until).toLocaleDateString(LOC, { day: 'numeric', month: 'numeric', year: 'numeric' })}`);
   L.push('', sh.foot || 'شكرًا لزيارتكم');
   return tr(L.join('\n'));
 }
@@ -2538,7 +2583,7 @@ function ac(input, onPick, opts = {}) {
 /* ================= navigation ================= */
 const TITLES = { stock: 'المخزون', sell: 'بيع', buy: 'شراء بضاعة', plan: 'الطلبات المخططة', cust: 'العملاء والديون', exp: 'المصروفات والأرباح', hist: 'السجل' };
 let page = 'home';
-const ALLTABS = ['home', 'sell', 'buy', 'plan', 'cust', 'exp', 'hist', 'stock'];
+const ALLTABS = ['home', 'sell', 'buy', 'sinv', 'pinv', 'plan', 'cust', 'exp', 'hist', 'stock'];
 let TABS = ALLTABS.slice();
 function moveInd() {
   const b = $(`#nav button[data-p="${page}"]`), n = $('#nav'); if (!b) return;
@@ -2557,7 +2602,7 @@ function go(p) {
   { const nb = $(`#nav button[data-p="${p}"]`), nv = $('#nav');
     if (nb && nv.scrollWidth > nv.clientWidth + 2) { const r = nb.getBoundingClientRect(), nr = nv.getBoundingClientRect();
       if (r.left < nr.left + 8) nv.scrollBy({ left: r.left - nr.left - 24, behavior: 'smooth' }); else if (r.right > nr.right - 8) nv.scrollBy({ left: r.right - nr.right + 24, behavior: 'smooth' }); } }
-  setTitle(); if (p === 'home') renderHome();
+  setTitle(); if (p === 'home') renderHome(); if (p === 'sinv') renderInv('sell'); if (p === 'pinv') renderInv('buy');
   if (p === 'sell') refreshDate('sDate');
   if (p === 'buy') refreshDate('bDate');
   if (p === 'exp') refreshDate('xDate');
@@ -2818,7 +2863,7 @@ function renderCart() {
     `<div class="row" style="align-items:center;margin-top:10px"><label style="margin:0;flex:none">الضريبة %</label><input id="sTax" inputmode="decimal" value="${sTax || ''}" placeholder="0" style="max-width:110px"></div>
     <div id="sTot"></div>
     <div class="row"><div><label>العميل (اختياري)</label><input id="sCust" data-list="custList" autocomplete="off" value="${esc(sCust)}" placeholder="اسم العميل"></div>
-      <div><label>موبايل العميل</label><input id="sPhone" inputmode="tel" dir="ltr" value="${esc(sPhone)}" placeholder="01xxxxxxxxx"></div></div>
+      <div><label>موبايل العميل (اختياري)</label><input id="sPhone" inputmode="tel" dir="ltr" value="${esc(sPhone)}" placeholder="01xxxxxxxxx"></div></div>
     <label>طريقة الدفع</label><div class="chips" id="sPayC" style="margin-top:4px">${payChips(sPay, can('credit') ? [CREDIT] : [])}</div>
     <div id="sCredit"></div>
     <label>ملاحظات (اختياري)</label><input id="sNote" value="${esc(sNote)}">
@@ -2855,6 +2900,7 @@ function saveSale() {
   const c = custFor(sCust, sPhone);
   const t = { id: uid(), type: 'sell', ts, tax, pay: sPay, by: who(), lines: cart.map(l => Object.assign({ itemId: l.itemId, vid: l.vid, qty: l.qty, price: l.price, list: l.list, disc: l.disc }, l.sn ? { sn: l.sn } : {})), note: sNote.trim() };
   if (c) { t.cid = c.id; t.cname = c.name; }
+  t.no = nextNo('sell'); if (sPhone.trim()) t.cphone = sPhone.trim();
   if (sPay === CREDIT) t.paid = Math.max(0, num(sPaid));
   S.txns.push(t);
   S.settings.sellTax = tax; if (sPay !== CREDIT) S.settings.sellPay = sPay;
@@ -2998,14 +3044,16 @@ $('#bSave').onclick = () => {
     lines.push(ln);
     delete S.ordered[v.id];
   }
-  S.txns.push({ id: uid(), type: 'buy', ts: tsOf('bDate'), pay: bPay, by: who(), lines, supplier: $('#bSup').value.trim(), note: $('#bNote').value.trim(),
+  S.txns.push({ id: uid(), type: 'buy', no: nextNo('buy'), ts: tsOf('bDate'), pay: bPay, by: who(), lines, supplier: $('#bSup').value.trim(), note: $('#bNote').value.trim(),
+    ...($('#bSupPh').value.trim() ? { sphone: $('#bSupPh').value.trim() } : {}), ...(bPhotos.length ? { photos: bPhotos.slice() } : {}),
     lot: bPt === 'lot' ? price : null, tax });
   resetBuy(); persist(); refreshDate('bDate');
   toast(`تم حفظ الشراء — ${it.name} (${fmt(total, 3)} ${unitOf(it)})`);
 };
 function resetBuy() {
   bSel = null;
-  ['bItem', 'bCode', 'bLead', 'bSafety', 'bPmIn', 'bPrice', 'bSup', 'bNote', 'gColors', 'gSizes', 'bUnit', 'bWar'].forEach(id => $('#' + id).value = '');
+  ['bItem', 'bCode', 'bLead', 'bSafety', 'bPmIn', 'bPrice', 'bSup', 'bSupPh', 'bNote', 'gColors', 'gSizes', 'bUnit', 'bWar'].forEach(id => $('#' + id).value = '');
+  bPhotos = []; drawBuyPhotos();
   $('#bRows').innerHTML = ''; addRow();
   $('#bCalc').innerHTML = ''; delete $('#bDate').dataset.touched;
   $('#bTax').value = S.settings.buyTax || ''; bPay = null; renderBuyPay();
@@ -3148,7 +3196,7 @@ function renderHist() {
         <div style="text-align:end"><span class="ltr mut">${fmt(l.qty)} × ${fmt(pr)}</span><div><b>${egp(l.qty * pr)}</b></div>${prof}</div></div>`; }).join('');
     const hasRet = t.type === 'sell' && S.txns.some(x => x.type === 'ret' && x.ref === t.id);
     const canRet = t.type === 'sell' && can('returns') && t.lines.some((l, i) => l.qty - returnedQty(t.id, i) > 0);
-    const acts = `<div class="row" style="margin-top:8px;flex-wrap:wrap">${t.type !== 'buy' ? `<button class="btn sec sm" data-rc="${t.id}">🧾 الإيصال</button>` : ''}${canRet ? `<button class="btn sec sm" data-ret="${t.id}">↩ مرتجع</button>` : ''}${can('del') ? `<button class="btn dan sm" data-del="${t.id}">حذف</button>` : ''}</div>`;
+    const acts = `<div class="row" style="margin-top:8px;flex-wrap:wrap"><button class="btn sec sm" data-rc="${t.id}">🧾 ${t.type === 'buy' ? 'الفاتورة' : 'الإيصال'}</button>${canRet ? `<button class="btn sec sm" data-ret="${t.id}">↩ مرتجع</button>` : ''}${can('del') ? `<button class="btn dan sm" data-del="${t.id}">حذف</button>` : ''}</div>`;
     html += `<div class="tx" data-id="${t.id}"><div style="flex:none;padding-top:2px">${t.type === 'buy' ? '<span class="pill p-blu">شراء</span>' : isRet ? '<span class="pill p-amb">مرتجع</span>' : '<span class="pill p-grn">بيع</span>'}</div>
       <div class="t"><div class="b" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(names)}</div>
       <div class="sm mut">${ftime(t.ts)} · ${fmt(qty)} قطعة${t.lot ? ' · لوط' : ''}${t.pay ? ' · ' + (PAYI[t.pay] || '') + ' ' + esc(isRet && t.pay === CREDIT ? 'خصم من الحساب' : t.pay) : ''}${t.cname ? ' · 🧑 ' + esc(t.cname) : ''}${t.supplier ? ' · ' + esc(t.supplier) : ''}${t.by ? ' · 👤 ' + esc(t.by) : ''}${hasRet ? ' · <span style="color:var(--amb)">عليها مرتجع</span>' : ''}</div>
@@ -3172,10 +3220,208 @@ $('#hList').addEventListener('click', e => {
       S.txns = S.txns.filter(x => x !== t); persist(); toast('تم الحذف'); });
     return;
   }
-  const rc = e.target.closest('[data-rc]'); if (rc) { openReceipt(S.txns.find(x => x.id === rc.dataset.rc)); return; }
+  const rc = e.target.closest('[data-rc]'); if (rc) { const t = S.txns.find(x => x.id === rc.dataset.rc); if (t.type === 'buy') openInv(t); else openReceipt(t); return; }
   const rt = e.target.closest('[data-ret]'); if (rt) { openReturn(S.txns.find(x => x.id === rt.dataset.ret)); return; }
   const tx = e.target.closest('.tx'); if (tx) tx.classList.toggle('open');
 });
+
+/* ================= invoice numbers, return period, invoice tabs, purchase photos ================= */
+const pad5 = n => String(n).padStart(5, '0');
+const NOPRE = { sell: '', buy: 'P-', ret: 'R-' };
+function nextNo(type) { return S.txns.filter(t => t.type === type).reduce((m, t) => Math.max(m, t.no || 0), 0) + 1; }
+// gives every invoice a number in date order (old invoices, and invoices synced from a phone that has an older version)
+function fixNos(d) {
+  let n = 0;
+  ['sell', 'buy', 'ret'].forEach(k => { const a = d.txns.filter(t => t.type === k); let m = a.reduce((x, t) => Math.max(x, t.no || 0), 0);
+    a.filter(t => !t.no).sort((x, y) => x.ts - y.ts || (x.id < y.id ? -1 : 1)).forEach(t => { t.no = ++m; n++; }); });
+  return n;
+}
+const fdt = ts => new Date(ts).toLocaleDateString(LOC, { day: 'numeric', month: 'numeric', year: 'numeric' }) + ' · ' + ftime(ts);
+function retInfo(t) {
+  const days = Math.round(+S.settings.retDays || 0); if (!days || !t || t.type !== 'sell') return null;
+  const until = startOfDay(t.ts) + (days + 1) * DAY - 1, full = t.lines.every((l, i) => l.qty - returnedQty(t.id, i) <= 1e-9);
+  return { ok: Date.now() <= until, until, full, days };
+}
+function retPill(t) {
+  const r = retInfo(t); if (!r) return '';
+  if (r.full) return `<span class="pill p-amb">${tx('مرتجعة بالكامل', 'Fully returned')}</span>`;
+  return r.ok ? `<span class="pill p-grn">${tx('قابلة للاستبدال والاسترجاع', 'Can be exchanged or returned')}</span>`
+    : `<span class="pill p-red">${tx('غير قابلة للاستبدال والاسترجاع', 'Past the return period')}</span>`;
+}
+const custOf = t => t.cid ? S.customers.find(x => x.id === t.cid) : null;
+const invName = t => t.type === 'buy' ? (t.supplier || '') : (t.cname || (custOf(t) || {}).name || '');
+const invPhone = t => t.type === 'buy' ? (t.sphone || '') : (t.cphone || (custOf(t) || {}).phone || '');
+const buyTotal = t => Math.round(t.lines.reduce((s, l) => s + l.qty * l.cost, 0) * 100) / 100;
+const invTotal = t => t.type === 'buy' ? buyTotal(t) : saleTotal(t);
+
+/* ---- receipt as a picture: the receipt HTML drawn inside an SVG image ---- */
+function rcImage(body) {
+  const host = document.createElement('div');
+  host.setAttribute('data-notr', '1'); host.setAttribute('dir', EN ? 'ltr' : 'rtl');
+  host.style.cssText = 'position:fixed;left:-10000px;top:0;width:320px;background:#fff';
+  host.innerHTML = `<style>${RC_CSS}</style>${body}`;
+  document.body.appendChild(host);
+  const h = Math.ceil(host.getBoundingClientRect().height) + 2;
+  host.style.cssText = 'width:320px;background:#fff';
+  const xml = new XMLSerializer().serializeToString(host); host.remove();
+  return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="320" height="${h}" viewBox="0 0 320 ${h}"><foreignObject width="320" height="${h}">${xml}</foreignObject></svg>`);
+}
+function buyBody(t) {
+  const sh = S.settings.shop, kv = (a, b, cls = '') => `<div class="kv ${cls}"><span>${a}</span><span>${b}</span></div>`;
+  return `<div class="rc"><div class="c"><div class="lg">${A().ic}</div><div class="shop">${esc(sh.name || 'DayFit')}</div></div><div class="hr"></div>
+    ${kv('فاتورة شراء', `<b class="n">#${rno(t)}</b>`)}${kv('التاريخ', fdt(t.ts))}
+    ${t.supplier ? kv('المورد', esc(t.supplier)) : ''}${t.sphone ? kv('موبايل المورد', `<span class="n">${esc(t.sphone)}</span>`) : ''}${t.by ? kv('سجّلها', esc(t.by)) : ''}
+    <div class="hr"></div>
+    ${t.lines.map(l => { const [it, v] = findVariant(l.vid) || []; return `<div class="ln"><div class="nm">${esc(it ? it.name : 'صنف')}</div>${v ? `<div class="vr">${esc([v.color, v.size].filter(Boolean).join(' — '))}</div>` : ''}
+      <div class="kv"><span>${nn(l.qty)} × ${nn(l.cost)}</span><span class="b">${nn(l.qty * l.cost)}</span></div>
+      ${l.exp || l.batch ? `<div class="vr">${l.exp ? 'صلاحية ' + fExp(l.exp) : ''}${l.batch ? ' تشغيلة ' + esc(l.batch) : ''}</div>` : ''}${l.sn ? `<div class="vr">S/N: <span class="n">${esc(l.sn.join(', '))}</span></div>` : ''}</div>`; }).join('')}
+    <div class="hr"></div>
+    ${t.tax ? kv(`شامل ضريبة ${fmt(t.tax)}%`, '') : ''}${kv('الإجمالي', nn(buyTotal(t)) + ' ج.م', 'tt')}${kv('طريقة الدفع', esc(t.pay || 'كاش'))}
+    ${t.note ? `<div class="s" style="margin-top:6px">ملاحظة: ${esc(t.note)}</div>` : ''}
+    ${(t.photos || []).length ? `<div class="hr"></div><div class="c s">📎 ${fmt(t.photos.length)} صورة لفاتورة المورد</div>` : ''}</div>`;
+}
+
+/* ---- photos (supplier invoices): files on the phone, synced on demand ---- */
+const phWait = {}; let phReq = 0;
+const PH = {
+  mem: new Map(),
+  has(id) { if (this.mem.has(id)) return true; try { return window.Android && Android.hasPhoto ? !!Android.hasPhoto(id) : localStorage.getItem('store-ph-' + id) != null; } catch (e) { return false; } },
+  save(id, url) { this.mem.set(id, url); try { if (window.Android && Android.savePhoto) return Android.savePhoto(id, url); localStorage.setItem('store-ph-' + id, url); return true; } catch (e) { return false; } },
+  get(id) { if (this.mem.has(id)) return this.mem.get(id); let u = ''; try { u = window.Android && Android.getPhoto ? Android.getPhoto(id) : localStorage.getItem('store-ph-' + id) || ''; } catch (e) {} if (u) this.mem.set(id, u); return u; },
+  del(id) { this.mem.delete(id); try { if (window.Android && Android.delPhoto) Android.delPhoto(id); else localStorage.removeItem('store-ph-' + id); } catch (e) {} },
+  async load(id) { // from the phone, or from the shop's cloud when another phone took it
+    const u = this.get(id); if (u) return u;
+    if (!syOn()) return '';
+    try { const tok = await syToken(), r = await http('GET', `${fsBase()}/shops/${SY.shop}/records/f_${id}`, authH(tok));
+      if (r.status === 200) { const img = ((JSON.parse(r.body).fields || {}).img || {}).stringValue || ''; if (img) { this.save(id, img); return img; } } } catch (e) {}
+    return '';
+  },
+  pick() {
+    return new Promise(res => {
+      if (window.Android && Android.pickPhoto) { const r = ++phReq; phWait[r] = res; Android.pickPhoto(r); return; }
+      const i = document.createElement('input'); i.type = 'file'; i.accept = 'image/*'; i.style.display = 'none'; document.body.appendChild(i);
+      i.onchange = async () => { const f = i.files[0]; i.remove(); if (!f) return res(null); try { res(await shrinkImg(f)); } catch (e) { res(null); } };
+      i.click();
+    });
+  }
+};
+window.onPhoto = (r, url, err) => { const f = phWait[r]; delete phWait[r]; if (err) toast(tx('تعذر أخذ الصورة: ', 'Could not get the photo: ') + err, 3500); if (f) f(url || null); };
+async function shrinkImg(file) {
+  const src = URL.createObjectURL(file), img = new Image();
+  await new Promise((ok, no) => { img.onload = ok; img.onerror = no; img.src = src; });
+  const s = Math.min(1, 1600 / Math.max(img.width, img.height)), c = document.createElement('canvas');
+  c.width = Math.round(img.width * s); c.height = Math.round(img.height * s); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+  URL.revokeObjectURL(src); return c.toDataURL('image/jpeg', 0.72);
+}
+async function addPhoto() { const url = await PH.pick(); if (!url) return null; const id = uid(); if (!PH.save(id, url)) { toast(tx('تعذر حفظ الصورة', 'Could not save the photo')); return null; } return id; }
+function viewPhoto(id) {
+  const d = mdOpen(`<div class="mdd-body phv"><img alt=""></div><div class="mdd-acts"><button class="tbtn" data-x>${tx('إغلاق', 'Close')}</button></div>`, 'phd');
+  PH.load(id).then(u => { const i = $('img', d.el); if (u) i.src = u; else i.replaceWith(Object.assign(document.createElement('div'), { className: 'note', textContent: tx('الصورة مش موجودة على الموبايل ده', 'The photo is not on this phone') })); });
+  d.el.addEventListener('click', e => { if (e.target.closest('[data-x]')) return d.close(); const i = e.target.closest('.phv img'); if (i) i.classList.toggle('z'); });
+}
+function thumbs(ids, del) {
+  return ids.map(id => `<div class="pht" data-ph="${id}"><img alt="">${del ? `<button type="button" class="x" data-phdel="${id}" aria-label="حذف">×</button>` : ''}</div>`).join('');
+}
+function fillThumbs(root) { $$('.pht', root).forEach(b => { const im = $('img', b); if (im.src) return; PH.load(b.dataset.ph).then(u => { if (u) im.src = u; else b.classList.add('miss'); }); }); }
+
+/* ---- purchase form: supplier photo ---- */
+let bPhotos = [];
+function drawBuyPhotos() { const w = $('#bPhs'); w.innerHTML = thumbs(bPhotos, true); fillThumbs(w); }
+$('#bPhAdd').onclick = async () => { const id = await addPhoto(); if (id) { bPhotos.push(id); drawBuyPhotos(); } };
+$('#bPhs').addEventListener('click', e => {
+  const x = e.target.closest('[data-phdel]'); if (x) { PH.del(x.dataset.phdel); bPhotos = bPhotos.filter(i => i !== x.dataset.phdel); drawBuyPhotos(); return; }
+  const t = e.target.closest('[data-ph]'); if (t) viewPhoto(t.dataset.ph);
+});
+$('#bSup').addEventListener('change', () => { const s = norm($('#bSup').value); if (!s || $('#bSupPh').value.trim()) return;
+  const t = [...S.txns].reverse().find(x => x.type === 'buy' && x.sphone && norm(x.supplier || '') === s); if (t) $('#bSupPh').value = t.sphone; });
+
+/* ---- invoice tabs ---- */
+const IF = { sell: { q: '', qk: 'all', from: null, to: null, lim: 60 }, buy: { q: '', qk: 'all', from: null, to: null, lim: 60 } };
+const QK = [['all', 'الكل', 'All'], ['today', 'النهارده', 'Today'], ['yest', 'امبارح', 'Yesterday'], ['week', 'آخر 7 أيام', 'Last 7 days'], ['month', 'الشهر ده', 'This month'], ['range', 'فترة محددة', 'Custom period']];
+function invInit(k) {
+  const root = $(`#pg-${k === 'buy' ? 'pinv' : 'sinv'} .inv`);
+  root.innerHTML = `<div class="ac" style="margin-bottom:10px"><input class="iq" placeholder="${k === 'buy' ? tx('رقم الفاتورة أو اسم/موبايل المورد', 'Invoice no., supplier name or phone') : tx('رقم الفاتورة أو اسم/موبايل العميل', 'Invoice no., customer name or phone')}" autocomplete="off"></div>
+    <div class="chips iqk">${QK.map(q => `<button type="button" class="vchip ${q[0] === 'all' ? 'on' : ''}" data-qk="${q[0]}">${tx(q[1], q[2])}</button>`).join('')}</div>
+    <div class="irng" style="display:none"><div class="row"><div><label>${tx('من', 'From')}</label><button type="button" class="dtbtn" data-iv="from"></button></div>
+      <div><label>${tx('إلى', 'To')}</label><button type="button" class="dtbtn" data-iv="to"></button></div></div>
+      <div class="hint">${tx('مثال: يوم معيّن من 6 لـ 8 بالليل — اختار اليوم والساعة في الخانتين.', 'Example: one day from 6 to 8 PM — pick the day and the hour in both fields.')}</div></div>
+    <div class="isum sm mut"></div><div class="ilist"></div>`;
+  const f = IF[k];
+  $('.iq', root).oninput = e => { f.q = e.target.value; f.lim = 60; renderInv(k); };
+  root.addEventListener('click', async e => {
+    const q = e.target.closest('[data-qk]');
+    if (q) { f.qk = q.dataset.qk; f.lim = 60; $$('[data-qk]', root).forEach(b => b.classList.toggle('on', b === q));
+      if (f.qk === 'range' && f.from == null) { f.from = startOfDay(Date.now()); f.to = f.from + DAY - 60000; }
+      $('.irng', root).style.display = f.qk === 'range' ? '' : 'none'; renderInv(k); return; }
+    const b = e.target.closest('[data-iv]');
+    if (b) { const w = b.dataset.iv, cur = f[w] != null ? f[w] : startOfDay(Date.now()) + (w === 'to' ? DAY - 60000 : 0);
+      const day = await mdDatePicker(cur); if (day == null) return;
+      const base = new Date(day); const c = new Date(cur); base.setHours(c.getHours(), c.getMinutes(), 0, 0);
+      const t = await mdTimePicker(base.getTime()); if (t == null) return;
+      f[w] = t; if (w === 'from' && (f.to == null || f.to < t)) { const e2 = new Date(t); e2.setHours(23, 59, 0, 0); f.to = e2.getTime(); }
+      if (w === 'to' && f.from != null && f.from > t) { f.from = startOfDay(t); }
+      renderInv(k); return; }
+    if (e.target.closest('.imore')) { f.lim += 60; renderInv(k); return; }
+    const iv = e.target.closest('.ivb'); if (iv) openInv(S.txns.find(x => x.id === iv.dataset.id));
+  });
+}
+function invRange(f) {
+  const d0 = startOfDay(Date.now()), now = new Date();
+  if (f.qk === 'today') return [d0, d0 + DAY - 1];
+  if (f.qk === 'yest') return [d0 - DAY, d0 - 1];
+  if (f.qk === 'week') return [d0 - 6 * DAY, d0 + DAY - 1];
+  if (f.qk === 'month') return [new Date(now.getFullYear(), now.getMonth(), 1).getTime(), d0 + DAY - 1];
+  if (f.qk === 'range') return [f.from, f.to != null ? f.to + 59999 : null];
+  return [null, null];
+}
+function invMatch(t, q) {
+  if (!q) return true;
+  const qd = digits(q).replace(/\D/g, ''), qn = norm(q);
+  if (qd && (String(t.no) === String(+qd) || norm(rno(t)).includes(norm(digits(q))))) return true;
+  if (qd.length >= 3 && digits(invPhone(t)).replace(/\D/g, '').includes(qd)) return true;
+  return !!qn && norm(invName(t)).includes(qn);
+}
+function invBtn(t) {
+  const n = invName(t), p = invPhone(t), photos = (t.photos || []).length;
+  return `<button type="button" class="ivb" data-id="${t.id}">
+    <div class="ivt"><b class="ltr">#${rno(t)}</b><span class="sm mut">${fdt(t.ts)}</span></div>
+    <div class="ivn">${n ? (t.type === 'buy' ? '🏭 ' : '🧑 ') + esc(n) : `<span class="mut">${t.type === 'buy' ? tx('بدون اسم مورد', 'No supplier name') : tx('بدون اسم عميل', 'No customer name')}</span>`}${p ? ` · <span class="ltr">📞 ${esc(p)}</span>` : ''}</div>
+    <div class="ivf"><b>${egp(invTotal(t))}</b>${t.type === 'sell' && t.pay === CREDIT ? `<span class="pill p-amb">${tx('آجل', 'Credit')}</span>` : ''}${retPill(t)}${photos ? `<span class="pill p-blu">📎 ${fmt(photos)}</span>` : ''}</div></button>`;
+}
+function renderInv(k) {
+  const root = $(`#pg-${k === 'buy' ? 'pinv' : 'sinv'} .inv`); if (!root || !root.firstChild) return;
+  const f = IF[k], [a, b] = invRange(f);
+  if (f.qk === 'range') $$('[data-iv]', root).forEach(x => { const v = f[x.dataset.iv]; const h = `<span>${v != null ? new Date(v).toLocaleDateString(LOC, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }) + ' · ' + ftime(v) : '—'}</span>${CAL}`; if (x.innerHTML !== h) x.innerHTML = h; });
+  const list = S.txns.filter(t => t.type === k && (a == null || t.ts >= a) && (b == null || t.ts <= b) && invMatch(t, f.q.trim())).sort((x, y) => y.ts - x.ts);
+  $('.isum', root).innerHTML = list.length ? `${fmt(list.length)} ${tx('فاتورة', 'invoices')} · ${tx('الإجمالي', 'Total')} <b>${egp(list.reduce((s, t) => s + invTotal(t), 0))}</b>` : '';
+  $('.ilist', root).innerHTML = list.length ? list.slice(0, f.lim).map(invBtn).join('') + (list.length > f.lim ? `<button class="btn sec imore">${tx('عرض المزيد', 'Show more')}</button>` : '')
+    : `<div class="empty">${f.q || f.qk !== 'all' ? tx('مفيش فواتير بالبحث ده.', 'No invoices match.') : tx('لسه مفيش فواتير.', 'No invoices yet.')}</div>`;
+}
+function openInv(t) {
+  if (!t) return;
+  const isBuy = t.type === 'buy', ri = retInfo(t), canRet = !isBuy && can('returns') && t.lines.some((l, i) => l.qty - returnedQty(t.id, i) > 0), rets = isBuy ? [] : S.txns.filter(x => x.type === 'ret' && x.ref === t.id);
+  const d = mdOpen(`<h4>${isBuy ? tx('فاتورة شراء', 'Purchase invoice') : tx('فاتورة بيع', 'Sales invoice')} <span class="ltr">#${rno(t)}</span></h4>
+    <div class="mdd-body">${ri ? `<div style="margin-bottom:8px">${retPill(t)}${ri.full ? '' : `<span class="sm mut" style="margin-inline-start:6px">${ri.ok ? tx('حتى ', 'until ') : tx('انتهت في ', 'ended ')}${new Date(ri.until).toLocaleDateString(LOC)}</span>`}</div>` : ''}
+      <div class="ivimg"><img alt="" class="rcimg"></div>
+      ${rets.length ? `<div class="sm mut" style="margin-top:8px">${tx('مرتجعات: ', 'Returns: ')}${rets.map(r => `<button type="button" class="lnk" data-rr="${r.id}">#${rno(r)}</button>`).join(' ')}</div>` : ''}
+      ${isBuy ? `<div class="dp-lbl" style="padding:0;margin-top:12px">${tx('صور فاتورة المورد', 'Supplier invoice photos')}</div><div class="phs" id="ivPhs">${thumbs(t.photos || [], false)}</div>` : ''}
+      ${!isBuy ? `<label>${tx('موبايل العميل للواتساب (اختياري)', 'Customer phone for WhatsApp (optional)')}</label><input id="ivPh" dir="ltr" inputmode="tel" value="${esc(invPhone(t))}" placeholder="01xxxxxxxxx">` : ''}</div>
+    <div class="mdd-acts" style="flex-wrap:wrap"><button class="tbtn" data-x>${tx('إغلاق', 'Close')}</button>
+      ${isBuy ? `<button class="tbtn" data-addph>📷 ${tx('إضافة صورة', 'Add photo')}</button>` : `${canRet ? `<button class="tbtn" data-ret>↩ ${tx('استبدال / مرتجع', 'Exchange / return')}</button>` : ''}<button class="tbtn" data-wa>${tx('واتساب', 'WhatsApp')}</button>`}
+      <button class="tbtn" data-pr>${tx('طباعة / PDF', 'Print / PDF')}</button></div>`, 'rcd ivd');
+  const img = $('.rcimg', d.el); img.src = rcImage(tr(isBuy ? buyBody(t) : receiptBody(t)));
+  if (isBuy) fillThumbs(d.el);
+  d.el.addEventListener('click', async e => {
+    if (e.target.closest('[data-x]')) return d.close();
+    if (e.target.closest('[data-pr]')) return printHtml(isBuy ? receiptDoc(t, buyBody(t)) : receiptDoc(t), (S.settings.shop.name || 'DayFit') + ' ' + rno(t));
+    if (e.target.closest('[data-wa]')) return sendWa($('#ivPh', d.el).value.trim(), receiptText(t));
+    if (e.target.closest('[data-ret]')) { d.close(); setTimeout(() => openReturn(t), 60); return; }
+    const rr = e.target.closest('[data-rr]'); if (rr) { d.close(); setTimeout(() => openReceipt(S.txns.find(x => x.id === rr.dataset.rr)), 60); return; }
+    if (e.target.closest('[data-addph]')) { const id = await addPhoto(); if (!id) return; t.photos = (t.photos || []).concat(id); persist(); const w = $('#ivPhs', d.el); w.innerHTML = thumbs(t.photos, false); fillThumbs(w); return; }
+    const ph = e.target.closest('[data-ph]'); if (ph) viewPhoto(ph.dataset.ph);
+  });
+}
+invInit('sell'); invInit('buy');
 
 /* ================= modal ================= */
 function openModal(html, tall) { $('#sheet').innerHTML = html; $('#sheet').classList.toggle('tall', !!tall); $('#modal').classList.add('on'); }
@@ -3301,6 +3547,8 @@ $('#bSet').onclick = () => {
     <label>العنوان</label><input id="tShopA" value="${esc(st.shop.addr)}">
     <label>رسالة آخر الإيصال</label><input id="tShopF" value="${esc(st.shop.foot)}">
     <label class="ck" style="margin-top:10px"><input type="checkbox" id="tAutoR" ${st.autoReceipt ? 'checked' : ''}> اعرض الإيصال بعد كل عملية بيع</label>
+    <label>فترة الاستبدال والاسترجاع (يوم)</label><input id="tRetD" inputmode="numeric" value="${st.retDays || ''}" placeholder="0 = ${tx('من غير فترة', 'no period')}">
+    <div class="hint" style="margin-top:4px">${tx('الفواتير اللي جوه الفترة بيظهر عليها «قابلة للاستبدال والاسترجاع»، واللي عدّتها «غير قابلة». الفترة بتتطبع في الإيصال.', 'Invoices inside the period are labelled “can be exchanged or returned”, older ones “past the return period”. The period is printed on the receipt.')}</div>
     <button class="btn" id="tSave2">حفظ الإعدادات</button>
     <h3>المستخدمون والصلاحيات</h3>
     <div class="sw"><span>${S.users.length ? `${S.users.length} مستخدم — كل واحد برمز PIN` : 'كل اللي يفتح التطبيق عنده كل الصلاحيات'}</span><button class="btn sec sm" id="tUsers">${S.users.length ? 'إدارة' : 'إعداد'}</button></div>
@@ -3318,7 +3566,7 @@ $('#bSet').onclick = () => {
     if (rnd.mode === 'up' && !(rnd.v > 0)) return toast('اكتب قيمة التقريب');
     Object.assign(st, { margin: num($('#tMargin').value), rnd, forecastDays: Math.max(7, num($('#tFc').value) || 30),
       coverDays: num($('#tCov').value) || 30, lead: num($('#tLead').value) || 7, soonDays: num($('#tSoon').value) || 7,
-      shop: { name: $('#tShop').value.trim() || 'DayFit', phone: $('#tShopP').value.trim(), addr: $('#tShopA').value.trim(), foot: $('#tShopF').value.trim() }, autoReceipt: $('#tAutoR').checked });
+      shop: { name: $('#tShop').value.trim() || 'DayFit', phone: $('#tShopP').value.trim(), addr: $('#tShopA').value.trim(), foot: $('#tShopF').value.trim() }, autoReceipt: $('#tAutoR').checked, retDays: Math.max(0, Math.round(num($('#tRetD').value))) });
     closeModal(); persist(); toast('تم حفظ الإعدادات');
   };
   $('#tAll').onclick = () => {
@@ -3526,19 +3774,28 @@ function syWrite(id, kind, data, deleted) {
 async function syPush(tok) {
   const R = syRecords(), w = [], marks = [];
   for (const id in R) { const h = hsh(R[id][1]); if (SNAPM[id] !== h) { w.push(syWrite(id, R[id][0], R[id][1], false)); marks.push([id, h]); } }
-  for (const id in SNAPM) if (!R[id]) { w.push(syWrite(id, '', '', true)); marks.push([id, null]); }
+  for (const id in SNAPM) if (!R[id] && !id.startsWith('f_')) { w.push(syWrite(id, '', '', true)); marks.push([id, null]); }
   for (let i = 0; i < w.length; i += 400) {
     const r = await http('POST', fsBase() + ':commit', authH(tok), JSON.stringify({ writes: w.slice(i, i + 400) }));
     if (r.status !== 200) throw httpErr(r);
     marks.slice(i, i + 400).forEach(([id, h]) => { if (h) SNAPM[id] = h; else delete SNAPM[id]; });
     saveSnap();
   }
+  // purchase photos: one record each, uploaded once; the picture sits in the "img" field so the regular pull never downloads it
+  for (const id of new Set(S.txns.flatMap(t => t.photos || []))) {
+    if (SNAPM['f_' + id]) continue; const img = PH.get(id); if (!img) continue;
+    const r = await http('POST', fsBase() + ':commit', authH(tok), JSON.stringify({ writes: [{ update: { name: docName(`shops/${SY.shop}/records/f_${id}`),
+      fields: { kind: { stringValue: 'photo' }, data: { stringValue: '' }, img: { stringValue: img }, deleted: { booleanValue: false }, by: { stringValue: SY.user || '' } } },
+      updateTransforms: [{ fieldPath: 'updated', setToServerValue: 'REQUEST_TIME' }] }] }));
+    if (r.status !== 200) throw httpErr(r);
+    SNAPM['f_' + id] = 'p'; saveSnap();
+  }
   return w.length;
 }
 async function syPull(tok) {
   let cursor = SY.lastPull ? new Date(SY.lastPull - 120000).toISOString() : null, changed = 0, maxMs = SY.lastPull || 0;
   for (let page = 0; page < 200; page++) {
-    const q = { from: [{ collectionId: 'records' }], orderBy: [{ field: { fieldPath: 'updated' }, direction: 'ASCENDING' }], limit: 500 };
+    const q = { select: { fields: ['kind', 'data', 'deleted', 'updated', 'by'].map(fieldPath => ({ fieldPath })) }, from: [{ collectionId: 'records' }], orderBy: [{ field: { fieldPath: 'updated' }, direction: 'ASCENDING' }], limit: 500 };
     if (cursor) q.where = { fieldFilter: { field: { fieldPath: 'updated' }, op: 'GREATER_THAN', value: { timestampValue: cursor } } };
     const r = await http('POST', `${fsBase()}/shops/${SY.shop}:runQuery`, authH(tok), JSON.stringify({ structuredQuery: q }));
     if (r.status !== 200) throw httpErr(r);
@@ -3546,6 +3803,7 @@ async function syPull(tok) {
     for (const d of docs) {
       const id = d.name.split('/').pop(), f = d.fields || {}, data = (f.data || {}).stringValue || '', del = !!(f.deleted || {}).booleanValue;
       const up = (f.updated || {}).timestampValue; if (up) { cursor = up; maxMs = Math.max(maxMs, Date.parse(up)); }
+      if (id.startsWith('f_')) { SNAPM[id] = 'p'; continue; } // photos are fetched only when someone opens them
       const local = localRec(id);
       const dirty = local !== undefined ? SNAPM[id] !== hsh(local) : !!SNAPM[id];
       if (dirty) continue;                       // changed here and not sent yet: this phone's version goes up next
@@ -3580,7 +3838,7 @@ async function syncNow(manual) {
     await syPush(tok);
     const n = await syPull(tok);
     if (n) {
-      fixSerials();
+      fixSerials(); fixNos(S);
       try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {}
       C = calc(); pushAlerts(); renderAll(true);
       await syPush(tok);
@@ -3705,7 +3963,7 @@ function renderLists() {
   $('#unitList').innerHTML = [...us].map(s => `<option value="${esc(s)}">`).join('');
   $('#custList').innerHTML = S.customers.map(c => `<option value="${esc(c.name)}">`).join('');
 }
-function renderAll(fromSync) { applyPerms(); applyAct(); setTitle(); renderHome(); renderStock(); renderPlan(); renderHist(); renderCart(); if (!(fromSync && sVar)) renderPick(); renderLists(); renderExp(); renderCust(); checkLogin(); }
+function renderAll(fromSync) { applyPerms(); applyAct(); setTitle(); renderHome(); if (page === 'sinv') renderInv('sell'); if (page === 'pinv') renderInv('buy'); renderStock(); renderPlan(); renderHist(); renderCart(); if (!(fromSync && sVar)) renderPick(); renderLists(); renderExp(); renderCust(); checkLogin(); }
 
 C = calc();
 addRow();

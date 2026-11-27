@@ -61,4 +61,4 @@ async def main():
     print('B after delete', await state(B))
     print('errors', errs)
     await b.close()
-asyncio.run(main())
+if __name__ == "__main__": asyncio.run(main())
