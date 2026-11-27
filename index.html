@@ -222,6 +222,21 @@ body.nocost .cost{display:none!important}
 .exn.near{color:var(--amb);font-weight:600}.exn.expd{color:var(--red);font-weight:700}
 .lg-ic{font-size:44px;width:76px;height:76px;margin:0 auto 10px;border-radius:24px;background:var(--acc2);display:grid;place-items:center}
 #bRows .vrow:has(.vx){border-bottom:1px dashed var(--line);padding-bottom:6px}
+/* ---- home page and the hold-to-open item menu ---- */
+.home{display:flex;flex-direction:column;align-items:center;text-align:center;padding:28px 8px 12px}
+.hm-logo{font-size:64px;width:120px;height:120px;border-radius:36px;background:var(--acc2);display:grid;place-items:center;line-height:1;box-shadow:0 6px 20px rgba(0,0,0,.08)}
+.hm-name{font-size:30px;font-weight:800;margin-top:18px;letter-spacing:-.3px}
+.hm-date{color:var(--mut);font-size:16px;margin-top:6px}
+.hm-time small{font-size:22px;font-weight:500;margin-inline-start:8px;color:var(--mut)}
+.hm-time{font-size:56px;font-weight:300;margin-top:14px;font-variant-numeric:tabular-nums;letter-spacing:-1px}
+.btn.hm-add{width:100%;max-width:420px;min-height:72px;border-radius:999px;font-size:21px;font-weight:700;margin-top:36px;box-shadow:0 8px 22px rgba(15,118,110,.28)}
+.hm-pick{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:8px}
+.hm-op{display:flex;flex-direction:column;align-items:center;gap:6px;padding:22px 10px;border:1.5px solid var(--line);border-radius:24px;background:var(--bg);color:inherit;font:inherit;cursor:pointer}
+.hm-op .e{font-size:40px;line-height:1}.hm-op b{font-size:19px}
+.lpm{display:flex;flex-direction:column;margin-top:10px}
+.lpm button{display:flex;align-items:center;gap:14px;padding:16px 6px;border:0;border-bottom:1px solid var(--line);background:none;color:inherit;font:inherit;font-size:17px;text-align:start;cursor:pointer}
+.lpm button:last-child{border-bottom:0}.lpm button span{font-size:20px;width:28px;text-align:center}.lpm .dan{color:var(--red)}
+#stList .item .ihead{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 /* ---- shared look with the other apps: big title + green dot, gear, pill tab bar under the header ---- */
 :root{--dot:#16a34a;--outline:#79868f}html.dark{--dot:#3ddc97;--outline:#8a98ab}
 #top{position:sticky;top:0;z-index:20;background:var(--bg);padding-top:env(safe-area-inset-top)}
@@ -238,7 +253,7 @@ input:not([type=checkbox]):not([type=radio]):not([type=hidden]):not([type=range]
  overlays:[{sel:'#modal',cls:'on',panel:'#sheet',kind:'sheet'},{sel:'.mdd-scrim',cls:'on',panel:'.mdd',kind:'dialog'}],
  closers:[{sel:'.acbox',open:el=>el.style.display==='block',close:el=>{el.style.display='none'},keep:'.ac'}],
  title:'#ttl',dotSel:'.mk-dot',gear:'#bSet',hbtns:'#bSearch,#bSync',autoSelect:true,weekStart:6,choose:'اختر…',
- home:()=>{if(typeof page!=='undefined'&&page!=='stock'&&typeof go==='function'){go('stock');return true}return false},
+ home:()=>{if(typeof page!=='undefined'&&page!=='home'&&typeof go==='function'){go('home');return true}return false},
  text:{date:'اختر التاريخ',month:'اختر الشهر',none:'بدون تاريخ',cancel:'إلغاء',ok:'موافق',clear:'مسح',today:'اليوم',thism:'هذا الشهر',chooseD:'اختر التاريخ',chooseM:'اختر الشهر',comma:'،',short:0,
   mon:['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'],wd:['الأحد','الإثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'],wl:['ح','ن','ث','ر','خ','ج','س']}};</script>
 <script>/* app language (per phone): English switches the page to left-to-right and the kit to its English labels */
@@ -686,19 +701,31 @@ if(D.readyState==='loading')D.addEventListener('DOMContentLoaded',boot);else boo
   <button class="ib" id="bSet" aria-label="الإعدادات"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
 </header>
 <nav id="nav"><span id="navInd"></span>
-  <button data-p="stock" class="on"><svg viewBox="0 0 24 24"><path d="M21 8l-9-5-9 5v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg>المخزون</button>
+  <button data-p="home" class="on"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg>الرئيسية</button>
   <button data-p="sell"><svg viewBox="0 0 24 24"><path d="M6 6h15l-1.5 9h-12z"/><path d="M6 6L5 3H2"/><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/></svg>بيع</button>
   <button data-p="buy"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/><rect x="3" y="3" width="18" height="18" rx="4"/></svg>شراء</button>
   <button data-p="plan"><svg viewBox="0 0 24 24"><path d="M9 4h6v3H9z"/><path d="M8 5H6a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1h-2"/><path d="M9 13l2 2 4-4"/></svg>الطلبات<span class="bdg" id="plBdg" style="display:none"></span></button>
   <button data-p="cust"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0M17 11h5M19.5 8.5v5"/></svg>العملاء</button>
   <button data-p="exp"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M16 15h2"/><path d="M6 6V5a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg>المصروفات</button>
   <button data-p="hist"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>السجل</button>
+  <button data-p="stock"><svg viewBox="0 0 24 24"><path d="M21 8l-9-5-9 5v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg>المخزون</button>
 </nav>
 </div>
 
 <main>
 <!-- ============ STOCK ============ -->
-<section class="page on" id="pg-stock">
+<!-- ============ HOME ============ -->
+<section class="page on" id="pg-home">
+  <div class="home">
+    <div class="hm-logo" id="hmLogo" aria-hidden="true"></div>
+    <div class="hm-name" id="hmName"></div>
+    <div class="hm-date" id="hmDate"></div>
+    <div class="hm-time" id="hmTime"></div>
+    <button class="btn hm-add" id="hmAdd">+ عملية جديدة</button>
+  </div>
+</section>
+
+<section class="page" id="pg-stock">
   <div class="stats" id="stats"></div>
   <div class="ac" style="margin-bottom:12px"><input id="stFilter" placeholder="فلترة الأصناف بالاسم أو الكود أو المسلسل…"></div>
   <div class="seg" id="stSeg" style="margin-bottom:12px">
@@ -894,6 +921,8 @@ function parseLocal(s) { const t = new Date(s).getTime(); return isNaN(t) ? Date
 const LANG = (() => { try { return localStorage.getItem('store-lang') === 'en' ? 'en' : 'ar'; } catch (e) { return 'ar'; } })(), EN = LANG === 'en';
 const tx = (ar, en) => EN ? en : ar;
 const I18N = `ج.م|EGP
+الرئيسية|Home
+عملية جديدة|New transaction
 ضمان حتى|Warranty until
 منتهي الصلاحية|Expired
 صلاحية قريبة|Expiring soon
@@ -2027,7 +2056,7 @@ function applyPerms() {
   TABS = ALLTABS.filter(p => vis[p] !== false);
   $$('#nav button').forEach(b => { const want = TABS.includes(b.dataset.p) ? '' : 'none'; if (b.style.display !== want) b.style.display = want; });
   const nc = !can('seeCost'); if (document.body.classList.contains('nocost') !== nc) document.body.classList.toggle('nocost', nc);
-  if (!TABS.includes(page)) go('stock');
+  if (!TABS.includes(page)) go('home');
   moveInd();
 }
 let lgU = null, lgPin = '';
@@ -2508,8 +2537,8 @@ function ac(input, onPick, opts = {}) {
 
 /* ================= navigation ================= */
 const TITLES = { stock: 'المخزون', sell: 'بيع', buy: 'شراء بضاعة', plan: 'الطلبات المخططة', cust: 'العملاء والديون', exp: 'المصروفات والأرباح', hist: 'السجل' };
-let page = 'stock';
-const ALLTABS = ['stock', 'sell', 'buy', 'plan', 'cust', 'exp', 'hist'];
+let page = 'home';
+const ALLTABS = ['home', 'sell', 'buy', 'plan', 'cust', 'exp', 'hist', 'stock'];
 let TABS = ALLTABS.slice();
 function moveInd() {
   const b = $(`#nav button[data-p="${page}"]`), n = $('#nav'); if (!b) return;
@@ -2518,7 +2547,7 @@ function moveInd() {
 }
 window.addEventListener('resize', moveInd);
 function go(p) {
-  if (!TABS.includes(p)) p = 'stock';
+  if (!TABS.includes(p)) p = 'home';
   const from = TABS.indexOf(page), to = TABS.indexOf(p);
   page = p;
   $$('#nav button').forEach(b => b.classList.toggle('on', b.dataset.p === p));
@@ -2528,7 +2557,7 @@ function go(p) {
   { const nb = $(`#nav button[data-p="${p}"]`), nv = $('#nav');
     if (nb && nv.scrollWidth > nv.clientWidth + 2) { const r = nb.getBoundingClientRect(), nr = nv.getBoundingClientRect();
       if (r.left < nr.left + 8) nv.scrollBy({ left: r.left - nr.left - 24, behavior: 'smooth' }); else if (r.right > nr.right - 8) nv.scrollBy({ left: r.right - nr.right + 24, behavior: 'smooth' }); } }
-  setTitle();
+  setTitle(); if (p === 'home') renderHome();
   if (p === 'sell') refreshDate('sDate');
   if (p === 'buy') refreshDate('bDate');
   if (p === 'exp') refreshDate('xDate');
@@ -2655,6 +2684,55 @@ $('#stList').addEventListener('click', e => {
   }
   if (e.target.closest('.ihead')) { card.classList.toggle('open'); card.classList.contains('open') ? openItems.add(it.id) : openItems.delete(it.id); }
 });
+
+/* ================= HOME page ================= */
+function renderHome() {
+  const set = (id, v) => { const e = $('#' + id); if (e.textContent !== v) e.textContent = v; }, now = new Date();
+  set('hmLogo', A().ic); set('hmName', String(S.settings.shop.name || 'DayFit').trim() || 'DayFit');
+  set('hmDate', now.toLocaleDateString(LOC, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }));
+  const tp = new Intl.DateTimeFormat(LOC, { hour: 'numeric', minute: '2-digit' }).formatToParts(now), dp = tp.find(x => x.type === 'dayPeriod');
+  const th = esc(tp.filter(x => x.type !== 'dayPeriod').map(x => x.value).join('').trim()) + (dp ? `<small>${esc(dp.value)}</small>` : ''), te = $('#hmTime');
+  if (te.dataset.v !== th) { te.dataset.v = th; te.innerHTML = th; }
+  const n = $('#hmName'), d = /^[^A-Za-zÀ-ɏ]*[؀-ۿ]/.test(n.textContent) ? 'rtl' : 'ltr'; if (n.dir !== d) n.dir = d;
+}
+setInterval(() => { if (page === 'home' && !document.hidden) renderHome(); }, 1000);
+$('#hmAdd').onclick = () => {
+  if (!can('buy')) return go('sell');
+  openModal(`<div class="top"><h2>${tx('عملية جديدة', 'New transaction')}</h2>${closeBtn}</div>
+    <div class="hm-pick"><button type="button" class="hm-op" data-op="sell"><span class="e">🛒</span><b>${tx('بيع', 'Sell')}</b><span class="sm mut">${tx('فاتورة لعميل', 'An invoice for a customer')}</span></button>
+    <button type="button" class="hm-op" data-op="buy"><span class="e">📦</span><b>${tx('شراء', 'Buy')}</b><span class="sm mut">${tx('بضاعة من مورد', 'Goods from a supplier')}</span></button></div>`);
+  $$('.hm-op').forEach(b => b.onclick = () => { closeModal(); go(b.dataset.op); });
+};
+
+/* hold an item in the stock list: menu with edit / buy / sell / delete */
+function delItem(it) {
+  if (it.variants.some(v => usedVariant(v.id))) return toast(tx('الصنف ده عليه عمليات شراء/بيع — احذفها من السجل الأول', 'This item has purchases or sales — delete them from History first'), 3500);
+  mdConfirm(`«${esc(it.name)}» هيتشال نهائيًا.`, { title: 'حذف الصنف؟', ok: 'حذف', danger: true }).then(ok => { if (!ok) return;
+    it.variants.forEach(v => delete S.ordered[v.id]); S.items = S.items.filter(x => x !== it); persist(); toast('تم حذف الصنف'); });
+}
+function itemMenu(it) {
+  openModal(`<div class="top"><h2>${esc(it.name)}</h2>${closeBtn}</div><div class="sm mut ltr" style="text-align:start">${esc(it.serial)}</div>
+    <div class="lpm">${can('editItems') ? `<button type="button" data-m="edit"><span>✏️</span>${tx('تعديل الصنف', 'Edit item')}</button>` : ''}
+    ${can('buy') ? `<button type="button" data-m="buy"><span>📦</span>${tx('شراء', 'Buy')}</button>` : ''}
+    <button type="button" data-m="sell"><span>🛒</span>${tx('بيع', 'Sell')}</button>
+    ${can('editItems') ? `<button type="button" data-m="del" class="dan"><span>🗑️</span>${tx('حذف الصنف', 'Delete item')}</button>` : ''}</div>`);
+  $$('.lpm [data-m]').forEach(b => b.onclick = () => { const m = b.dataset.m; closeModal();
+    setTimeout(() => { if (m === 'edit') editItem(it); if (m === 'buy') { go('buy'); pickBuy(it); $('#bItem').value = it.name; }
+      if (m === 'sell') { go('sell'); $('#sItem').value = it.name; pickSell(it); } if (m === 'del') delItem(it); }, 60); });
+}
+{
+  let lpT = 0, lpX = 0, lpY = 0, lpFired = false;
+  const L = $('#stList'), stop = () => { clearTimeout(lpT); lpT = 0; };
+  L.addEventListener('pointerdown', e => {
+    const card = e.target.closest('.item'); lpFired = false; if (!card || e.target.closest('button,input,a')) return;
+    lpX = e.clientX; lpY = e.clientY; stop();
+    lpT = setTimeout(() => { lpT = 0; lpFired = true; if (navigator.vibrate) navigator.vibrate(15); const it = itemById(card.dataset.id); if (it) itemMenu(it); }, 500);
+  });
+  L.addEventListener('pointermove', e => { if (lpT && Math.hypot(e.clientX - lpX, e.clientY - lpY) > 10) stop(); });
+  ['pointerup', 'pointercancel', 'pointerleave'].forEach(k => L.addEventListener(k, stop));
+  L.addEventListener('contextmenu', e => { if (e.target.closest('.item')) e.preventDefault(); });
+  L.addEventListener('click', e => { if (lpFired) { lpFired = false; e.stopImmediatePropagation(); e.preventDefault(); } }, true);
+}
 
 /* ================= SELL page ================= */
 let cart = [], sSel = null, sVar = null, pickSn = new Set();
@@ -3104,7 +3182,7 @@ function openModal(html, tall) { $('#sheet').innerHTML = html; $('#sheet').class
 function closeModal() { $('#modal').classList.remove('on'); $('#sheet').innerHTML = ''; }
 $('#modal').addEventListener('click', e => { if (e.target.id === 'modal' || e.target.closest('[data-close]')) closeModal(); });
 const closeBtn = '<button class="ib" data-close aria-label="إغلاق"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>';
-window.onBack = () => { if (dlgStack.length) { dlgStack[dlgStack.length - 1](); return true; } if (sugBox.style.display === 'block') { hideSug(); return true; } if ($('#modal').classList.contains('on')) { closeModal(); return true; } if (page !== 'stock') { go('stock'); return true; } return false; };
+window.onBack = () => { if (dlgStack.length) { dlgStack[dlgStack.length - 1](); return true; } if (sugBox.style.display === 'block') { hideSug(); return true; } if ($('#modal').classList.contains('on')) { closeModal(); return true; } if (page !== 'home') { go('home'); return true; } return false; };
 
 /* ================= search ================= */
 $('#bSearch').onclick = () => {
@@ -3188,11 +3266,7 @@ function editItem(it) {
     removed.forEach(id => delete S.ordered[id]);
     closeModal(); persist(); toast('تم الحفظ');
   };
-  $('#eDel').onclick = () => {
-    if (it.variants.some(v => usedVariant(v.id))) return toast('الصنف ده عليه عمليات شراء/بيع — احذفها من السجل الأول');
-    mdConfirm(`«${esc(it.name)}» هيتشال نهائيًا.`, { title: 'حذف الصنف؟', ok: 'حذف', danger: true }).then(ok => { if (!ok) return;
-      S.items = S.items.filter(x => x !== it); closeModal(); persist(); toast('تم حذف الصنف'); });
-  };
+  $('#eDel').onclick = () => { if (it.variants.some(v => usedVariant(v.id))) return delItem(it); closeModal(); setTimeout(() => delItem(it), 60); };
 }
 
 /* ================= settings ================= */
@@ -3631,7 +3705,7 @@ function renderLists() {
   $('#unitList').innerHTML = [...us].map(s => `<option value="${esc(s)}">`).join('');
   $('#custList').innerHTML = S.customers.map(c => `<option value="${esc(c.name)}">`).join('');
 }
-function renderAll(fromSync) { applyPerms(); applyAct(); setTitle(); renderStock(); renderPlan(); renderHist(); renderCart(); if (!(fromSync && sVar)) renderPick(); renderLists(); renderExp(); renderCust(); checkLogin(); }
+function renderAll(fromSync) { applyPerms(); applyAct(); setTitle(); renderHome(); renderStock(); renderPlan(); renderHist(); renderCart(); if (!(fromSync && sVar)) renderPick(); renderLists(); renderExp(); renderCust(); checkLogin(); }
 
 C = calc();
 addRow();
