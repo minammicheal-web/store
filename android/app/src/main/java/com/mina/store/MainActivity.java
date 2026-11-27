@@ -42,6 +42,12 @@ import java.io.FileOutputStream;
 import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
 import org.json.JSONObject;
+import android.print.PrintAttributes;
+import android.print.PrintManager;
+import com.google.mlkit.vision.barcode.common.Barcode;
+import com.google.mlkit.vision.codescanner.GmsBarcodeScanner;
+import com.google.mlkit.vision.codescanner.GmsBarcodeScannerOptions;
+import com.google.mlkit.vision.codescanner.GmsBarcodeScanning;
 
 public class MainActivity extends Activity {
     private static final int PICK = 1;
@@ -53,6 +59,7 @@ public class MainActivity extends Activity {
     private boolean unlocked = false, authing = false;
     private long leftAt = 0;
     private String authPurpose = "unlock";
+    private WebView printView;
 
     @Override
     protected void onCreate(Bundle state) {
@@ -398,6 +405,58 @@ public class MainActivity extends Activity {
         public void copy(String text) {
             android.content.ClipboardManager cm = (android.content.ClipboardManager) getSystemService(CLIPBOARD_SERVICE);
             if (cm != null) cm.setPrimaryClip(android.content.ClipData.newPlainText("code", text));
+        }
+
+        /** Opens Google's barcode scanner (no camera permission needed). Result: window.onScan(id, text or null, error). */
+        @JavascriptInterface
+        public void scan(final int id) {
+            runOnUiThread(() -> {
+                try {
+                    GmsBarcodeScannerOptions o = new GmsBarcodeScannerOptions.Builder()
+                            .setBarcodeFormats(Barcode.FORMAT_ALL_FORMATS).enableAutoZoom().build();
+                    GmsBarcodeScanner sc = GmsBarcodeScanning.getClient(MainActivity.this, o);
+                    sc.startScan()
+                            .addOnSuccessListener(b -> sendJs("window.onScan&&window.onScan(" + id + "," + JSONObject.quote(String.valueOf(b.getRawValue())) + ",'')"))
+                            .addOnCanceledListener(() -> sendJs("window.onScan&&window.onScan(" + id + ",null,'')"))
+                            .addOnFailureListener(e -> sendJs("window.onScan&&window.onScan(" + id + ",null," + JSONObject.quote(String.valueOf(e.getMessage())) + ")"));
+                } catch (Throwable e) {
+                    sendJs("window.onScan&&window.onScan(" + id + ",null," + JSONObject.quote(String.valueOf(e.getMessage())) + ")");
+                }
+            });
+        }
+
+        /** Prints an HTML page (receipt) through Android printing: a Wi-Fi/Bluetooth printer or Save as PDF. */
+        @JavascriptInterface
+        public void print(final String html, final String job) {
+            runOnUiThread(() -> {
+                WebView pv = new WebView(MainActivity.this);
+                printView = pv;
+                pv.setWebViewClient(new WebViewClient() {
+                    @Override
+                    public void onPageFinished(WebView v, String url) {
+                        PrintManager pm = (PrintManager) getSystemService(PRINT_SERVICE);
+                        if (pm == null) return;
+                        pm.print(job, v.createPrintDocumentAdapter(job), new PrintAttributes.Builder().build());
+                    }
+                });
+                pv.loadDataWithBaseURL(null, html, "text/html", "UTF-8", null);
+            });
+        }
+
+        /** Opens a link outside the app (WhatsApp wa.me links). */
+        @JavascriptInterface
+        public void openUrl(final String url) {
+            runOnUiThread(() -> {
+                try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url))); } catch (Exception ignored) { }
+            });
+        }
+
+        @JavascriptInterface
+        public void shareText(final String text, final String title) {
+            runOnUiThread(() -> {
+                Intent i = new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text);
+                try { startActivity(Intent.createChooser(i, title)); } catch (Exception ignored) { }
+            });
         }
 
         @JavascriptInterface
