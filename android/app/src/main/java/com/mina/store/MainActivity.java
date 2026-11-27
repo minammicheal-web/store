@@ -508,6 +508,41 @@ public class MainActivity extends Activity {
             }
         }
 
+        /** Saves a binary file (base64) to Downloads; returns its content:// address (or the folder on old phones), "" on failure. */
+        @JavascriptInterface
+        public String saveBytes(String name, String b64, String mime) {
+            try {
+                byte[] bytes = Base64.decode(b64, Base64.DEFAULT);
+                if (Build.VERSION.SDK_INT >= 29) {
+                    ContentValues cv = new ContentValues();
+                    cv.put(MediaStore.Downloads.DISPLAY_NAME, name);
+                    cv.put(MediaStore.Downloads.MIME_TYPE, mime);
+                    cv.put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS);
+                    Uri u = getContentResolver().insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, cv);
+                    try (OutputStream o = getContentResolver().openOutputStream(u)) { o.write(bytes); }
+                    return u.toString();
+                } else {
+                    File f = new File(getExternalFilesDir(null), name);
+                    try (FileOutputStream o = new FileOutputStream(f)) { o.write(bytes); }
+                    return f.getParent();
+                }
+            } catch (Exception e) { return ""; }
+        }
+
+        /** Opens the share sheet for a saved file (WhatsApp, Drive, a print app…). */
+        @JavascriptInterface
+        public void shareUri(final String uri, final String mime, final String title) {
+            runOnUiThread(() -> {
+                try {
+                    Intent i = new Intent(Intent.ACTION_SEND);
+                    i.setType(mime);
+                    i.putExtra(Intent.EXTRA_STREAM, Uri.parse(uri));
+                    i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                    startActivity(Intent.createChooser(i, title));
+                } catch (Exception ignored) { }
+            });
+        }
+
         /** Network request for cloud sync. The answer comes back through window.onHttp(id, status, body). */
         @JavascriptInterface
         public void http(final int id, final String method, final String url, final String headers, final String body) {

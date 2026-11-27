@@ -3,6 +3,7 @@ APP = 'file://' + os.path.abspath(os.path.join(os.path.dirname(__file__), '..', 
 SHOTS = os.environ.get('SHOTS', '/tmp/shots'); os.makedirs(SHOTS, exist_ok=True)
 import asyncio, json
 from playwright.async_api import async_playwright
+from helpers import buy_lines
 INIT = "window.SYNC_HOSTS={id:'http://127.0.0.1:8765',tok:'http://127.0.0.1:8765',fs:'http://127.0.0.1:8765'};"
 async def phone(b, errs, name):
     ctx = await b.new_context(viewport={'width':390,'height':844}, device_scale_factor=2)
@@ -13,8 +14,7 @@ async def phone(b, errs, name):
     await pg.goto(APP); await pg.evaluate('S.settings.autoReceipt=false')
     return pg
 async def buy(pg, name, color, qty, price):
-    await pg.click('nav button[data-p=buy]')
-    await pg.fill('#bItem', name); await pg.fill('#bRows .vrow .c', color); await pg.fill('#bRows .vrow .q', str(qty)); await pg.fill('#bPrice', str(price)); await pg.click('#bSave')
+    await buy_lines(pg, [{'name': name, 'color': color, 'qty': qty, 'cost': price}])
 async def main():
   async with async_playwright() as p:
     b = await p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox'])

@@ -3,6 +3,7 @@ APP = 'file://' + os.path.abspath(os.path.join(os.path.dirname(__file__), '..', 
 SHOTS = os.environ.get('SHOTS', '/tmp/shots'); os.makedirs(SHOTS, exist_ok=True)
 import asyncio, json
 from playwright.async_api import async_playwright
+from helpers import buy_lines
 async def main():
   async with async_playwright() as p:
     b=await p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox'])
@@ -18,11 +19,9 @@ async def main():
     await pg.click('#bSet'); await pg.evaluate("$('#tRound').value='up0.5'"); await pg.fill('#tMargin','25'); await pg.click('#tSave')
     print('roundP', await pg.evaluate("[roundP(400.25),roundP(400.6),roundP(400.5),roundP(401)]"))
     # buy with 14% tax: 10 pcs at 300 -> unit 342 -> *1.25 = 427.5
-    await pg.click('nav button[data-p=buy]')
-    await pg.fill('#bItem','بلوزة'); await pg.fill('#bRows .vrow .c','أبيض'); await pg.fill('#bRows .vrow .q','10')
-    await pg.fill('#bPrice','300'); await pg.fill('#bTax','14')
-    print('buycalc', await pg.inner_text('#bCalc'))
-    await pg.click('#bSave')
+    await buy_lines(pg, [{'name': 'بلوزة', 'color': 'أبيض', 'qty': 10, 'cost': 300}], tax=14, close_labels=False)
+    print('buycalc', await pg.evaluate("C.V[S.items[0].variants[0].id].avg"))
+    await pg.evaluate("$$('.lbd [data-x]').forEach(b=>b.click())"); await pg.wait_for_timeout(300)
     print('bTax kept', await pg.input_value('#bTax'))
     # sell: discount 10% -> 427.5*0.9 = 384.75 -> 385 ; then second line by net price 400
     await pg.click('nav button[data-p=sell]')
