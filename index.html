@@ -22,6 +22,7 @@ html.dark nav{box-shadow:0 8px 24px rgba(0,0,0,.55),0 2px 6px rgba(0,0,0,.4)}
 nav button{flex:1;min-width:0;border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;white-space:nowrap;color:var(--mut);padding:6px 0;border-radius:999px;cursor:pointer;z-index:1;transition:color .2s}
 nav button svg{width:23px;height:23px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 nav button.on{color:var(--acc);font-weight:700}
+header .mk-hbtn#bHome.on,#bHome.mk-hbtn.on{background:var(--acc2)!important;color:var(--acc)!important;border-color:transparent!important}
 #navInd{position:absolute;top:6px;bottom:6px;border-radius:999px;background:var(--acc2);transition:left .28s cubic-bezier(.2,0,0,1),width .28s cubic-bezier(.2,0,0,1);z-index:0}
 /* ripple */
 nav button,.btn,.tbtn,.ib,.icb,.vchip,.seg button,.selbtn,.dtbtn,.x,.lnk{position:relative;overflow:hidden}
@@ -266,7 +267,7 @@ input:not([type=checkbox]):not([type=radio]):not([type=hidden]):not([type=range]
 <script id="mk-cfg">window.MKCFG={vars:{ink:'--ink',mute:'--mut',acc:'--acc',on:'--acc-ink',tint:'--acc2'},tabs:'#nav',tab:'#nav button',
  overlays:[{sel:'#modal',cls:'on',panel:'#sheet',kind:'sheet'},{sel:'.mdd-scrim',cls:'on',panel:'.mdd',kind:'dialog'}],
  closers:[{sel:'.acbox',open:el=>el.style.display==='block',close:el=>{el.style.display='none'},keep:'.ac'}],
- title:'#ttl',dotSel:'.mk-dot',gear:'#bSet',hbtns:'#bSearch,#bSync',autoSelect:true,weekStart:6,choose:'اختر…',
+ title:'#ttl',dotSel:'.mk-dot',gear:'#bSet',hbtns:'#bHome,#bSearch,#bSync',autoSelect:true,weekStart:6,choose:'اختر…',
  home:()=>{if(typeof page!=='undefined'&&page!=='home'&&typeof go==='function'){go('home');return true}return false},
  text:{date:'اختر التاريخ',month:'اختر الشهر',none:'بدون تاريخ',cancel:'إلغاء',ok:'موافق',clear:'مسح',today:'اليوم',thism:'هذا الشهر',chooseD:'اختر التاريخ',chooseM:'اختر الشهر',comma:'،',short:0,
   mon:['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'],wd:['الأحد','الإثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'],wl:['ح','ن','ث','ر','خ','ج','س']}};</script>
@@ -711,11 +712,11 @@ if(D.readyState==='loading')D.addEventListener('DOMContentLoaded',boot);else boo
 <header>
   <h1 id="ttl">المخزون</h1>
   <button class="ib" id="bSync" aria-label="المزامنة" style="display:none"></button>
+  <button class="ib on" id="bHome" aria-label="الرئيسية"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg></button>
   <button class="ib" id="bSearch" aria-label="بحث"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button>
   <button class="ib" id="bSet" aria-label="الإعدادات"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
 </header>
 <nav id="nav"><span id="navInd"></span>
-  <button data-p="home" class="on"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg>الرئيسية</button>
   <button data-p="sell"><svg viewBox="0 0 24 24"><path d="M6 6h15l-1.5 9h-12z"/><path d="M6 6L5 3H2"/><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/></svg>بيع</button>
   <button data-p="buy"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/><rect x="3" y="3" width="18" height="18" rx="4"/></svg>شراء</button>
   <button data-p="sinv"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6M9 16h3"/></svg>فواتير البيع</button>
@@ -2596,6 +2597,7 @@ function go(p) {
   const from = TABS.indexOf(page), to = TABS.indexOf(p);
   page = p;
   $$('#nav button').forEach(b => b.classList.toggle('on', b.dataset.p === p));
+  { const h = $('#bHome'); if (h.classList.contains('on') !== (p === 'home')) h.classList.toggle('on', p === 'home'); }
   $$('.page').forEach(s => { s.classList.toggle('on', s.id === 'pg-' + p); s.classList.remove('in-l', 'in-r'); s.style.transform = ''; });
   if (from >= 0 && to >= 0 && from !== to) { const pg = $('#pg-' + p); void pg.offsetWidth; pg.classList.add(to > from ? 'in-l' : 'in-r'); }
   moveInd(); hideSug();
@@ -3431,6 +3433,7 @@ const closeBtn = '<button class="ib" data-close aria-label="إغلاق"><svg vie
 window.onBack = () => { if (dlgStack.length) { dlgStack[dlgStack.length - 1](); return true; } if (sugBox.style.display === 'block') { hideSug(); return true; } if ($('#modal').classList.contains('on')) { closeModal(); return true; } if (page !== 'home') { go('home'); return true; } return false; };
 
 /* ================= search ================= */
+$('#bHome').onclick = () => go('home');
 $('#bSearch').onclick = () => {
   openModal(`<div class="top"><h2>بحث عن صنف</h2>${closeBtn}</div>
     <div class="ac"><input id="qIn" placeholder="${tx('اسم الصنف أو الكود أو المسلسل أو IMEI…', 'Item name, code, serial or IMEI…')}" autocomplete="off"></div><div id="qRes" style="margin-top:12px"></div>`, true);
