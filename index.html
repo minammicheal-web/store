@@ -6307,13 +6307,14 @@ moveInd(); setTimeout(moveInd, 300);
     const st = document.createElement('style');
     st.textContent = `#licW{position:fixed;inset:0;z-index:2147483600;background:var(--bg,#f1f4f9);display:grid;place-items:center;padding:20px;overflow:auto;font-family:inherit}
 #licW .bx{width:100%;max-width:420px;background:var(--card,#fff);border-radius:24px;padding:24px 20px;box-shadow:0 10px 30px rgba(10,26,51,.12);text-align:center;color:var(--ink,#0a1a33)}
-#licW h2{margin:8px 0 6px;font-size:21px}#licW p{margin:0 0 14px;color:var(--mute,#55647c);font-size:14.5px;line-height:1.6}
-#licW .dv{direction:ltr;font:700 22px ui-monospace,Consolas,monospace;letter-spacing:1px;background:var(--tint,#dce7f8);color:var(--acc,#0d3b8c);border-radius:14px;padding:12px;margin:0 0 10px;user-select:all}
+#licW h2{margin:8px 0 6px;font-size:21px}#licW p{margin:0 0 14px;color:var(--mut,#55647c);font-size:14.5px;line-height:1.6}
+#licW .dv{direction:ltr;font:700 22px ui-monospace,Consolas,monospace;letter-spacing:1px;background:var(--acc2,#dce7f8);color:var(--acc,#0d3b8c);border-radius:14px;padding:12px;margin:0 0 10px;user-select:all}
 #licW .rw{display:flex;gap:8px;margin-bottom:18px}#licW .rw button{flex:1}
 #licW button{height:46px;border-radius:23px;border:1px solid var(--line,#e0e6ef);background:var(--card,#fff);color:inherit;font:inherit;font-weight:700;cursor:pointer}
-#licW button.pr{background:var(--acc,#0d3b8c);color:#fff;border:0;width:100%}
+#licW button.pr{background:var(--acc,#0d3b8c);color:var(--acc-ink,#fff);border:0;width:100%}
 #licW textarea{width:100%;box-sizing:border-box;min-height:84px;border-radius:14px;border:1px solid var(--line,#e0e6ef);padding:10px;direction:ltr;font:14px ui-monospace,Consolas,monospace;margin:0 0 10px;background:var(--card,#fff);color:inherit;resize:vertical}
-#licW .er{color:#c62828;font-size:14px;min-height:20px;margin:0 0 8px}`;
+#licW textarea::placeholder{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--mut,#55647c)}
+#licW .er{color:var(--red,#c62828);font-size:14px;min-height:20px;margin:0 0 8px}`;
     document.head.appendChild(st);
     const w = document.createElement('div'); w.id = 'licW'; w.dir = EN ? 'ltr' : 'rtl';
     const PH = window.Android ? 'phone' : 'computer', RK = 'store-act-req';
