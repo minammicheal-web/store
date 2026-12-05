@@ -1,5 +1,7 @@
 package com.mina.store;
 
+import android.app.ActivityManager;
+
 import android.Manifest;
 import android.app.Activity;
 import android.app.KeyguardManager;
@@ -647,6 +649,13 @@ public class MainActivity extends Activity {
             runOnUiThread(() -> { if (lockView != null && lockView.getChildCount() > 2) {
                 ((TextView) lockView.getChildAt(0)).setText(L("المخزن مقفول", "Store is locked"));
                 ((Button) lockView.getChildAt(2)).setText(L("فتح", "Open")); } });
+        }
+
+        // the shop name in the recent-apps screen (the launcher label is set from the shop name when the APK is built)
+        @JavascriptInterface
+        public void setTitle(String title) {
+            if (title == null || title.trim().isEmpty()) return;
+            runOnUiThread(() -> { try { setTaskDescription(new ActivityManager.TaskDescription(title.trim())); } catch (Exception ignored) { } });
         }
 
         @JavascriptInterface

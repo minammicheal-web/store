@@ -48,6 +48,10 @@ jobs:
           cp index.html manifest.json icon-192.png icon-512.png $A/assets/
           cp icon-192.png $A/res/mipmap-xxxhdpi/ic_launcher.png
           cp android/icons/ic_act_*.png $A/res/mipmap-xxxhdpi/
+          # the name under the icon on the phone = the shop name in index.html
+          NAME=$(grep -oP "shop: \{ name: '\K[^']+" index.html | head -1)
+          sed -i "s|android:label=\"[^\"]*\"|android:label=\"$NAME\"|" $A/AndroidManifest.xml
+          grep -o 'android:label="[^"]*"' $A/AndroidManifest.xml
 
       - name: Build APK
         working-directory: android
@@ -60,7 +64,7 @@ jobs:
         with:
           tag_name: v${{ github.run_number }}
           name: Store ${{ github.run_number }}
-          body: Phone — download Store.apk and open it to install or update. Computer (Windows 10/11) — download Store-Setup.exe and run it. Your data is kept when updating.
+          body: Phone — download Store.apk and open it to install or update. Computer (Windows 10/11) — download Store-Setup.exe and run it. Your data is kept when updating. Store-Demo-Setup.exe is a trial copy to send to others (7 days, 20 items, 30 invoices, no backup/export/sync/users); it installs separately and never touches the full version's data.
           files: Store.apk
           make_latest: true
 
@@ -90,9 +94,26 @@ jobs:
         run: |
           npm version 1.0.${{ github.run_number }} --no-git-tag-version
           npm install --no-audit --no-fund --save-dev electron@33 electron-builder@25
+          NAME=$(node -e "console.log(require('fs').readFileSync('../index.html','utf8').match(/shop: \{ name: '([^']+)'/)[1])")
+          # only the shortcut takes the shop name: productName stays fixed, because Windows keeps the app's saved data in a folder with that name
+          node -e "const f='package.json',p=require('./'+f);p.build.nsis.shortcutName=process.argv[1];require('fs').writeFileSync(f,JSON.stringify(p,null,2))" "$NAME"
+          npx electron-builder --win --publish never
+
+      # The demo: the same app with window.__DEMO set, its own name and app id, so it installs beside the full version with its own data
+      - name: Build Store-Demo-Setup.exe
+        working-directory: desktop
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+        run: |
+          NAME=$(node -e "console.log(require('fs').readFileSync('../index.html','utf8').match(/shop: \{ name: '([^']+)'/)[1])")
+          sed '0,/<head>/s||<head><script>window.__DEMO=1</script>|' ../index.html > app/index.html
+          grep -c '__DEMO=1' app/index.html
+          node -e "const f='package.json',p=require('./'+f),n=process.argv[1]+' Demo';p.name='store-demo';p.productName=p.build.productName='Store Demo';p.build.nsis.shortcutName=n;p.build.appId='com.mina.store.demo';p.build.nsis.artifactName='Store-Demo-Setup.exe';p.build.directories.output='dist-demo';require('fs').writeFileSync(f,JSON.stringify(p,null,2))" "$NAME"
           npx electron-builder --win --publish never
 
       - uses: softprops/action-gh-release@v2
         with:
           tag_name: v${{ github.run_number }}
-          files: desktop/dist/Store-Setup.exe
+          files: |
+            desktop/dist/Store-Setup.exe
+            desktop/dist-demo/Store-Demo-Setup.exe

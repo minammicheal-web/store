@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>المخزن</title>
+<title>DayFit</title>
 <link rel="manifest" href="manifest.json">
 <style>
 :root{--bg:#f1f4f9;--card:#fff;--ink:#0a1a33;--mut:#55647c;--line:#e0e6ef;--acc:#0d3b8c;--acc-ink:#fff;--acc2:#dce7f8;--red:#dc2626;--redbg:#fee2e2;--amb:#a16207;--ambbg:#fcf3dc;--grn:#15803d;--grnbg:#e5f5ea;--blu:#1d4ed8;--blubg:#e8eefc;--sh:0 1px 2px rgba(0,0,0,.05),0 2px 8px rgba(0,0,0,.04)}
@@ -239,7 +239,10 @@ body.nocost .cost{display:none!important}
 .hm-time small{font-size:22px;font-weight:500;margin-inline-start:8px;color:var(--mut)}
 .hm-time{font-size:56px;font-weight:300;margin-top:14px;font-variant-numeric:tabular-nums;letter-spacing:-1px}
 .btn.hm-add{width:100%;max-width:420px;min-height:72px;border-radius:999px;font-size:21px;font-weight:700;margin-top:36px;box-shadow:none}
-.hm-pick{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:8px}
+#demoBar{display:block;width:calc(100% - 28px);margin:0 14px 10px;padding:9px 14px;border:0;border-radius:14px;background:#fff3cd;color:#6b4e00;font:inherit;font-size:14px;font-weight:700;text-align:center;cursor:pointer}
+#demoBar.end{background:#fde2e1;color:#8c1d18}html.dark #demoBar{background:#4a3b0b;color:#ffe08a}html.dark #demoBar.end{background:#5c1a17;color:#ffb4ab}
+.demo-lim{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:12px 0}.demo-lim div{background:var(--line);border-radius:12px;padding:10px 6px;text-align:center}.demo-lim b{display:block;font-size:20px}
+.hm-pick{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:8px}.hm-pick .hm-op[data-op=open]{grid-column:1/-1}
 .hm-op{display:flex;flex-direction:column;align-items:center;gap:6px;padding:22px 10px;border:1.5px solid var(--line);border-radius:24px;background:var(--bg);color:inherit;font:inherit;cursor:pointer}
 .hm-op .e{font-size:40px;line-height:1}.hm-op b{font-size:19px}
 .lpm{display:flex;flex-direction:column;margin-top:10px}
@@ -285,7 +288,7 @@ input:not([type=checkbox]):not([type=radio]):not([type=hidden]):not([type=range]
   mon:['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'],wd:['الأحد','الإثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'],wl:['ح','ن','ث','ر','خ','ج','س']}};</script>
 <script>/* app language (per phone): English switches the page to left-to-right and the kit to its English labels */
 (function(){var en=false;try{en=localStorage.getItem('store-lang')==='en'}catch(e){}
-if(en){delete MKCFG.text;MKCFG.choose='Choose…';document.documentElement.lang='en';document.documentElement.dir='ltr';}})();</script>
+if(en){delete MKCFG.text;MKCFG.choose='Choose…';if(MKCFG.you){MKCFG.you.label='Background colors';MKCFG.you.hint='The app takes its colors from your phone wallpaper';}if(MKCFG.find&&MKCFG.find.query)MKCFG.find.query.label=function(v){return 'Search items for "'+v+'"'};document.documentElement.lang='en';document.documentElement.dir='ltr';}})();</script>
 <!-- mkit:start · Mina's shared Material kit (same block in every app; only MKCFG changes) -->
 <style id="mk-css">
 /* ---------- flat Material icons: every emoji is drawn as a one-colour Material icon (MKIcons font) ---------- */
@@ -1624,6 +1627,7 @@ const go=()=>scan(document.body);if(document.body)go();document.addEventListener
   <button data-p="hist"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>السجل</button>
   <button data-p="stock"><svg viewBox="0 0 24 24"><path d="M21 8l-9-5-9 5v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg>المخزون</button>
 </nav>
+<button type="button" id="demoBar" style="display:none"></button>
 </div>
 
 <main>
@@ -1645,7 +1649,7 @@ const go=()=>scan(document.body);if(document.body)go();document.addEventListener
   <div class="seg" id="stSeg" style="margin-bottom:12px">
     <button data-f="all" class="on">الكل</button><button data-f="low">تحت حد الطلب</button><button data-f="out">نفد</button><button data-f="exp" id="stExpB" style="display:none">الصلاحية</button><button data-f="stale">راكد</button>
   </div>
-  <div class="chips sttools" style="margin-bottom:12px"><button type="button" class="vchip" id="stRep">📊 التقارير</button><button type="button" class="vchip" id="stCnt">📋 جرد بالـ scan</button><button type="button" class="vchip" id="stPro">🏷 العروض</button><button type="button" class="vchip" id="stExp">⏳ الصلاحية</button></div>
+  <div class="chips sttools" style="margin-bottom:12px"><button type="button" class="vchip" id="stRep">📊 التقارير</button><button type="button" class="vchip" id="stOpen">📥 تسجيل البضاعة الموجودة</button><button type="button" class="vchip" id="stCnt">📋 جرد بالسكان</button><button type="button" class="vchip" id="stPro">🏷 العروض</button><button type="button" class="vchip" id="stExp">⏳ الصلاحية</button></div>
   <div id="stList"></div>
 </section>
 
@@ -1665,11 +1669,12 @@ const go=()=>scan(document.body);if(document.body)go();document.addEventListener
 <!-- ============ BUY ============ -->
 <section class="page" id="pg-buy">
   <div class="card" id="bStep1">
-    <h2>فاتورة شراء — بيانات المورد</h2>
-    <div class="hint">كل الخانات اختياري — دوس «التالي» وابدأ تضيف الأصناف.</div>
+    <h2 id="bH">فاتورة شراء — بيانات المورد</h2>
+    <div class="hint" id="bHint">كل الخانات اختياري — دوس «التالي» وابدأ تضيف الأصناف.</div>
     <label>التاريخ والوقت</label>
     <div class="row"><input type="hidden" id="bDate"><button type="button" class="dtbtn" data-dt="bDate"></button><button class="btn sec sm" style="flex:none" data-now="bDate">الآن</button></div>
     <label>اسم المورد</label><input id="bSup" data-list="supList" autocomplete="off">
+    <div id="bBuyOnly">
     <div class="row">
       <div><label>موبايل المورد</label><input id="bSupPh" inputmode="tel" dir="ltr" placeholder="01xxxxxxxxx"></div>
       <div><label>رقم فاتورة المورد</label><input id="bSupInv" dir="ltr"></div>
@@ -1678,10 +1683,13 @@ const go=()=>scan(document.body);if(document.body)go();document.addEventListener
     <div class="row"><div><label>الضريبة %</label><input id="bTax" inputmode="decimal" placeholder="0"></div><div></div></div>
     <label>طريقة الدفع</label>
     <div class="chips" id="bPayC" style="margin-top:4px"></div>
+    </div>
     <label>ملاحظات</label><input id="bNote">
+    <div id="bBuyOnly2">
     <label>صورة فاتورة المورد</label>
     <div class="phs" id="bPhs"></div>
     <button type="button" class="btn sec" id="bPhAdd" style="margin-top:6px">📷 صوّر فاتورة المورد أو اختار صورة</button>
+    </div>
     <button class="btn" id="bNext">التالي ←</button>
   </div>
   <div id="bStep2" style="display:none">
@@ -1691,6 +1699,7 @@ const go=()=>scan(document.body);if(document.body)go();document.addEventListener
     <button class="btn sec cso" id="bScanIt" style="margin-top:8px">📷 سكان كود الصنف</button>
     <div id="bTot" style="margin-top:12px"></div>
     <button class="btn" id="bSave">حفظ الشراء</button>
+    <button class="btn sec" id="bCancelOpen" style="display:none;margin-top:8px">إلغاء تسجيل البضاعة الموجودة</button>
   </div>
 </section>
 
@@ -1741,7 +1750,7 @@ const go=()=>scan(document.body);if(document.body)go();document.addEventListener
   <div class="card"><h2>مرتجع / استبدال</h2>
     <label>رقم الفاتورة أو موبايل/اسم العميل</label>
     <div class="cf"><input id="rQ" dir="auto" autocomplete="off" placeholder="S-20261127-1443"><button type="button" class="scanb" id="rScan" aria-label="مسح باركود"></button></div>
-    <div class="hint">اكتب أي جزء من الرقم (مثلاً التاريخ 20261127 أو الساعة 1443) أو اعمل scan لباركود الإيصال.</div>
+    <div class="hint">اكتب أي جزء من الرقم (مثلاً التاريخ 20261127 أو الساعة 1443) أو اعمل سكان لباركود الإيصال.</div>
     <div id="rFound"></div></div>
   <div id="rBody"></div>
 </section>
@@ -1804,6 +1813,7 @@ function fix(d) {
 let S = load();
 let C = null; // computed figures
 function persist() {
+  if (window.__DEMO && demoGuard()) return;
   try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { toast('تعذر الحفظ: ' + e.message); }
   C = calc(); pushAlerts(); renderAll(); scheduleSync();
 }
@@ -1832,6 +1842,22 @@ function parseLocal(s) { const t = new Date(s).getTime(); return isNaN(t) ? Date
 const LANG = (() => { try { return localStorage.getItem('store-lang') === 'en' ? 'en' : 'ar'; } catch (e) { return 'ar'; } })(), EN = LANG === 'en';
 const tx = (ar, en) => EN ? en : ar;
 const I18N = `ج.م|EGP
+الرقم السري غلط|Wrong PIN
+تم — من دلوقتي التطبيق هيطلب الرقم السري|Done — from now on the app asks for the PIN
+لو ضفت مستخدمين، التطبيق هيطلب الاسم والرقم السري عند الفتح، وكل موظف يشوف ويعمل اللي مسموح له بس. أول مستخدم هو|If you add users, the app asks for a name and PIN when it opens, and each employee only sees and does what they're allowed to. The first user is
+مستخدم — كل واحد بالرقم السري|users — each with a PIN
+الرقم السري|PIN
+فترة|Range
+فتح|Open
+سكان كود الصنف|Scan item code
+التأمين والتعاقدات|Insurance & contracts
+بنود باقية من فاتورة سابقة|Items carried over from an earlier invoice
+لحد|to
+بضاعة موجودة في المحل|Goods already in the shop
+قيمة البضاعة بالتكلفة|Stock value at cost
+بضاعة موجودة|Existing goods
+إلغاء تسجيل البضاعة الموجودة|Cancel recording existing goods
+تسجيل البضاعة الموجودة|Record existing goods
 الدعم|Support
 🎧 خدمة العملاء — مشكلة أو مقترح|🎧 Customer support — a problem or an idea
 فاتورة شراء — بيانات المورد|Purchase — supplier details
@@ -1845,16 +1871,16 @@ const I18N = `ج.م|EGP
 + إضافة صنف|+ Add item
 مرتجع / استبدال|Return / exchange
 رقم الفاتورة أو موبايل/اسم العميل|Invoice no., customer phone or name
-اكتب أي جزء من الرقم (مثلاً التاريخ 20261127 أو الساعة 1443) أو اعمل scan لباركود الإيصال.|Type any part of the number (e.g. the date 20261127 or the time 1443) or scan the receipt barcode.
+اكتب أي جزء من الرقم (مثلاً التاريخ 20261127 أو الساعة 1443) أو اعمل سكان لباركود الإيصال.|Type any part of the number (e.g. the date 20261127 or the time 1443) or scan the receipt barcode.
 مرتجعات|Returns
 الموردين|Suppliers
 ابحث باسم المورد أو موبايله|Search by supplier name or phone
 📊 التقارير|📊 Reports
 التقارير|Reports
-جرد بالـ scan|Stock count
+جرد بالسكان|Stock count
 العروض|Offers
 صوّر فاتورة المورد أو اختار صورة|Photograph the supplier invoice or pick a photo
-📋 جرد بالـ scan|📋 Stock count
+📋 جرد بالسكان|📋 Stock count
 🏷 العروض|🏷 Offers
 راكد|Stale
 قيمة الاستبدال|Exchange value
@@ -2403,7 +2429,7 @@ const I18N = `ج.م|EGP
 مش مسموح لك تعمل خصم|You're not allowed to give discounts
 مش هيقدر يدخل تاني|won't be able to log in again
 مشاركة كود الانضمام لموبايل تاني|Share the join code with another phone
-مشتريات بضاعة الشهر|This month's purchases:
+مشتريات بضاعة الشهر|This month's purchases
 مصروف|expense
 مصروفات|expenses
 مصروفات الشهر|This month's expenses
@@ -2418,7 +2444,7 @@ const I18N = `ج.م|EGP
 مقاسات|Sizes
 ملاحظات|Notes
 ملاحظة|Note
-من|of
+من|from
 من دلوقتي التطبيق هيطلب رمز|from now on the app asks for a
 من غيره مفيش دخول للإعدادات|without it there's no access to Settings
 من فاتورة|From invoice
@@ -2507,7 +2533,7 @@ function fdateS(ts) { return new Date(ts).toLocaleDateString(LOC, { day: 'numeri
 function ftime(ts) { return new Date(ts).toLocaleTimeString(LOC, { hour: 'numeric', minute: '2-digit' }); }
 function startOfDay(ts) { const d = new Date(ts); d.setHours(0, 0, 0, 0); return d.getTime(); }
 let toastT;
-function toast(m, ms = 2800) { m = tr(m); const t = $('#toast'); t.textContent = m; t.classList.remove('on'); void t.offsetWidth; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), ms); }
+function toast(m, ms = 2800) { if (demoJustBlocked()) return; m = tr(m); const t = $('#toast'); t.textContent = m; t.classList.remove('on'); void t.offsetWidth; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), ms); }
 
 /* ================= Material dialogs, pickers and menus ================= */
 const dlgStack = [];
@@ -3064,7 +3090,7 @@ function drawLogin() {
   $('#login').innerHTML = `<div class="lg">
     <div class="lg-ic">${A().ic}</div>
     <div class="lg-t">${esc(S.settings.shop.name || 'DayFit')}<span style="color:var(--dot)">.</span></div>
-    <div class="mut">${lgU ? tx('اكتب رمز PIN بتاع ', 'Enter the PIN for ') + esc(lgU.name) : 'اختار اسمك'}</div>
+    <div class="mut">${lgU ? tx('اكتب الرقم السري بتاع ', 'Enter the PIN for ') + esc(lgU.name) : 'اختار اسمك'}</div>
     <div class="chips lg-u">${S.users.map(u => `<button class="vchip ${lgU === u ? 'on' : ''}" data-u="${u.id}">👤 ${esc(u.name)}</button>`).join('')}</div>
     <div class="lg-dots">${Array.from({ length: Math.max(4, lgPin.length) }, (_, i) => `<span class="${i < lgPin.length ? 'f' : ''}"></span>`).join('')}</div>
     <div class="lg-pad">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => `<button class="tbtn" data-k="${n}">${n}</button>`).join('')}<button class="tbtn" data-k="del" aria-label="مسح">⌫</button><button class="tbtn" data-k="0">0</button><button class="tbtn ok" data-k="ok" aria-label="دخول">✓</button></div></div>`;
@@ -3076,7 +3102,7 @@ function tryLogin(final) {
     $('#login').style.display = 'none'; permKey = ''; renderAll(); toast('أهلاً ' + lgU.name);
   } else if (final || lgPin.length >= 6) {
     lgPin = ''; drawLogin(); const d = $('.lg-dots'); d.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(-10px)' }, { transform: 'translateX(10px)' }, { transform: 'translateX(0)' }], { duration: 260 });
-    toast('رمز PIN غلط');
+    toast('الرقم السري غلط');
   }
 }
 $('#login').addEventListener('click', e => {
@@ -3115,7 +3141,7 @@ function openUsers() {
   const desc = u => u.role === 'owner' ? 'المالك — كل الصلاحيات' : 'بيع' + PERMS.filter(([k]) => (u.perms || {})[k]).map(p => '، ' + p[1]).join('');
   openModal(`<div class="top"><h2>المستخدمون والصلاحيات</h2>${closeBtn}</div>
     ${S.users.length ? `<div class="card" style="padding:4px 14px;box-shadow:none">${S.users.map(u => `<div class="tx" data-u="${u.id}" style="cursor:pointer"><div class="t"><div class="b">👤 ${esc(u.name)} ${u.id === curUid ? '<span class="pill p-grn">أنت</span>' : ''}</div><div class="sm mut">${esc(desc(u))}</div></div><div class="amt mut">›</div></div>`).join('')}</div>`
-      : `<div class="note">لو ضفت مستخدمين، التطبيق هيطلب الاسم ورمز PIN عند الفتح، وكل موظف يشوف ويعمل اللي مسموح له بس. أول مستخدم هو <b>المالك</b> وعنده كل الصلاحيات.</div>`}
+      : `<div class="note">لو ضفت مستخدمين، التطبيق هيطلب الاسم والرقم السري عند الفتح، وكل موظف يشوف ويعمل اللي مسموح له بس. أول مستخدم هو <b>المالك</b> وعنده كل الصلاحيات.</div>`}
     <button class="btn" id="uAdd">${S.users.length ? '+ مستخدم جديد' : '+ إضافة المالك (أنت)'}</button>
     <div class="hint">البيع متاح لكل المستخدمين. المستخدمين بيتزامنوا مع باقي الموبايلات لو المزامنة شغالة. احفظ رمز المالك كويس — من غيره مفيش دخول للإعدادات.</div>`, true);
   $('#uAdd').onclick = () => editUser(null);
@@ -3128,7 +3154,7 @@ function editUser(u) {
   const draw = (nm, pn) => {
     d.el.innerHTML = `<h4>${u ? 'تعديل المستخدم' : first ? 'المالك' : 'مستخدم جديد'}</h4><div class="mdd-body">
       <label>الاسم</label><input id="uName" value="${esc(nm != null ? nm : u ? u.name : first ? (SY.user || '') : '')}">
-      <label>${tx('رمز PIN (من 4 لـ 6 أرقام)', 'PIN (4 to 6 digits)')}</label><input id="uPin" inputmode="numeric" type="password" dir="ltr" maxlength="6" value="${esc(pn || '')}" placeholder="${u ? 'سيبه فاضي لو مش هتغيره' : 'مثال: 1234'}">
+      <label>${tx('الرقم السري (من 4 لـ 6 أرقام)', 'PIN (4 to 6 digits)')}</label><input id="uPin" inputmode="numeric" type="password" dir="ltr" maxlength="6" value="${esc(pn || '')}" placeholder="${u ? 'سيبه فاضي لو مش هتغيره' : 'مثال: 1234'}">
       ${first ? '' : `<div class="seg" id="uRole" style="margin-top:12px"><button type="button" data-r="staff" class="${role === 'staff' ? 'on' : ''}">موظف</button><button type="button" data-r="owner" class="${role === 'owner' ? 'on' : ''}">مالك</button></div>`}
       ${role === 'staff' ? `<div class="dp-lbl" style="padding:0;margin-top:12px">مسموح له بـ (البيع متاح دايمًا)</div>${PERMS.map(([k, t]) => `<label class="ck"><input type="checkbox" data-pk="${k}" ${perms[k] ? 'checked' : ''}> ${t}</label>`).join('')}`
         : '<div class="note" style="margin-top:12px">المالك عنده كل الصلاحيات.</div>'}
@@ -3151,13 +3177,13 @@ function editUser(u) {
     const name = $('#uName', d.el).value.trim(), pin = digits($('#uPin', d.el).value.trim());
     if (!name) return toast('اكتب الاسم');
     if (S.users.some(x => x !== u && norm(x.name) === norm(name))) return toast('فيه مستخدم بنفس الاسم');
-    if ((!u || pin) && !/^\d{4,6}$/.test(pin)) return toast(tx('رمز PIN لازم يكون من 4 لـ 6 أرقام', 'The PIN must be 4 to 6 digits'));
+    if ((!u || pin) && !/^\d{4,6}$/.test(pin)) return toast(tx('الرقم السري لازم يكون من 4 لـ 6 أرقام', 'The PIN must be 4 to 6 digits'));
     if (u && u.role === 'owner' && role !== 'owner' && owners < 2) return toast('لازم يفضل مالك واحد على الأقل');
     const x = u || { id: uid(), created: Date.now() };
     x.name = name; x.role = role; x.perms = role === 'owner' ? {} : perms; if (pin) x.pin = pinH(x, pin);
     if (!u) S.users.push(x);
     if (first) { curUid = x.id; localStorage.setItem(UKEY, curUid); localStorage.setItem('store-last-user', curUid); }
-    d.close(); persist(); openUsers(); toast(first ? 'تم — من دلوقتي التطبيق هيطلب رمز PIN' : 'تم الحفظ');
+    d.close(); persist(); openUsers(); toast(first ? 'تم — من دلوقتي التطبيق هيطلب الرقم السري' : 'تم الحفظ');
   });
 }
 
@@ -3214,7 +3240,7 @@ function onWedge(raw) {
   const code = scanIn(raw), vis = x => x && x.offsetParent !== null;
   const ct = $('#ctIn'); if (vis(ct)) { ct.value = code; ct.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })); return; }
   const as = $('#aScan'); if (as && as.closest('body')) { SCANNED = code; as.onclick(); return; }
-  if ($('.mdd-scrim, .bal')) return toast(tx('اقفل النافذة المفتوحة الأول، وبعدين اعمل scan', 'Close the open window first, then scan'));
+  if ($('.mdd-scrim, .bal')) return toast(tx('اقفل النافذة المفتوحة الأول، وبعدين اعمل سكان', 'Close the open window first, then scan'));
   if (page === 'buy' && can('buy')) return buyScan(code);
   if (page === 'ret' && $('#rQ')) { $('#rQ').value = code; RT = null; retSearch(); return; }
   if (page === 'sup' && $('#supCq')) { $('#supCq').value = code; renderSupOne(); return; }
@@ -3284,7 +3310,7 @@ function renderCust() {
   const B = custBals(), vals = Object.values(B);
   const tot = vals.reduce((s, b) => s + Math.max(0, b), 0), n = vals.filter(b => b > 0.004).length;
   $('#cStats').innerHTML = `<div class="stat"><div class="k">إجمالي الديون</div><div class="v" style="color:${tot ? 'var(--red)' : 'inherit'}">${egp(tot)}</div></div>
-    <div class="stat"><div class="k">عملاء عليهم فلوس</div><div class="v">${fmt(n)} <span class="sm mut">من ${fmt(S.customers.length)}</span></div></div>`;
+    <div class="stat"><div class="k">عملاء عليهم فلوس</div><div class="v">${fmt(n)} <span class="sm mut">${tx('من ', 'of ')}${fmt(S.customers.length)}</span></div></div>`;
   if (!S.customers.length) { $('#cList').innerHTML = `<div class="empty">لسه مفيش عملاء.<br><span class="sm">اكتب اسم العميل في الفاتورة واختار <b>آجل</b> — أو اضغط "+ عميل جديد".</span></div>`; return; }
   const q = norm($('#cFilter').value);
   let list = S.customers.filter(c => !q || norm(c.name).includes(q) || digits(c.phone || '').includes(q));
@@ -3545,7 +3571,7 @@ function supAcct(k) {
   for (const t of S.txns) {
     if (supKey(t.supplier) !== k) continue;
     const v = t.lines.reduce((s, l) => s + l.qty * l.cost, 0);
-    if (t.type === 'buy') { bought += v; if (t.pay === CREDIT) credit += v; }
+    if (t.type === 'buy' && !t.open) { bought += v; if (t.pay === CREDIT) credit += v; }
     if (t.type === 'sret') { back += v; if (t.pay === CREDIT) backCredit += v; }
   }
   (S.spay || []).forEach(p => { if (supKey(p.sup) === k) paid += p.amount; });
@@ -3749,8 +3775,8 @@ const CNTK = 'store-count';
 function openCount() {
   let cnt = {}; try { cnt = JSON.parse(localStorage.getItem(CNTK)) || {}; } catch (e) {}
   const save = () => { try { localStorage.setItem(CNTK, JSON.stringify(cnt)); } catch (e) {} };
-  const d = mdOpen(`<h4>📋 ${tx('جرد بالـ scan', 'Stock count by scanning')}</h4><div class="mdd-body">
-    <div class="hint">${tx('اعمل scan لكل قطعة على الرف (أو اكتب الكود واضغط Enter). العدّ بيتحفظ لو قفلت.', 'Scan every piece on the shelf (or type the code and press Enter). The count is kept if you close.')}</div>
+  const d = mdOpen(`<h4>📋 ${tx('جرد بالسكان', 'Stock count by scanning')}</h4><div class="mdd-body">
+    <div class="hint">${tx('اعمل سكان لكل قطعة على الرف (أو اكتب الكود واضغط Enter). العدّ بيتحفظ لو قفلت.', 'Scan every piece on the shelf (or type the code and press Enter). The count is kept if you close.')}</div>
     <div class="cf"><input id="ctIn" dir="ltr" autocomplete="off" placeholder="${tx('الكود', 'Code')}"><button type="button" class="scanb" id="ctScan" aria-label="scan"></button></div>
     <div id="ctR"></div></div>
     <div class="mdd-acts" style="flex-wrap:wrap"><button class="tbtn" data-clr>${tx('عدّ جديد', 'New count')}</button><button class="tbtn" data-x>${tx('إغلاق', 'Close')}</button></div>`, 'ctd');
@@ -3863,6 +3889,7 @@ function printHtml(html, job) {
   setTimeout(() => { try { f.contentWindow.print(); } catch (e) {} setTimeout(() => f.remove(), 1500); }, 250);
 }
 function openReceipt(t) {
+  if (demoJustBlocked()) return;
   if (!t) return;
   const c = t.cid ? S.customers.find(x => x.id === t.cid) : null;
   const d = mdOpen(`<h4>${t.type === 'ret' ? 'إيصال المرتجع' : 'الإيصال'}</h4><div class="mdd-body"><div class="rcwrap">${receiptBody(t)}</div>
@@ -4040,7 +4067,7 @@ function setTitle() {
     if (!tn) { tn = document.createTextNode(n); ie.after(tn); } else if (tn.data !== n) tn.data = n; }
   const m = n.match(/[A-Za-z\u00C0-\u024F\u0600-\u06FF]/), d = m && /[\u0600-\u06FF]/.test(m[0]) ? 'rtl' : 'ltr';
   const h = $('#top header'); if (h.getAttribute('dir') !== d) h.setAttribute('dir', d);
-  if (document.title !== n) document.title = n;
+  if (document.title !== n) { document.title = n; try { window.Android && Android.setTitle && Android.setTitle(n); } catch (e) {} }
 }
 function refreshDate(id) { const el = $('#' + id); if (!el.dataset.touched) setDT(id, Date.now(), false); }
 $$('[data-now]').forEach(b => b.addEventListener('click', () => setDT(b.dataset.now, Date.now(), false)));
@@ -4180,8 +4207,9 @@ $('#hmAdd').onclick = () => {
   if (!can('buy')) return go('sell');
   openModal(`<div class="top"><h2>${tx('عملية جديدة', 'New transaction')}</h2>${closeBtn}</div>
     <div class="hm-pick"><button type="button" class="hm-op" data-op="sell"><span class="e">🛒</span><b>${tx('بيع', 'Sell')}</b><span class="sm mut">${tx('فاتورة لعميل', 'An invoice for a customer')}</span></button>
-    <button type="button" class="hm-op" data-op="buy"><span class="e">📦</span><b>${tx('شراء', 'Buy')}</b><span class="sm mut">${tx('بضاعة من مورد', 'Goods from a supplier')}</span></button></div>`);
-  $$('.hm-op').forEach(b => b.onclick = () => { closeModal(); go(b.dataset.op); });
+    <button type="button" class="hm-op" data-op="buy"><span class="e">📦</span><b>${tx('شراء', 'Buy')}</b><span class="sm mut">${tx('بضاعة من مورد', 'Goods from a supplier')}</span></button>
+    <button type="button" class="hm-op" data-op="open"><span class="e">📥</span><b>${tx('بضاعة موجودة', 'Existing goods')}</b><span class="sm mut">${tx('سجّل اللي في المحل', "Record what's in the shop")}</span></button></div>`);
+  $$('.hm-op').forEach(b => b.onclick = () => { closeModal(); if (b.dataset.op === 'open') return startOpening(); go(b.dataset.op); });
 };
 
 /* hold an item in the stock list: menu with edit / buy / sell / delete */
@@ -4550,8 +4578,32 @@ const saveBD = () => { try { BD.sup = $('#bSup').value; BD.sphone = $('#bSupPh')
 const FASH = () => actPreset().g === 'fashion';
 function renderBuyPay() { if (bPay == null) bPay = S.settings.buyPay || 'كاش'; $('#bPayC').innerHTML = payChips(bPay, Object.assign([CREDIT], { label: tx('آجل (على حساب المورد)', 'Credit (owed to supplier)') })); }
 $('#bPayC').addEventListener('click', e => { const b = e.target.closest('[data-pay]'); if (!b) return; bPay = b.dataset.pay; renderBuyPay(); });
+// "existing stock" mode: the goods already in the shop go into stock with their cost, without being a purchase (no payment, no supplier debt, not in the month's purchases)
+function applyBuyMode() {
+  const o = !!BD.open;
+  $('#bBuyOnly').style.display = o ? 'none' : ''; $('#bBuyOnly2').style.display = o ? 'none' : '';
+  $('#bH').textContent = o ? tx('📥 تسجيل البضاعة الموجودة في المحل', '📥 Record the goods already in the shop') : tx('فاتورة شراء — بيانات المورد', 'Purchase — supplier details');
+  $('#bHint').textContent = o ? tx('سجّل كل صنف موجود عندك بكميته وتكلفته، يدوي أو بالسكانر. البضاعة دي بتدخل المخزون من غير ما تتحسب مشتريات ولا دين على مورد. اسم المورد اختياري. لو معاك سكانر متوصل بالجهاز اعمل سكان في أي وقت والصنف هيفتح لوحده.', 'Record every item you already have with its quantity and cost, by hand or with the scanner. These goods go into stock without counting as a purchase or a supplier debt. The supplier name is optional. With a scanner plugged into the device, scan at any time and the item opens by itself.')
+    : tx('كل الخانات اختياري — دوس «التالي» وابدأ تضيف الأصناف.', 'Every field is optional — tap “Next” and start adding items.');
+  $('#bSave').textContent = o ? tx('حفظ البضاعة في المخزون', 'Save the goods to stock') : tx('حفظ الشراء', 'Save purchase');
+  $('#bCancelOpen').style.display = o ? '' : 'none';
+  $('#bBack').textContent = o ? tx('تعديل البيانات', 'Edit details') : tx('تعديل المورد', 'Edit supplier');
+}
+function startOpening() {
+  if (!can('buy')) return toast(tx('مش مسموح لك تسجّل بضاعة', 'You are not allowed to add goods'));
+  const begin = () => { if (!BD.open) { resetBuy(); BD.open = true; BD.step = 2; saveBD(); } go('buy'); applyBuyMode(); buyStep(2); };
+  if (BD.lines.length && !BD.open) return mdConfirm(tx('عندك فاتورة شراء لسه ما اتحفظتش. تلغيها وتبدأ تسجيل البضاعة الموجودة؟', 'You have a purchase that is not saved yet. Discard it and start recording existing goods?'),
+    { title: tx('فاتورة شراء مفتوحة', 'Open purchase'), ok: tx('ألغيها وابدأ', 'Discard and start') }).then(ok => { if (ok) { BD.lines = []; begin(); } });
+  begin();
+}
+$('#bCancelOpen').onclick = () => {
+  const end = () => { resetBuy(); toast(tx('اتلغى تسجيل البضاعة الموجودة', 'Recording existing goods cancelled')); };
+  if (!BD.lines.length) return end();
+  mdConfirm(tx('الأصناف اللي ضفتها هنا هتتمسح ومش هتدخل المخزون.', 'The items you added here will be removed and will not go into stock.'), { title: tx('إلغاء؟', 'Cancel?'), ok: tx('إلغاء التسجيل', 'Cancel recording'), danger: true }).then(ok => { if (ok) end(); });
+};
+$('#stOpen').onclick = () => startOpening();
 function buyStep(n) {
-  BD.step = n; saveBD();
+  BD.step = n; saveBD(); applyBuyMode();
   $('#bStep1').style.display = n === 1 ? '' : 'none'; $('#bStep2').style.display = n === 2 ? '' : 'none';
   if (n === 2) renderBuyLines();
   window.scrollTo(0, 0);
@@ -4559,7 +4611,7 @@ function buyStep(n) {
 function restoreBD() {
   $('#bSup').value = BD.sup || ''; $('#bSupPh').value = BD.sphone || ''; $('#bSupA').value = BD.saddr || ''; $('#bSupInv').value = BD.sinv || '';
   $('#bTax').value = BD.tax != null ? BD.tax : (S.settings.buyTax || ''); $('#bNote').value = BD.note || '';
-  bPhotos = (BD.photos || []).slice(); drawBuyPhotos(); renderBuyPay(); buyStep(BD.step || 1);
+  bPhotos = (BD.photos || []).slice(); drawBuyPhotos(); renderBuyPay(); applyBuyMode(); buyStep(BD.step || 1);
 }
 ['bSup', 'bSupPh', 'bSupA', 'bSupInv', 'bTax', 'bNote'].forEach(id => $('#' + id).addEventListener('input', saveBD));
 $('#bSup').addEventListener('change', () => { const s = norm($('#bSup').value); if (!s) return;
@@ -4571,7 +4623,7 @@ $('#bBack').onclick = () => buyStep(1);
 const lineCost = l => num(l.cost) * (1 + num($('#bTax').value) / 100);
 function renderBuyLines() {
   const sup = $('#bSup').value.trim();
-  $('#bSum').innerHTML = `<div style="flex:1;min-width:0"><div class="b">🏭 ${sup ? esc(sup) : `<span class="mut">${tx('بدون اسم مورد', 'No supplier name')}</span>`}</div>
+  $('#bSum').innerHTML = BD.open ? `<div style="flex:1;min-width:0"><div class="b">📥 ${tx('البضاعة الموجودة في المحل', 'Goods already in the shop')}</div><div class="sm mut">${sup ? '🏭 ' + esc(sup) + ' · ' : ''}${tx('مش هتتحسب مشتريات', 'Not counted as a purchase')}</div></div>` : `<div style="flex:1;min-width:0"><div class="b">🏭 ${sup ? esc(sup) : `<span class="mut">${tx('بدون اسم مورد', 'No supplier name')}</span>`}</div>
     <div class="sm mut">${[$('#bSupPh').value.trim() && `<span class="ltr">📞 ${esc($('#bSupPh').value.trim())}</span>`, $('#bSupInv').value.trim() && tx('فاتورة ', 'Invoice ') + esc($('#bSupInv').value.trim()), bPhotos.length && '📎 ' + fmt(bPhotos.length), esc(bPay || '')].filter(Boolean).join(' · ')}</div></div>`;
   const L = BD.lines, sim = simCodes(L.map(l => l.code ? { ...l, code: '' } : l), sup);
   $('#bLines').innerHTML = L.length ? L.map((l, i) => { const code = l.code || sim[i] || '';
@@ -4793,7 +4845,7 @@ function openAddLine(init, idx, dup) {
 function pickBuy(it) { go('buy'); if (!BD.lines.length && !BD.sup && it.sup) $('#bSup').value = it.sup; buyStep(2); openAddLine({ itemId: it.id, name: it.name }); }
 $('#bSave').onclick = () => {
   const L = BD.lines; if (!L.length) return toast(tx('ضيف صنف واحد على الأقل', 'Add at least one item'));
-  const sup = $('#bSup').value.trim(), tax = num($('#bTax').value);
+  const OPEN = !!BD.open, sup = $('#bSup').value.trim(), tax = OPEN ? 0 : num($('#bTax').value);
   // check every line before changing anything
   const codes = new Set();
   for (const l of L) {
@@ -4823,18 +4875,18 @@ $('#bSave').onclick = () => {
     if (l.pack && l.pack.u.length > 1) { const us = pkUnits(l.pack)[l.bu || 0]; if (us[1] > 1) { ln.pu = us[0]; ln.pn = us[1]; } }
     lines.push(ln); delete S.ordered[v.id];
   }
-  S.settings.buyTax = tax; S.settings.buyPay = bPay;
-  const t = { id: uid(), type: 'buy', no: nextNo('buy'), ts: tsOf('bDate'), pay: bPay, by: who(), lines, supplier: sup, note: $('#bNote').value.trim(), tax,
+  if (!OPEN) { S.settings.buyTax = tax; S.settings.buyPay = bPay; }
+  const t = { id: uid(), type: 'buy', no: nextNo('buy'), ts: tsOf('bDate'), pay: OPEN ? '' : bPay, by: who(), lines, supplier: sup, note: $('#bNote').value.trim(), tax, ...(OPEN ? { open: true } : {}),
     ...($('#bSupPh').value.trim() ? { sphone: $('#bSupPh').value.trim() } : {}), ...($('#bSupA').value.trim() ? { saddr: $('#bSupA').value.trim() } : {}),
     ...($('#bSupInv').value.trim() ? { sinv: $('#bSupInv').value.trim() } : {}), ...(bPhotos.length ? { photos: bPhotos.slice() } : {}) };
   S.txns.push(t);
   resetBuy(); persist(); refreshDate('bDate');
-  toast(tx('تم حفظ فاتورة الشراء', 'Purchase saved') + ' #' + rno(t), 3000);
+  toast(OPEN ? tx(`اتسجّل ${fmt(lines.length)} صنف في المخزون`, `${fmt(lines.length)} items added to stock`) : tx('تم حفظ فاتورة الشراء', 'Purchase saved') + ' #' + rno(t), 3000);
   if (pubCh.length) setTimeout(() => mdAlert(pubCh.map(esc).join('<br>'), tx('⚠ سعر الجمهور اتغير', '⚠ Public price changed')), 900);
   setTimeout(() => openLabels(t), 300);
 };
 function resetBuy() {
-  BD = { step: 1, lines: [] };
+  BD = { step: 1, lines: [] }; applyBuyMode();
   ['bSup', 'bSupPh', 'bSupA', 'bSupInv', 'bNote'].forEach(id => $('#' + id).value = '');
   $('#bTax').value = S.settings.buyTax || ''; bPay = null; bPhotos = []; drawBuyPhotos(); renderBuyPay();
   delete $('#bDate').dataset.touched; buyStep(1);
@@ -4903,7 +4955,7 @@ function monthFig(y, m) {
       else add(t.pay || 'غير محدد', tot);
     } else if (t.type === 'sret') { const v = t.lines.reduce((s, l) => s + l.qty * l.cost, 0); f.buys -= v; f.cogs -= t.lines.reduce((s, l) => s + Math.min(l.dmgQ || 0, l.qty) * l.cost, 0); f.sret = (f.sret || 0) + v; }
     else if (t.type === 'dmg') f.cogs += t.lines.reduce((s, l) => s + l.qty * l.cost, 0);
-    else if (t.type === 'buy') f.buys += t.lines.reduce((s, l) => s + l.qty * l.cost, 0);
+    else if (t.type === 'buy' && !t.open) f.buys += t.lines.reduce((s, l) => s + l.qty * l.cost, 0);
   }
   for (const p of S.cpay) if (p.ts >= a && p.ts < b) f.coll += p.amount;
   for (const e of S.expenses) { if (e.ts < a || e.ts >= b) continue; f.exp += e.amount; f.byCat[e.cat] = (f.byCat[e.cat] || 0) + e.amount; }
@@ -4984,7 +5036,7 @@ function renderHist() {
     const hasRet = t.type === 'sell' && S.txns.some(x => x.type === 'ret' && x.ref === t.id);
     const canRet = t.type === 'sell' && can('returns') && t.lines.some((l, i) => l.qty - returnedQty(t.id, i) > 0);
     const acts = `<div class="row" style="margin-top:8px;flex-wrap:wrap"><button class="btn sec sm" data-rc="${t.id}">🧾 ${isC ? 'الفاتورة' : 'الإيصال'}</button>${canRet ? `<button class="btn sec sm" data-ret="${t.id}">↩ مرتجع</button>` : ''}${can('del') ? `<button class="btn dan sm" data-del="${t.id}">حذف</button>` : ''}</div>`;
-    html += `<div class="tx" data-id="${t.id}"><div style="flex:none;padding-top:2px">${t.type === 'buy' ? '<span class="pill p-blu">شراء</span>' : t.type === 'sret' ? '<span class="pill p-amb">مرتجع للمورد</span>' : t.type === 'dmg' ? '<span class="pill p-red">تالف</span>' : isRet ? '<span class="pill p-amb">مرتجع</span>' : t.exchFrom ? '<span class="pill p-grn">استبدال</span>' : '<span class="pill p-grn">بيع</span>'}</div>
+    html += `<div class="tx" data-id="${t.id}"><div style="flex:none;padding-top:2px">${t.type === 'buy' ? (t.open ? '<span class="pill p-blu">بضاعة موجودة</span>' : '<span class="pill p-blu">شراء</span>') : t.type === 'sret' ? '<span class="pill p-amb">مرتجع للمورد</span>' : t.type === 'dmg' ? '<span class="pill p-red">تالف</span>' : isRet ? '<span class="pill p-amb">مرتجع</span>' : t.exchFrom ? '<span class="pill p-grn">استبدال</span>' : '<span class="pill p-grn">بيع</span>'}</div>
       <div class="t"><div class="b" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(names)}</div>
       <div class="sm mut">${ftime(t.ts)} · ${fmt(qty)} قطعة${t.lot ? ' · لوط' : ''}${t.pay ? ' · ' + (PAYI[t.pay] || '') + ' ' + esc(isRet && t.pay === CREDIT ? 'خصم من الحساب' : t.pay) : ''}${t.cname ? ' · 🧑 ' + esc(t.cname) : ''}${t.supplier ? ' · ' + esc(t.supplier) : ''}${t.by ? ' · 👤 ' + esc(t.by) : ''}${hasRet ? ' · <span style="color:var(--amb)">عليها مرتجع</span>' : ''}</div>
       <div class="txd">${isRet ? `<div class="mut">مرتجع من فاتورة <b class="ltr">#${src ? rno(src) : '—'}</b>${t.restock === false ? ' · لم يرجع للمخزن (تالف)' : t.lines.some(l => l.dmg) ? ' · التالف مرجعش للمخزن' : ' · رجع للمخزن'}${t.lines.some(l => l.why) ? ' · ' + [...new Set(t.lines.map(l => reasonTxt(l.why)).filter(Boolean))].join('، ') : ''}</div>` : ''}${t.supplier && (t.type === 'sret' || t.type === 'dmg') ? `<div class="mut">🏭 ${esc(t.supplier)}</div>` : ''}${det}${t.tax ? `<div class="mut">${t.type !== 'buy' ? `ضريبة ${fmt(t.tax)}%: ${egp(tAmt)}` : `الأسعار شاملة ضريبة ${fmt(t.tax)}%`}</div>` : ''}${t.pay === CREDIT && !isRet ? `<div class="mut">مدفوع ${egp(t.paid || 0)} · آجل ${egp(total - (t.paid || 0))}</div>` : ''}${t.note ? '<div class="mut">ملاحظة: ' + esc(t.note) + '</div>' : ''}${acts}</div></div>
@@ -5067,14 +5119,14 @@ function rcImage(body) {
 function buyBody(t) {
   const sh = S.settings.shop, kv = (a, b, cls = '') => `<div class="kv ${cls}"><span>${a}</span><span>${b}</span></div>`;
   return `<div class="rc"><div class="c"><div class="lg">${A().ic}</div><div class="shop">${esc(sh.name || 'DayFit')}</div></div><div class="hr"></div>
-    ${kv('فاتورة شراء', `<b class="n">#${rno(t)}</b>`)}${kv('التاريخ', fdt(t.ts))}
+    ${kv(t.open ? 'بضاعة موجودة في المحل' : 'فاتورة شراء', `<b class="n">#${rno(t)}</b>`)}${kv('التاريخ', fdt(t.ts))}
     ${t.supplier ? kv('المورد', esc(t.supplier)) : ''}${t.sphone ? kv('موبايل المورد', `<span class="n">${esc(t.sphone)}</span>`) : ''}${t.sinv ? kv('رقم فاتورة المورد', `<span class="n">${esc(t.sinv)}</span>`) : ''}${t.by ? kv('سجّلها', esc(t.by)) : ''}
     <div class="hr"></div>
     ${t.lines.map(l => { const [it, v] = findVariant(l.vid) || []; return `<div class="ln"><div class="nm">${esc(it ? it.name : 'صنف')}</div>${v ? `<div class="vr">${esc([v.color, v.size].filter(Boolean).join(' — '))} · <span class="n">${esc(v.code || fmtCode(v.serial))}</span></div>` : ''}
       <div class="kv"><span>${l.pn ? `${nn(l.qty / l.pn)} ${esc(un(l.pu))} × ${nn(l.cost * l.pn)}` : `${nn(l.qty)} × ${nn(l.cost)}`}</span><span class="b">${nn(l.qty * l.cost)}</span></div>
       ${l.exp || l.batch ? `<div class="vr">${l.exp ? 'صلاحية ' + fExp(l.exp) : ''}${l.batch ? ' تشغيلة ' + esc(l.batch) : ''}</div>` : ''}${l.sn ? `<div class="vr">S/N: <span class="n">${esc(l.sn.join(', '))}</span></div>` : ''}</div>`; }).join('')}
     <div class="hr"></div>
-    ${t.tax ? kv(`شامل ضريبة ${fmt(t.tax)}%`, '') : ''}${kv('الإجمالي', nn(buyTotal(t)) + ' ج.م', 'tt')}${kv('طريقة الدفع', esc(t.pay || 'كاش'))}
+    ${t.tax ? kv(`شامل ضريبة ${fmt(t.tax)}%`, '') : ''}${kv(t.open ? 'قيمة البضاعة بالتكلفة' : 'الإجمالي', nn(buyTotal(t)) + ' ج.م', 'tt')}${t.open ? '' : kv('طريقة الدفع', esc(t.pay || 'كاش'))}
     ${t.note ? `<div class="s" style="margin-top:6px">ملاحظة: ${esc(t.note)}</div>` : ''}
     ${(t.photos || []).length ? `<div class="hr"></div><div class="c s">📎 ${fmt(t.photos.length)} صورة لفاتورة المورد</div>` : ''}</div>`;
 }
@@ -5182,7 +5234,7 @@ function invBtn(t) {
   const n = invName(t), p = invPhone(t), photos = (t.photos || []).length;
   return `<button type="button" class="ivb" data-id="${t.id}">
     <div class="ivt"><b class="ltr">#${rno(t)}</b><span class="sm mut">${fdt(t.ts)}</span></div>
-    <div class="ivn">${n ? (t.type === 'buy' ? '🏭 ' : '🧑 ') + esc(n) : `<span class="mut">${t.type === 'buy' ? tx('بدون اسم مورد', 'No supplier name') : tx('بدون اسم عميل', 'No customer name')}</span>`}${p ? ` · <span class="ltr">📞 ${esc(p)}</span>` : ''}</div>
+    <div class="ivn">${n ? (t.type === 'buy' ? '🏭 ' : '🧑 ') + esc(n) : `<span class="mut">${t.type === 'buy' ? (t.open ? '📥 ' + tx('بضاعة موجودة في المحل', 'Goods already in the shop') : tx('بدون اسم مورد', 'No supplier name')) : tx('بدون اسم عميل', 'No customer name')}</span>`}${p ? ` · <span class="ltr">📞 ${esc(p)}</span>` : ''}</div>
     <div class="ivf"><b>${egp(invTotal(t))}</b>${t.type === 'sell' && t.pay === CREDIT ? `<span class="pill p-amb">${tx('آجل', 'Credit')}</span>` : ''}${retPill(t)}${photos ? `<span class="pill p-blu">📎 ${fmt(photos)}</span>` : ''}</div></button>`;
 }
 function renderInv(k) {
@@ -5197,11 +5249,11 @@ function renderInv(k) {
 function openInv(t) {
   if (!t) return;
   const isBuy = isSupT(t), ri = retInfo(t), canRet = !isBuy && can('returns') && t.lines.some((l, i) => l.qty - returnedQty(t.id, i) > 0), rets = isBuy ? [] : S.txns.filter(x => x.type === 'ret' && x.ref === t.id);
-  const d = mdOpen(`<h4>${t.type === 'sret' ? tx('مرتجع للمورد', 'Return to supplier') : t.type === 'dmg' ? tx('تالف', 'Damaged') : isBuy ? tx('فاتورة شراء', 'Purchase invoice') : tx('فاتورة بيع', 'Sales invoice')} <span class="ltr">#${rno(t)}</span></h4>
+  const d = mdOpen(`<h4>${t.type === 'sret' ? tx('مرتجع للمورد', 'Return to supplier') : t.type === 'dmg' ? tx('تالف', 'Damaged') : isBuy ? (t.open ? tx('بضاعة موجودة في المحل', 'Goods already in the shop') : tx('فاتورة شراء', 'Purchase invoice')) : tx('فاتورة بيع', 'Sales invoice')} <span class="ltr">#${rno(t)}</span></h4>
     <div class="mdd-body">${ri ? `<div style="margin-bottom:8px">${retPill(t)}${ri.full ? '' : `<span class="sm mut" style="margin-inline-start:6px">${ri.ok ? tx('حتى ', 'until ') : tx('انتهت في ', 'ended ')}${new Date(ri.until).toLocaleDateString(LOC)}</span>`}</div>` : ''}
       <div class="ivimg"><img alt="" class="rcimg"></div>
       ${rets.length ? `<div class="sm mut" style="margin-top:8px">${tx('مرتجعات: ', 'Returns: ')}${rets.map(r => `<button type="button" class="lnk" data-rr="${r.id}">#${rno(r)}</button>`).join(' ')}</div>` : ''}
-      ${t.type === 'buy' ? `<div class="dp-lbl" style="padding:0;margin-top:12px">${tx('صور فاتورة المورد', 'Supplier invoice photos')}</div><div class="phs" id="ivPhs">${thumbs(t.photos || [], false)}</div>` : ''}
+      ${t.type === 'buy' && !t.open ? `<div class="dp-lbl" style="padding:0;margin-top:12px">${tx('صور فاتورة المورد', 'Supplier invoice photos')}</div><div class="phs" id="ivPhs">${thumbs(t.photos || [], false)}</div>` : ''}
       ${t.type === 'sell' && (A().rx || (t.photos || []).length) ? `<div class="dp-lbl" style="padding:0;margin-top:12px">${tx('صور الروشتة', 'Prescription photos')}${t.doc ? ' · ' + esc(t.doc) : ''}</div><div class="phs" id="ivPhs">${thumbs(t.photos || [], false)}</div>${A().rx ? `<button type="button" class="btn sec sm" data-addph style="margin-top:6px">📷 ${tx('إضافة صورة روشتة', 'Add prescription photo')}</button>` : ''}` : ''}
       ${!isBuy ? `<label>${tx('موبايل العميل للواتساب (اختياري)', 'Customer phone for WhatsApp (optional)')}</label><input id="ivPh" dir="ltr" inputmode="tel" value="${esc(invPhone(t))}" placeholder="01xxxxxxxxx">` : ''}</div>
     <div class="mdd-acts" style="flex-wrap:wrap"><button class="tbtn" data-x>${tx('إغلاق', 'Close')}</button>
@@ -5444,6 +5496,7 @@ function saveBytes(name, bytes, mime) {
 }
 // the sheet shown after a purchase (and from any purchase invoice): pick the sticker size, get the file
 function openLabels(t) {
+  if (demoJustBlocked()) return;
   const lines = t.lines.filter(l => findVariant(l.vid)[0]).map(l => ({ ...l, labels: Math.round(l.qty / (l.pn || 1)) }));
   let kind = S.settings.labelKind || 'a4';
   const d = mdOpen(`<h4>${tx('ملف الباركود', 'Barcode file')} <span class="ltr">#${rno(t)}</span></h4><div class="mdd-body">
@@ -5602,7 +5655,7 @@ $('#bSet').onclick = () => {
     <div class="hint" style="margin-top:4px">${tx('الفواتير اللي جوه الفترة بيظهر عليها «قابلة للاستبدال والاسترجاع»، واللي عدّتها «غير قابلة». الفترة بتتطبع في الإيصال.', 'Invoices inside the period are labelled “can be exchanged or returned”, older ones “past the return period”. The period is printed on the receipt.')}</div>
     <button class="btn" id="tSave2">حفظ الإعدادات</button>
     <h3>المستخدمون والصلاحيات</h3>
-    <div class="sw"><span>${S.users.length ? `${S.users.length} مستخدم — كل واحد برمز PIN` : 'كل اللي يفتح التطبيق عنده كل الصلاحيات'}</span><button class="btn sec sm" id="tUsers">${S.users.length ? 'إدارة' : 'إعداد'}</button></div>
+    <div class="sw"><span>${S.users.length ? `${S.users.length} مستخدم — كل واحد بالرقم السري` : 'كل اللي يفتح التطبيق عنده كل الصلاحيات'}</span><button class="btn sec sm" id="tUsers">${S.users.length ? 'إدارة' : 'إعداد'}</button></div>
     <h3>الدعم</h3>
     <div class="sw"><span>🎧 خدمة العملاء — مشكلة أو مقترح</span><button class="btn sec sm" data-m3fb>فتح</button></div>
     <h3>المزامنة والحماية والنسخ الاحتياطي</h3>
@@ -5660,7 +5713,7 @@ function openCodeTables() {
     for (const i of $$('.cdn', d.el)) { const k = i.dataset.k; let v = i.value.trim().toUpperCase(); if (k !== 'size') v = v.replace(/\D/g, '').padStart(2, '0'); else v = v.padStart(3, '0');
       if ((k !== 'size' && !/^\d\d$/.test(v)) || (k === 'size' && !/^[0-9A-Z]{3}$/.test(v))) return toast(tx('رقم غلط: ', 'Wrong number: ') + i.value);
       nb[k][i.dataset.key].n = v; }
-    for (const k of kinds) { const ns = Object.values(nb[k]).map(x => x.n); if (new Set(ns).size < ns.length) return toast(tx('فيه رقم مكرر في ', 'A number is repeated in ') + tx(CODEK[k], k), 3000); }
+    for (const k of kinds) { const ns = Object.values(nb[k]).map(x => x.n); if (new Set(ns).size < ns.length) return toast(tx('فيه رقم مكرر في ', 'A number is repeated in ') + tx(CODEK[k], { sup: 'Suppliers', type: 'Types', mat: 'Materials', col: 'Colors', size: 'Sizes' }[k]), 3000); }
     S.settings.codes = nb; persist(); d.close(); toast(tx('اتحفظ', 'Saved'));
   });
 }
@@ -5719,7 +5772,7 @@ function openReset() {
   const draw = () => {
     if (kind === 'everything' && scope !== 'all') kind = 'all';
     const r = pick(), n = r.buys.length + r.sells.length + r.exps.length + r.cps.length + r.items;
-    const parts = [r.buys.length && `${r.buys.length} عملية شراء`, r.sells.length && `${r.sells.length} عملية بيع/مرتجع`, r.exps.length && `${r.exps.length} مصروف`, r.cps.length && `${r.cps.length} تحصيل`, r.items && `${r.items} صنف`].filter(Boolean);
+    const parts = [r.buys.length && tx(`${r.buys.length} عملية شراء`, `${r.buys.length} purchase records`), r.sells.length && tx(`${r.sells.length} عملية بيع/مرتجع`, `${r.sells.length} sales/returns`), r.exps.length && tx(`${r.exps.length} مصروف`, `${r.exps.length} expenses`), r.cps.length && tx(`${r.cps.length} تحصيل`, `${r.cps.length} collections`), r.items && tx(`${r.items} صنف`, `${r.items} items`)].filter(Boolean);
     d.el.innerHTML = `<h4>مسح السجلات</h4>
       <div class="mdd-body">
         <div class="dp-lbl" style="padding:0">إيه اللي يتمسح؟</div>
@@ -6043,7 +6096,94 @@ function renderLists() {
   $('#unitList').innerHTML = [...us].map(s => `<option value="${esc(s)}">`).join('');
   $('#custList').innerHTML = S.customers.map(c => `<option value="${esc(c.name)}">`).join('');
 }
-function renderAll(fromSync) { applyPerms(); applyAct(); setTitle(); renderHome(); if (page === 'sinv') renderInv('sell'); if (page === 'pinv') renderInv('buy'); if (page === 'sup') renderSup(); if (page === 'ret' && RT) renderRet(); renderStock(); renderPlan(); renderHist(); renderCart(); if (!(fromSync && sVar)) renderPick(); renderLists(); renderExp(); renderCust(); checkLogin(); }
+function renderAll(fromSync) { renderDemoBar(); applyPerms(); applyAct(); setTitle(); renderHome(); if (page === 'sinv') renderInv('sell'); if (page === 'pinv') renderInv('buy'); if (page === 'sup') renderSup(); if (page === 'ret' && RT) renderRet(); renderStock(); renderPlan(); renderHist(); renderCart(); if (!(fromSync && sVar)) renderPick(); renderLists(); renderExp(); renderCust(); checkLogin(); }
+
+/* ================= demo copy (Store-Demo-Setup.exe): window.__DEMO is set by the demo build only =================
+   7 days from the first opening, then read only; at most 20 items and 30 invoices (sales + purchases);
+   backup, restore, export, sync, users, reset and the activity are locked; the first opening comes with sample goods. */
+var DEMO = !!window.__DEMO, DEMO_LIM = { items: 20, inv: 30, days: 7 }, DEMO_BLK = 0;
+var DEMO_SK = 'store-demo-start';
+function demoJustBlocked() { return !!DEMO_BLK && Date.now() - DEMO_BLK < 1500; }
+function demoCounts(d) { return { items: (d.items || []).length, inv: (d.txns || []).filter(t => t.type === 'sell' || t.type === 'buy').length }; }
+function demoStart() { let v = 0; try { v = +localStorage.getItem(DEMO_SK) || 0; if (!v) { v = Date.now(); localStorage.setItem(DEMO_SK, String(v)); } } catch (e) { v = Date.now(); } return v; }
+function demoDaysLeft() { return Math.max(0, Math.ceil((demoStart() + DEMO_LIM.days * DAY - Date.now()) / DAY)); }
+function demoEnded() { return DEMO && demoDaysLeft() <= 0; }
+// true = the change is refused: the last saved data comes back and the reason is shown
+function demoGuard() {
+  if (!DEMO) return false;
+  let raw = null, saved = null; try { raw = localStorage.getItem(KEY); saved = JSON.parse(raw); } catch (e) {}
+  if (!saved || !Array.isArray(saved.items)) return false;
+  if (JSON.stringify(S) === raw) return false;
+  const a = demoCounts(saved), b = demoCounts(S);
+  let why = '';
+  if (demoEnded()) why = 'end';
+  else if (b.items > DEMO_LIM.items && b.items > a.items) why = 'items';
+  else if (b.inv > DEMO_LIM.inv && b.inv > a.inv) why = 'inv';
+  if (!why) return false;
+  S = fix(saved); C = calc(); DEMO_BLK = Date.now();
+  try { closeModal(); } catch (e) {}
+  renderAll(); setTimeout(() => demoWall(why), 60);
+  return true;
+}
+function demoWall(why) {
+  const c = demoCounts(S), left = demoDaysLeft();
+  const head = { end: tx('🔒 فترة التجربة خلصت', '🔒 The trial has ended'), items: tx('🔒 وصلت للحد الأقصى للأصناف', '🔒 Item limit reached'),
+    inv: tx('🔒 وصلت للحد الأقصى للفواتير', '🔒 Invoice limit reached'), lock: tx('🔒 مقفولة في النسخة التجريبية', '🔒 Locked in the trial version'),
+    info: tx('🧪 النسخة التجريبية', '🧪 Trial version') }[why] || '';
+  const body = { end: tx('تقدر تتفرج على كل اللي سجّلته، بس مش هتقدر تضيف أو تعدّل حاجة.', 'You can still look at everything you recorded, but you cannot add or change anything.'),
+    items: tx(`النسخة التجريبية بتسمح بـ ${DEMO_LIM.items} صنف بس. الصنف الجديد ما اتحفظش.`, `The trial allows ${DEMO_LIM.items} items only. The new item was not saved.`),
+    inv: tx(`النسخة التجريبية بتسمح بـ ${DEMO_LIM.inv} فاتورة بس (بيع وشراء). الفاتورة الجديدة ما اتحفظتش.`, `The trial allows ${DEMO_LIM.inv} invoices only (sales and purchases). The new invoice was not saved.`),
+    lock: tx('النسخ الاحتياطي والتصدير والمزامنة والمستخدمين ومسح البيانات موجودين في النسخة الكاملة بس.', 'Backup, export, sync, users and clearing data are only in the full version.'),
+    info: tx('دي نسخة للتجربة. جرّب كل حاجة براحتك — البيع والشراء والمرتجعات والمخزون والتقارير.', 'This is a copy to try out. Try everything freely — selling, buying, returns, stock and reports.') }[why] || '';
+  const d = mdOpen(`<h4>${head}</h4><div class="mdd-body"><div>${body}</div>
+    <div class="demo-lim"><div><b>${fmt(left)}</b><span class="sm mut">${tx('يوم باقي', 'days left')}</span></div>
+      <div><b>${fmt(c.items)}/${fmt(DEMO_LIM.items)}</b><span class="sm mut">${tx('صنف', 'items')}</span></div>
+      <div><b>${fmt(c.inv)}/${fmt(DEMO_LIM.inv)}</b><span class="sm mut">${tx('فاتورة', 'invoices')}</span></div></div>
+    <div class="sm mut">${tx('عشان تاخد النسخة الكاملة من غير أي حدود، اطلبها من هنا أو كلّم اللي بعتلك البرنامج.', 'To get the full version with no limits, ask for it here or contact whoever sent you the program.')}</div></div>
+    <div class="mdd-acts"><button class="tbtn" data-x>${tx('تمام', 'OK')}</button><button class="tbtn" data-full>${tx('اطلب النسخة الكاملة', 'Ask for the full version')}</button></div>`);
+  d.el.addEventListener('click', e => {
+    if (e.target.closest('[data-x]')) d.close();
+    if (e.target.closest('[data-full]')) { d.close(); try { window.M3FB && M3FB.open(); } catch (er) {} }
+  });
+}
+function renderDemoBar() {
+  const b = $('#demoBar'); if (!b) return;
+  if (!DEMO) { b.style.display = 'none'; return; }
+  const c = demoCounts(S), end = demoEnded();
+  b.style.display = ''; b.classList.toggle('end', end);
+  b.textContent = end ? tx('🔒 فترة التجربة خلصت — النسخة دي للقراءة بس', '🔒 Trial ended — this copy is read only')
+    : tx(`🧪 نسخة تجريبية · باقي ${demoDaysLeft() === 1 ? 'يوم واحد' : demoDaysLeft() === 2 ? 'يومين' : fmt(demoDaysLeft()) + ' أيام'} · ${fmt(c.items)}/${DEMO_LIM.items} صنف · ${fmt(c.inv)}/${DEMO_LIM.inv} فاتورة`,
+      `🧪 Trial · ${fmt(demoDaysLeft())} days left · ${fmt(c.items)}/${DEMO_LIM.items} items · ${fmt(c.inv)}/${DEMO_LIM.inv} invoices`);
+}
+if (DEMO) {
+  $('#demoBar').onclick = () => demoWall(demoEnded() ? 'end' : 'info');
+  // the things a trial copy can't do
+  const LOCKED = '#tExp,#tImp,#tCsv,#tSync,#tUsers,#tReset,#tAct,#tActF,#tSwitch,#bSync';
+  document.addEventListener('click', e => { const b = e.target.closest && e.target.closest(LOCKED); if (!b) return; e.preventDefault(); e.stopImmediatePropagation(); demoWall('lock'); }, true);
+  // first opening: sample goods, a purchase, a few sales, a customer who owes and an expense, so there is something to try
+  if (!localStorage.getItem(KEY)) {
+    const now = Date.now(), H = 36e5;
+    const ITEMS = [[tx('قميص كاروه', 'Checked shirt'), tx('قمصان', 'Shirts'), [[tx('أزرق', 'Blue'), 'M'], [tx('أزرق', 'Blue'), 'L'], [tx('أبيض', 'White'), 'L']], 180, 320],
+      [tx('بنطلون جينز', 'Jeans'), tx('بناطيل', 'Trousers'), [[tx('كحلي', 'Navy'), '32'], [tx('كحلي', 'Navy'), '34'], [tx('أسود', 'Black'), '32']], 220, 380],
+      [tx('تيشيرت قطن', 'Cotton T-shirt'), tx('تيشيرتات', 'T-shirts'), [[tx('أسود', 'Black'), 'M'], [tx('رمادي', 'Grey'), 'L']], 90, 170],
+      [tx('جاكيت جلد', 'Leather jacket'), tx('جواكت', 'Jackets'), [[tx('بني', 'Brown'), 'L'], [tx('أسود', 'Black'), 'XL']], 650, 1100],
+      [tx('فستان صيفي', 'Summer dress'), tx('فساتين', 'Dresses'), [[tx('وردي', 'Pink'), 'S'], [tx('أزرق', 'Blue'), 'M']], 300, 520],
+      [tx('بلوزة شيفون', 'Chiffon blouse'), tx('بلوزات', 'Blouses'), [[tx('أبيض', 'White'), 'M'], [tx('بيج', 'Beige'), 'L']], 160, 290]];
+    const buy = { id: uid(), type: 'buy', no: 1, ts: now - 72 * H, pay: 'كاش', by: '', lines: [], supplier: tx('مصنع النور', 'Al Nour factory'), note: '', tax: 0 };
+    const vs = [];
+    ITEMS.forEach(([name, type, vars, cost, price]) => { const it = newItem(name); it.type = type; S.items.push(it);
+      vars.forEach(([c, z]) => { const v = newVariant(it, c, z); v.price = price; vs.push([it, v, price]); buy.lines.push({ itemId: it.id, vid: v.id, qty: 10, cost }); }); });
+    S.txns.push(buy);
+    const sale = (no, h, picks, pay, extra) => { const lines = picks.map(([i, q]) => ({ itemId: vs[i][0].id, vid: vs[i][1].id, qty: q, price: vs[i][2], list: vs[i][2], disc: 0 }));
+      S.txns.push(Object.assign({ id: uid(), type: 'sell', no, ts: now - h * H, tax: 0, pay, by: '', lines }, extra || {})); };
+    sale(1, 50, [[0, 1], [3, 2]], 'كاش'); sale(2, 30, [[5, 1]], 'كاش'); sale(3, 20, [[2, 2], [6, 1]], 'كاش');
+    const cu = custFor(tx('أم أحمد', 'Um Ahmed'), '01001234567');
+    sale(4, 5, [[10, 1], [12, 1]], CREDIT, { paid: 300, cid: cu.id, cname: cu.name });
+    S.expenses.push({ id: uid(), ts: now - 24 * H, cat: 'إيجار', amount: 3000, note: '' });
+    try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {}
+  }
+  demoStart();
+}
 
 C = calc();
 $('#bTax').value = S.settings.buyTax || ''; renderBuyPay();
@@ -6227,7 +6367,7 @@ const S={
      B('زرار البيت المدوّر فوق بيرجّعك هنا من أي صفحة.','The round house button at the top brings you back here from any page.')]},
  sell:{t:B('بيع','Sell'),
   d:B('تسجيل عملية بيع وطباعة أو إرسال الإيصال.','Record a sale and print or send the receipt.'),
-  s:[B('اكتب اسم الصنف أو الكود في خانة <b>الصنف</b>، أو اعمل scan للباركود.','Type the item name or code in <b>Item</b>, or scan its barcode.'),
+  s:[B('اكتب اسم الصنف أو الكود في خانة <b>الصنف</b>، أو اعمل سكان للباركود.','Type the item name or code in <b>Item</b>, or scan its barcode.'),
      PH?B('اختار الوحدة (علبة، شريط…) والكمية.','Choose the unit (box, strip…) and the quantity.'):B('اختار اللون والمقاس والكمية.','Choose the color, size and quantity.'),
      B('دوس <b>إضافة للفاتورة</b>، وكرّر لباقي الأصناف.','Tap <b>Add to invoice</b>, and repeat for the other items.'),
      B('اختار طريقة الدفع (كاش، فيزا، إنستاباي…). للبيع بالآجل اكتب اسم العميل واختار <b>آجل</b>.','Choose how the customer pays (cash, Visa, InstaPay…). For credit, type the customer name and choose <b>Credit</b>.'),
@@ -6242,7 +6382,7 @@ const S={
   tips:[B('لو اشتريت بالآجل اختار <b>آجل (على حساب المورد)</b>، وهيظهر في صفحة الموردين.','If you bought on credit choose <b>Credit (owed to supplier)</b>; it shows on the Suppliers page.')]},
  ret:{t:B('مرتجع / استبدال','Return / exchange'),
   d:B('رجوع صنف من عميل أو استبداله بصنف تاني.','A customer brings an item back or swaps it.'),
-  s:[B('اكتب رقم الفاتورة أو موبايل/اسم العميل، أو اعمل scan لباركود الإيصال.','Type the invoice number, customer phone or name, or scan the receipt barcode.'),
+  s:[B('اكتب رقم الفاتورة أو موبايل/اسم العميل، أو اعمل سكان لباركود الإيصال.','Type the invoice number, customer phone or name, or scan the receipt barcode.'),
      B('اختار الفاتورة، وحدّد القطع اللي راجعة.','Pick the invoice and mark the pieces coming back.'),
      B('لو استبدال، ضيف الصنف الجديد. التطبيق بيحسب الفرق.','For an exchange, add the new item. The app works out the difference.'),
      B('سجّل المرتجع. المخزون بيرجع لوحده.','Save the return. Stock goes back up by itself.')]},
@@ -6270,7 +6410,7 @@ const S={
   s:[B('ابحث عن صنف أو فلتر: تحت حد الطلب، نفد، راكد.','Search an item or filter: below reorder, out of stock, stale.'),
      B('دوس على صنف تعدّل سعره أو بياناته، أو تطبع ملصق الباركود.','Tap an item to edit its price or details, or print barcode labels.'),
      B('<b>📊 التقارير</b>: المبيعات والأرباح وأكتر الأصناف بيعًا.','<b>📊 Reports</b>: sales, profit and best sellers.'),
-     B('<b>📋 جرد بالـ scan</b>: اعمل scan للبضاعة وقارن بالمخزون.','<b>📋 Stock count</b>: scan the goods and compare with stock.')],
+     B('<b>📋 جرد بالسكان</b>: اعمل سكان للبضاعة وقارن بالمخزون.','<b>📋 Stock count</b>: scan the goods and compare with stock.')],
   tips:PH?[B('<b>⏳ الصلاحية</b> بتوريك الأدوية اللي صلاحيتها قرّبت تخلص.','<b>⏳ Expiry</b> shows medicines that expire soon.')]:[B('<b>🏷 العروض</b> لعمل خصومات على أصناف.','<b>🏷 Offers</b> to put items on sale.')]},
  settings:{t:B('الإعدادات','Settings'),d:B('اسم المحل واللغة، التسعير، الإيصال، المستخدمين، المزامنة والنسخ الاحتياطي.','Shop name and language, pricing, receipt, users, sync and backup.'),
   s:[B('غيّر اسم المحل واللغة من أول الإعدادات.','Change the shop name and language at the top.'),B('حدّد <b>هامش الربح العام %</b> والتقريب.','Set the <b>Global profit margin %</b> and rounding.'),B('دوس <b>حفظ الإعدادات</b>.','Tap <b>Save settings</b>.'),B('احفظ نسخة احتياطية كل فترة.','Save a backup from time to time.')]},
@@ -6286,7 +6426,8 @@ const F=[
  {c:'cust',q:B('أسجّل إن العميل دفع جزء من دينه إزاي؟','How do I record a customer paying their debt?'),k:'تحصيل دفعة دين collect payment debt',s:[B('افتح <b>العملاء</b> ودوس على العميل.','Open <b>Customers</b> and tap the customer.'),B('دوس <b>💵 تحصيل دفعة</b> واكتب المبلغ.','Tap <b>💵 Collect payment</b> and type the amount.'),B('سجّل. الباقي عليه بيتحدّث.','Save. Their balance updates.')]},
  {c:'stock',q:B('أعدّل سعر بيع صنف إزاي؟','How do I change an item\'s price?'),k:'سعر تعديل price edit',s:[B('افتح <b>المخزون</b> وابحث عن الصنف.','Open <b>Stock</b> and find the item.'),B('دوس عليه ثم <b>تعديل الصنف</b>.','Tap it, then <b>Edit item</b>.'),B('غيّر السعر واحفظ.','Change the price and save.')],tips:[B('لتغيير كل الأسعار مرة واحدة استخدم <b>هامش الربح العام</b> في الإعدادات.','To change all prices at once, use the <b>Global profit margin</b> in Settings.')]},
  {c:'stock',q:B('أعرف الأصناف اللي قرّبت تخلص إزاي؟','How do I see items that are running low?'),k:'نفد حد الطلب ناقص low out reorder',s:[B('افتح <b>المخزون</b> واختار <b>تحت حد الطلب</b> أو <b>نفد</b>.','Open <b>Stock</b> and choose <b>Below reorder</b> or <b>Out of stock</b>.'),B('أو افتح <b>الطلبات</b> للطلبات المقترحة.','Or open <b>Orders</b> for suggested orders.')]},
- {c:'stock',q:B('أعمل جرد إزاي؟','How do I do a stock count?'),k:'جرد scan count',s:[B('افتح <b>المخزون</b> ودوس <b>📋 جرد بالـ scan</b>.','Open <b>Stock</b> and tap <b>📋 Stock count</b>.'),B('اعمل scan لكل قطعة.','Scan every piece.'),B('قارن الفرق بالمخزون وأكّد التعديل.','Compare with stock and confirm the changes.')]},
+ {c:'stock',q:B('أسجّل البضاعة اللي موجودة عندي في المحل إزاي؟','How do I record the goods already in my shop?'),k:'بضاعة موجودة رصيد اول المدة existing opening stock',s:[B('دوس <b>+ عملية جديدة</b> ← <b>بضاعة موجودة</b>، أو من المخزون دوس <b>📥 تسجيل البضاعة الموجودة</b>.','Tap <b>+ New transaction</b> → <b>Existing goods</b>, or on Stock tap <b>📥 Record existing goods</b>.'),B('دوس <b>+ إضافة صنف</b> واكتب الاسم والنوع واللون والمقاس والكمية والتكلفة والسعر — أو اعمل سكان للكود.','Tap <b>+ Add item</b> and type the name, type, color, size, quantity, cost and price — or scan its code.'),B('لما تخلص دوس <b>حفظ البضاعة في المخزون</b>. مش هتتحسب مشتريات ولا دين على مورد.','When done tap <b>Save the goods to stock</b>. It does not count as a purchase or a supplier debt.')]},
+ {c:'stock',q:B('أعمل جرد إزاي؟','How do I do a stock count?'),k:'جرد scan count',s:[B('افتح <b>المخزون</b> ودوس <b>📋 جرد بالسكان</b>.','Open <b>Stock</b> and tap <b>📋 Stock count</b>.'),B('اعمل سكان لكل قطعة.','Scan every piece.'),B('قارن الفرق بالمخزون وأكّد التعديل.','Compare with stock and confirm the changes.')]},
  {c:'exp',q:B('أعرف ربحي في الشهر إزاي؟','How do I see my monthly profit?'),k:'ربح مكسب profit',s:[B('افتح <b>المصروفات</b>.','Open <b>Expenses</b>.'),B('تحت هتلاقي المبيعات وتكلفة البضاعة والمصروفات وصافي الربح.','Below you see sales, cost of goods, expenses and net profit.'),B('للتفاصيل افتح <b>المخزون › 📊 التقارير</b>.','For details open <b>Stock › 📊 Reports</b>.')]},
  {c:'plan',q:B('عميل طلب حاجة مش موجودة، أسجّلها فين؟','A customer asked for something I don\'t have. Where do I note it?'),k:'نواقص shortage',s:[B('افتح <b>الطلبات</b>.','Open <b>Orders</b>.'),B('تحت <b>النواقص</b> دوس <b>+ إضافة</b> واكتب الصنف.','Under <b>Shortages</b> tap <b>+ Add</b> and type the item.'),B('ابعت القايمة للمورد.','Send the list to your supplier.')]},
  {c:'settings',q:B('أشغّل التطبيق على أكتر من موبايل إزاي؟','How do I use the app on more than one phone?'),k:'مزامنة sync موبايل',s:[B('افتح <b>الإعدادات</b> ودوس <b>المزامنة بين الموبايلات</b>.','Open <b>Settings</b> and tap <b>Sync between phones</b>.'),B('على الموبايل الأول اختار <b>إنشاء محل جديد</b> وابعت كود الانضمام.','On the first phone choose <b>Create a new shop</b> and share the join code.'),B('على الموبايل التاني اختار <b>انضمام لمحل موجود</b> واكتب الكود.','On the second phone choose <b>Join an existing shop</b> and type the code.')]},
@@ -6481,7 +6622,7 @@ function openFaq(o){o=o||{};hookBack();
   FP.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();F.close()}})}
  const app=L(H.name)||D.title||'';
  FP.setAttribute('aria-label',T('Questions and answers','الأسئلة والأجوبة'));
- FP.innerHTML=`<div class="mkh-top"><div class="mkh-tr"><button type="button" class="mkh-x bk" data-mkh="close" aria-label="${E(T('Back','رجوع'))}">${I.back}</button><h1>FAQ<small>${E(T('How to do anything in ','إزاي تعمل أي حاجة في ')+app)}</small></h1></div>
+ FP.innerHTML=`<div class="mkh-top"><div class="mkh-tr"><button type="button" class="mkh-x bk" data-mkh="close" aria-label="${E(T('Back','رجوع'))}">${I.back}</button><h1>${E(T('FAQ','الأسئلة الشائعة'))}<small>${E(T('How to do anything in ','إزاي تعمل أي حاجة في ')+app)}</small></h1></div>
   <form class="mkh-srch" role="search" onsubmit="return false">${I.search}<input type="search" enterkeyhint="search" placeholder="${E(T('What do you want to do?','عايز تعمل إيه؟'))}" aria-label="${E(T('Search the questions','ابحث في الأسئلة'))}"><button type="button" class="mkh-x" data-mkh="clear" aria-label="${E(T('Clear','مسح'))}" hidden>${I.x}</button></form>
   <div class="mkh-chips"></div></div><div class="mkh-list"></div>`;
  fCat=o.cat&&(M().faq||[]).some(f=>f.c===o.cat)?o.cat:'';fOpen=o.open!=null?o.open:-1;if(fOpen>=0){const f=(M().faq||[])[fOpen];if(f)fCat=f.c||''}
@@ -6495,7 +6636,7 @@ const F={open(){FP.hidden=false;FP.scrollTop=0;D.body.style.overflow='hidden';if
 /* ---------- FAQ button at the top of Settings ---------- */
 function setCard(){const st=H.settings;if(!st)return;const a=q(st.find);if(!a)return;const root=st.root?a.closest(st.root):a.parentElement;if(!root||q('.mkh-set',root))return;
  const b=D.createElement('button');b.type='button';b.className='mkh-set';noTr(b);
- b.innerHTML=`<span class="mkh-ic">${I.help}</span><span><b>FAQ</b><small>${E(T('Questions and answers: how to do anything in the app, step by step','أسئلة وأجوبة: إزاي تعمل أي حاجة في التطبيق خطوة بخطوة'))}</small></span><i class="mkh-go">${I.go}</i>`;
+ b.innerHTML=`<span class="mkh-ic">${I.help}</span><span><b>${E(T('FAQ','الأسئلة الشائعة'))}</b><small>${E(T('Questions and answers: how to do anything in the app, step by step','أسئلة وأجوبة: إزاي تعمل أي حاجة في التطبيق خطوة بخطوة'))}</small></span><i class="mkh-go">${I.go}</i>`;
  b.addEventListener('click',()=>{haptic('tap');openFaq({})});
  const af=st.after&&q(st.after,root);if(af)af.after(b);else root.prepend(b)}
 let raf=0;new MutationObserver(()=>{if(raf)return;raf=requestAnimationFrame(()=>{raf=0;setCard();sync();if(!qb||!qb.isConnected||(hb&&!hb.isConnected))placeBtns()})}).observe(D.body,{childList:true,subtree:true});
