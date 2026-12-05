@@ -88,7 +88,9 @@ public class M3Update {
                 String url = null; long size = 0;
                 if (as != null) for (int i = 0; i < as.length(); i++) {
                     JSONObject a = as.getJSONObject(i);
-                    if (a.optString("name", "").toLowerCase().endsWith(".apk")) { url = a.optString("browser_download_url"); size = a.optLong("size"); break; }
+                    // the full app takes Store.apk, the demo app (package …demo) takes Store-Demo.apk
+                    String want = act.getPackageName().endsWith(".demo") ? "store-demo.apk" : "store.apk";
+                    if (a.optString("name", "").toLowerCase().equals(want)) { url = a.optString("browser_download_url"); size = a.optLong("size"); break; }
                 }
                 apkUrl = url; apkSize = size;
                 send("{\"type\":\"check\",\"current\":" + versionCode() + ",\"latest\":" + latest + ",\"name\":" + q(r.optString("name")) +

@@ -60,12 +60,27 @@ jobs:
       - name: Name the APK
         run: cp android/app/build/outputs/apk/release/app-release.apk Store.apk
 
+      # The demo phone app: the same app with window.__DEMO set and its own app id, so it installs beside the full app
+      - name: Build Store-Demo.apk
+        run: |
+          A=android/app/src/main
+          NAME=$(grep -oP "shop: \{ name: '\K[^']+" index.html | head -1)
+          sed '0,/<head>/s||<head><script>window.__DEMO=1</script>|' index.html > $A/assets/index.html
+          grep -c '__DEMO=1' $A/assets/index.html
+          sed -i "s|android:label=\"[^\"]*\"|android:label=\"$NAME Demo\"|" $A/AndroidManifest.xml
+          sed -i "s|applicationId 'com.mina.store'|applicationId 'com.mina.store.demo'|" android/app/build.gradle
+          grep -q "com.mina.store.demo" android/app/build.gradle
+          (cd android && gradle assembleRelease --no-daemon --stacktrace)
+          cp android/app/build/outputs/apk/release/app-release.apk Store-Demo.apk
+
       - uses: softprops/action-gh-release@v2
         with:
           tag_name: v${{ github.run_number }}
           name: Store ${{ github.run_number }}
-          body: Phone — download Store.apk and open it to install or update. Computer (Windows 10/11) — download Store-Setup.exe and run it. Your data is kept when updating. Store-Demo-Setup.exe is a trial copy to send to others (7 days, 20 items, 30 invoices, no backup/export/sync/users); it installs separately and never touches the full version's data.
-          files: Store.apk
+          body: Phone — download Store.apk and open it to install or update. Computer (Windows 10/11) — download Store-Setup.exe and run it. Your data is kept when updating. Store-Demo.apk (phone) and Store-Demo-Setup.exe (computer) are trial copies with sample data to show or send to others (7 days, 20 items, 30 invoices, no backup/export/sync/users); they install separately and never touch the full version's data.
+          files: |
+            Store.apk
+            Store-Demo.apk
           make_latest: true
 
   windows:

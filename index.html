@@ -1842,6 +1842,7 @@ function parseLocal(s) { const t = new Date(s).getTime(); return isNaN(t) ? Date
 const LANG = (() => { try { return localStorage.getItem('store-lang') === 'en' ? 'en' : 'ar'; } catch (e) { return 'ar'; } })(), EN = LANG === 'en';
 const tx = (ar, en) => EN ? en : ar;
 const I18N = `ج.م|EGP
+مرتبات|Salaries
 الرقم السري غلط|Wrong PIN
 تم — من دلوقتي التطبيق هيطلب الرقم السري|Done — from now on the app asks for the PIN
 لو ضفت مستخدمين، التطبيق هيطلب الاسم والرقم السري عند الفتح، وكل موظف يشوف ويعمل اللي مسموح له بس. أول مستخدم هو|If you add users, the app asks for a name and PIN when it opens, and each employee only sees and does what they're allowed to. The first user is
@@ -6104,7 +6105,7 @@ function renderAll(fromSync) { renderDemoBar(); applyPerms(); applyAct(); setTit
 var DEMO = !!window.__DEMO, DEMO_LIM = { items: 20, inv: 30, days: 7 }, DEMO_BLK = 0;
 var DEMO_SK = 'store-demo-start';
 function demoJustBlocked() { return !!DEMO_BLK && Date.now() - DEMO_BLK < 1500; }
-function demoCounts(d) { return { items: (d.items || []).length, inv: (d.txns || []).filter(t => t.type === 'sell' || t.type === 'buy').length }; }
+function demoCounts(d) { return { items: (d.items || []).filter(i => !i.demo).length, inv: (d.txns || []).filter(t => !t.demo && (t.type === 'sell' || t.type === 'buy')).length }; }
 function demoStart() { let v = 0; try { v = +localStorage.getItem(DEMO_SK) || 0; if (!v) { v = Date.now(); localStorage.setItem(DEMO_SK, String(v)); } } catch (e) { v = Date.now(); } return v; }
 function demoDaysLeft() { return Math.max(0, Math.ceil((demoStart() + DEMO_LIM.days * DAY - Date.now()) / DAY)); }
 function demoEnded() { return DEMO && demoDaysLeft() <= 0; }
@@ -6160,26 +6161,52 @@ if (DEMO) {
   // the things a trial copy can't do
   const LOCKED = '#tExp,#tImp,#tCsv,#tSync,#tUsers,#tReset,#tAct,#tActF,#tSwitch,#bSync';
   document.addEventListener('click', e => { const b = e.target.closest && e.target.closest(LOCKED); if (!b) return; e.preventDefault(); e.stopImmediatePropagation(); demoWall('lock'); }, true);
-  // first opening: sample goods, a purchase, a few sales, a customer who owes and an expense, so there is something to try
+  // first opening: a month of made-up shop life (marked demo: 1, so it does not count toward the limits) to show the app with
   if (!localStorage.getItem(KEY)) {
-    const now = Date.now(), H = 36e5;
-    const ITEMS = [[tx('قميص كاروه', 'Checked shirt'), tx('قمصان', 'Shirts'), [[tx('أزرق', 'Blue'), 'M'], [tx('أزرق', 'Blue'), 'L'], [tx('أبيض', 'White'), 'L']], 180, 320],
-      [tx('بنطلون جينز', 'Jeans'), tx('بناطيل', 'Trousers'), [[tx('كحلي', 'Navy'), '32'], [tx('كحلي', 'Navy'), '34'], [tx('أسود', 'Black'), '32']], 220, 380],
-      [tx('تيشيرت قطن', 'Cotton T-shirt'), tx('تيشيرتات', 'T-shirts'), [[tx('أسود', 'Black'), 'M'], [tx('رمادي', 'Grey'), 'L']], 90, 170],
-      [tx('جاكيت جلد', 'Leather jacket'), tx('جواكت', 'Jackets'), [[tx('بني', 'Brown'), 'L'], [tx('أسود', 'Black'), 'XL']], 650, 1100],
-      [tx('فستان صيفي', 'Summer dress'), tx('فساتين', 'Dresses'), [[tx('وردي', 'Pink'), 'S'], [tx('أزرق', 'Blue'), 'M']], 300, 520],
-      [tx('بلوزة شيفون', 'Chiffon blouse'), tx('بلوزات', 'Blouses'), [[tx('أبيض', 'White'), 'M'], [tx('بيج', 'Beige'), 'L']], 160, 290]];
-    const buy = { id: uid(), type: 'buy', no: 1, ts: now - 72 * H, pay: 'كاش', by: '', lines: [], supplier: tx('مصنع النور', 'Al Nour factory'), note: '', tax: 0 };
-    const vs = [];
-    ITEMS.forEach(([name, type, vars, cost, price]) => { const it = newItem(name); it.type = type; S.items.push(it);
-      vars.forEach(([c, z]) => { const v = newVariant(it, c, z); v.price = price; vs.push([it, v, price]); buy.lines.push({ itemId: it.id, vid: v.id, qty: 10, cost }); }); });
-    S.txns.push(buy);
-    const sale = (no, h, picks, pay, extra) => { const lines = picks.map(([i, q]) => ({ itemId: vs[i][0].id, vid: vs[i][1].id, qty: q, price: vs[i][2], list: vs[i][2], disc: 0 }));
-      S.txns.push(Object.assign({ id: uid(), type: 'sell', no, ts: now - h * H, tax: 0, pay, by: '', lines }, extra || {})); };
-    sale(1, 50, [[0, 1], [3, 2]], 'كاش'); sale(2, 30, [[5, 1]], 'كاش'); sale(3, 20, [[2, 2], [6, 1]], 'كاش');
-    const cu = custFor(tx('أم أحمد', 'Um Ahmed'), '01001234567');
-    sale(4, 5, [[10, 1], [12, 1]], CREDIT, { paid: 300, cid: cu.id, cname: cu.name });
-    S.expenses.push({ id: uid(), ts: now - 24 * H, cat: 'إيجار', amount: 3000, note: '' });
+    const now = Date.now(), H = 36e5, D = 24 * H; let rs = 7;
+    const rnd = n => { rs = (rs * 16807) % 2147483647; return rs % n; };
+    const ITEMS = [[tx('قميص كاروه', 'Checked shirt'), tx('قمصان', 'Shirts'), tx('قطن', 'Cotton'), [[tx('أزرق', 'Blue'), 'M'], [tx('أزرق', 'Blue'), 'L'], [tx('أحمر', 'Red'), 'L'], [tx('أبيض', 'White'), 'XL']], 180, 320],
+      [tx('قميص كلاسيك', 'Classic shirt'), tx('قمصان', 'Shirts'), tx('قطن', 'Cotton'), [[tx('أبيض', 'White'), 'M'], [tx('أبيض', 'White'), 'L'], [tx('لبني', 'Light blue'), 'L']], 200, 360],
+      [tx('بنطلون جينز سليم', 'Slim jeans'), tx('بناطيل', 'Trousers'), tx('جينز', 'Denim'), [[tx('كحلي', 'Navy'), '30'], [tx('كحلي', 'Navy'), '32'], [tx('كحلي', 'Navy'), '34'], [tx('أسود', 'Black'), '32']], 220, 390],
+      [tx('بنطلون قماش', 'Chinos'), tx('بناطيل', 'Trousers'), tx('كتان', 'Linen'), [[tx('بيج', 'Beige'), '32'], [tx('رمادي', 'Grey'), '34']], 190, 340],
+      [tx('تيشيرت قطن', 'Cotton T-shirt'), tx('تيشيرتات', 'T-shirts'), tx('قطن', 'Cotton'), [[tx('أسود', 'Black'), 'M'], [tx('أسود', 'Black'), 'L'], [tx('أبيض', 'White'), 'M'], [tx('رمادي', 'Grey'), 'L']], 90, 170],
+      [tx('تيشيرت بولو', 'Polo shirt'), tx('تيشيرتات', 'T-shirts'), tx('قطن', 'Cotton'), [[tx('كحلي', 'Navy'), 'L'], [tx('أخضر', 'Green'), 'M']], 140, 250],
+      [tx('جاكيت جلد', 'Leather jacket'), tx('جواكت', 'Jackets'), tx('جلد', 'Leather'), [[tx('بني', 'Brown'), 'L'], [tx('أسود', 'Black'), 'XL']], 650, 1100],
+      [tx('جاكيت جينز', 'Denim jacket'), tx('جواكت', 'Jackets'), tx('جينز', 'Denim'), [[tx('أزرق', 'Blue'), 'M'], [tx('أزرق', 'Blue'), 'L']], 380, 640],
+      [tx('فستان صيفي', 'Summer dress'), tx('فساتين', 'Dresses'), tx('شيفون', 'Chiffon'), [[tx('وردي', 'Pink'), 'S'], [tx('وردي', 'Pink'), 'M'], [tx('أزرق', 'Blue'), 'M']], 300, 520],
+      [tx('بلوزة شيفون', 'Chiffon blouse'), tx('بلوزات', 'Blouses'), tx('شيفون', 'Chiffon'), [[tx('أبيض', 'White'), 'M'], [tx('بيج', 'Beige'), 'L']], 160, 290],
+      [tx('جيبة ميدي', 'Midi skirt'), tx('جيبات', 'Skirts'), tx('قطن', 'Cotton'), [[tx('أسود', 'Black'), 'S'], [tx('كحلي', 'Navy'), 'M']], 170, 300],
+      [tx('سويتشيرت', 'Sweatshirt'), tx('سويتشيرتات', 'Sweatshirts'), tx('قطن', 'Cotton'), [[tx('رمادي', 'Grey'), 'L'], [tx('أسود', 'Black'), 'XL']], 210, 380]];
+    const vs = [], mk = o => Object.assign(o, { demo: 1 });
+    const sup1 = tx('مصنع النور', 'Al Nour factory'), sup2 = tx('الأمل للملابس', 'Al Amal clothing');
+    const buy1 = mk({ id: uid(), type: 'buy', no: 1, ts: now - 32 * D, pay: CREDIT, by: '', lines: [], supplier: sup1, sphone: '01112345678', note: '', tax: 0 });
+    const buy2 = mk({ id: uid(), type: 'buy', no: 2, ts: now - 31 * D, pay: 'كاش', by: '', lines: [], supplier: sup2, sphone: '01223456789', note: '', tax: 0 });
+    ITEMS.forEach(([name, type, mat, vars, cost, price], k) => { const it = mk(newItem(name)); it.type = type; it.mat = mat; it.sup = k < 6 ? sup1 : sup2; S.items.push(it);
+      vars.forEach(([c, z]) => { const v = newVariant(it, c, z); v.price = price; v.safety = 2; vs.push([it, v, price, cost]); (k < 6 ? buy1 : buy2).lines.push({ itemId: it.id, vid: v.id, qty: 8 + rnd(6), cost }); }); });
+    S.txns.push(buy1, buy2);
+    S.spay = S.spay || []; S.spay.push(mk({ id: uid(), sup: sup1, ts: now - 12 * D, amount: 8000, pay: 'كاش', note: '', by: '' }));
+    const cus = [[tx('أم أحمد', 'Um Ahmed'), '01001234567'], [tx('محمد سامي', 'Mohamed Samy'), '01009876543'], [tx('نورا حسن', 'Noura Hassan'), '01151122334']].map(([n, ph]) => mk(custFor(n, ph)));
+    const pays = ['كاش', 'كاش', 'كاش', 'فيزا', 'إنستاباي', 'كاش', 'فيزا'];
+    let no = 0; const sales = [];
+    for (let d = 29; d >= 0; d--) {
+      const n = d === 0 ? 4 : 1 + rnd(3) + (d % 6 === 0 ? 1 : 0); // a few sales a day, more on weekends
+      for (let j = 0; j < n; j++) {
+        const lines = []; const cnt = 1 + rnd(2);
+        for (let q = 0; q < cnt; q++) { const [it, v, price] = vs[rnd(vs.length)]; if (lines.some(l => l.vid === v.id)) continue; lines.push({ itemId: it.id, vid: v.id, qty: 1 + (rnd(5) === 0 ? 1 : 0), price, list: price, disc: 0 }); }
+        const t = mk({ id: uid(), type: 'sell', no: ++no, ts: Math.min(now - 60000, now - d * D - (10 - j * 2 - rnd(2)) * H), tax: 0, pay: pays[rnd(pays.length)], by: '', lines });
+        sales.push(t); S.txns.push(t);
+      }
+    }
+    // three customers who bought on credit and paid part of it
+    [[0, 20, 300], [1, 9, 0], [2, 3, 500]].forEach(([c, d, paid]) => { const [it, v, price] = vs[(c * 7 + 3) % vs.length], [it2, v2, p2] = vs[(c * 5 + 11) % vs.length];
+      const t = mk({ id: uid(), type: 'sell', no: ++no, ts: now - d * D - 3 * H, tax: 0, pay: CREDIT, paid, cid: cus[c].id, cname: cus[c].name, by: '', lines: [{ itemId: it.id, vid: v.id, qty: 1, price, list: price, disc: 0 }, { itemId: it2.id, vid: v2.id, qty: 1, price: p2, list: p2, disc: 0 }] });
+      S.txns.push(t); });
+    S.cpay.push(mk({ id: uid(), cid: cus[0].id, ts: now - 6 * D, amount: 200, pay: 'كاش', note: '', by: '' }));
+    // one return (wrong size)
+    const src = sales[4]; if (src) { const l = src.lines[0];
+      S.txns.push(mk({ id: uid(), type: 'ret', no: 1, ts: src.ts + 2 * D, ref: src.id, tax: 0, restock: true, by: '', pay: 'كاش', note: '', lines: [{ itemId: l.itemId, vid: l.vid, qty: 1, price: l.price, list: l.list, li: 0, why: 'size' }] })); }
+    [['إيجار', 6000, 25], ['كهرباء', 850, 18], ['مرتبات', 7000, 28], ['إنترنت', 350, 15], ['مواصلات', 220, 1]].forEach(([cat, amount, d]) => S.expenses.push(mk({ id: uid(), ts: now - d * D, cat, amount, note: '' })));
+    S.txns.sort((x, y) => x.ts - y.ts);
     try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {}
   }
   demoStart();

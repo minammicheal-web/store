@@ -358,7 +358,7 @@ public class MainActivity extends Activity {
             if (want == null || want.equals(p.getString("iconNow", "default"))) return;
             PackageManager pm = getPackageManager();
             String pkg = getPackageName();
-            ComponentName on = new ComponentName(pkg, pkg + ".act_" + want);
+            ComponentName on = new ComponentName(pkg, MainActivity.class.getPackage().getName() + ".act_" + want); // class names keep com.mina.store in the demo build too
             pm.getActivityInfo(on, PackageManager.MATCH_DISABLED_COMPONENTS); // throws if there is no such alias
             pm.setComponentEnabledSetting(on, PackageManager.COMPONENT_ENABLED_STATE_ENABLED, PackageManager.DONT_KILL_APP);
             PackageInfo pi = pm.getPackageInfo(pkg, PackageManager.GET_ACTIVITIES | PackageManager.MATCH_DISABLED_COMPONENTS);
