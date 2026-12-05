@@ -449,6 +449,12 @@ public class MainActivity extends Activity {
             } catch (Exception e) { return ""; }
         }
 
+        // stable id of this phone (per app signing key), used for the one-device activation
+        @JavascriptInterface
+        public String deviceId() {
+            try { String v = android.provider.Settings.Secure.getString(getContentResolver(), android.provider.Settings.Secure.ANDROID_ID); return v == null ? "" : v; } catch (Exception e) { return ""; }
+        }
+
         @JavascriptInterface
         public boolean hasPhoto(String id) { return photoFile(id).exists(); }
 

@@ -9,7 +9,7 @@
     "appId": "com.mina.store",
     "productName": "DayFit",
     "directories": { "output": "dist", "buildResources": "build" },
-    "files": ["main.js", "app/**"],
+    "files": ["main.js", "preload.js", "app/**"],
     "win": { "target": [{ "target": "nsis", "arch": ["x64"] }], "icon": "build/icon.png" },
     "nsis": { "oneClick": true, "perMachine": false, "artifactName": "Store-Setup.exe", "shortcutName": "DayFit", "createDesktopShortcut": true, "createStartMenuShortcut": true }
   }

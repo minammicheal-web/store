@@ -6218,6 +6218,59 @@ refreshDate('sDate'); refreshDate('bDate'); refreshDate('xDate');
 restoreBD(); renderAll(); pushAlerts();
 $('#bSync').onclick = openSync; syUi(); scheduleSync(800);
 moveInd(); setTimeout(moveInd, 300);
+
+/* One device per copy: the full phone and computer apps ask for an activation code made for this device.
+   The device number is a hash of the phone's Android id or the computer's Windows id; the code is Mina's ECDSA P-256 signature
+   of it, checked here with the public key only. Demo copies and a plain browser are not locked. */
+(function licGate() {
+  const raw = (() => { try { if (window.Android && Android.deviceId) return Android.deviceId(); if (window.Desktop && Desktop.deviceId) return Desktop.deviceId(); } catch (e) {} return ''; })();
+  if (window.__DEMO || !raw) return;
+  const PUB = { kty: 'EC', crv: 'P-256', x: 'hwpwM_XxbZGe651nx1J7hqWruqpUj0POje882elWpBo', y: 'zW6u5Gs_EE5QVIhOgc3Z6L00ip9YQiuhDLsPbK9Uloc' };
+  const LK = 'store-license', L = (a, e) => EN ? e : a, enc = new TextEncoder();
+  const b64u = t => { t = String(t || '').replace(/[\s"'`]/g, '').replace(/-/g, '+').replace(/_/g, '/'); while (t.length % 4) t += '='; const b = atob(t); return Uint8Array.from(b, c => c.charCodeAt(0)); };
+  async function devCode() {
+    const h = new Uint8Array(await crypto.subtle.digest('SHA-256', enc.encode('dayfit-device|' + raw))), A = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    let bits = 0, v = 0, o = ''; for (const x of h) { v = (v << 8) | x; bits += 8; while (bits >= 5 && o.length < 16) { o += A[(v >> (bits - 5)) & 31]; bits -= 5; } }
+    return o.match(/.{4}/g).join('-');
+  }
+  async function ok(dev, lic) {
+    try { const k = await crypto.subtle.importKey('jwk', PUB, { name: 'ECDSA', namedCurve: 'P-256' }, false, ['verify']); const sig = b64u(lic); if (sig.length !== 64) return false;
+      return await crypto.subtle.verify({ name: 'ECDSA', hash: 'SHA-256' }, k, sig, enc.encode('store-full|' + dev)); } catch (e) { return false; }
+  }
+  (async () => {
+    let dev; try { dev = await devCode(); } catch (e) { return; }
+    let saved = ''; try { saved = localStorage.getItem(LK) || ''; } catch (e) {}
+    if (saved && await ok(dev, saved)) return;
+    const st = document.createElement('style');
+    st.textContent = `#licW{position:fixed;inset:0;z-index:2147483600;background:var(--bg,#f1f4f9);display:grid;place-items:center;padding:20px;overflow:auto;font-family:inherit}
+#licW .bx{width:100%;max-width:420px;background:var(--card,#fff);border-radius:24px;padding:24px 20px;box-shadow:0 10px 30px rgba(10,26,51,.12);text-align:center;color:var(--ink,#0a1a33)}
+#licW h2{margin:8px 0 6px;font-size:21px}#licW p{margin:0 0 14px;color:var(--mute,#55647c);font-size:14.5px;line-height:1.6}
+#licW .dv{direction:ltr;font:700 22px ui-monospace,Consolas,monospace;letter-spacing:1px;background:var(--tint,#dce7f8);color:var(--acc,#0d3b8c);border-radius:14px;padding:12px;margin:0 0 10px;user-select:all}
+#licW .rw{display:flex;gap:8px;margin-bottom:18px}#licW .rw button{flex:1}
+#licW button{height:46px;border-radius:23px;border:1px solid var(--line,#e0e6ef);background:var(--card,#fff);color:inherit;font:inherit;font-weight:700;cursor:pointer}
+#licW button.pr{background:var(--acc,#0d3b8c);color:#fff;border:0;width:100%}
+#licW textarea{width:100%;box-sizing:border-box;min-height:84px;border-radius:14px;border:1px solid var(--line,#e0e6ef);padding:10px;direction:ltr;font:14px ui-monospace,Consolas,monospace;margin:0 0 10px;background:var(--card,#fff);color:inherit;resize:vertical}
+#licW .er{color:#c62828;font-size:14px;min-height:20px;margin:0 0 8px}`;
+    document.head.appendChild(st);
+    const w = document.createElement('div'); w.id = 'licW'; w.dir = EN ? 'ltr' : 'rtl';
+    w.innerHTML = `<div class="bx"><div style="font-size:42px">🔐</div><h2>${L('تفعيل البرنامج', 'Activate the app')}</h2>
+<p>${L('النسخة دي بتشتغل على جهاز واحد بس. ابعت رقم الجهاز ده للمطوّر، وهيبعتلك كود التفعيل.', 'This copy works on one device only. Send this device number to the developer and you will get an activation code.')}</p>
+<div class="dv" id="licDev">${dev}</div>
+<div class="rw"><button id="licCp">${L('نسخ الرقم', 'Copy number')}</button><button id="licWa">${L('إرسال واتساب', 'Send on WhatsApp')}</button></div>
+<textarea id="licIn" placeholder="${L('الصق كود التفعيل هنا', 'Paste the activation code here')}"></textarea>
+<div class="er" id="licEr"></div><button class="pr" id="licGo">${L('تفعيل', 'Activate')}</button></div>`;
+    document.body.appendChild(w);
+    const msg = L('رقم جهازي لتفعيل DayFit: ', 'My device number to activate DayFit: ') + dev;
+    w.querySelector('#licCp').onclick = () => { try { navigator.clipboard.writeText(dev).then(() => toast(L('تم نسخ الرقم', 'Number copied'))); } catch (e) {} };
+    w.querySelector('#licWa').onclick = () => { const u = 'https://wa.me/?text=' + encodeURIComponent(msg); try { if (typeof openUrl === 'function') return openUrl(u); } catch (e) {} window.open(u, '_blank'); };
+    w.querySelector('#licGo').onclick = async () => {
+      const v = w.querySelector('#licIn').value.trim(), er = w.querySelector('#licEr'); er.textContent = '';
+      if (!v) { er.textContent = L('الصق الكود الأول', 'Paste the code first'); return; }
+      if (await ok(dev, v)) { try { localStorage.setItem(LK, v.replace(/\s/g, '')); } catch (e) {} w.remove(); st.remove(); toast(L('تم التفعيل، شكراً', 'Activated, thank you')); }
+      else er.textContent = L('الكود ده مش لهذا الجهاز أو فيه غلط', 'This code is not for this device, or it has a typo');
+    };
+  })();
+})();
 </script>
 <!-- mkx2:start · shared app chrome: search popup, bottom bar with More, hold + for voice. Same block in every app; configure through MKCFG (bar, find, voice). -->
 <style>

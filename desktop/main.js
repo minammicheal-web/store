@@ -1,6 +1,6 @@
 // DayFit for Windows: the same app page as the phone, in its own window.
 // The page is served from app://store/ so its saved data stays in one place between updates.
-const { app, BrowserWindow, protocol, net, shell, Menu } = require('electron');
+const { app, BrowserWindow, protocol, net, shell, Menu, ipcMain } = require('electron');
 const path = require('path');
 const { pathToFileURL } = require('url');
 
@@ -8,6 +8,21 @@ const HOST = 'store', ROOT = path.join(__dirname, 'app');
 protocol.registerSchemesAsPrivileged([{ scheme: 'app', privileges: { standard: true, secure: true, supportFetchAPI: true, corsEnabled: true } }]);
 
 if (!app.requestSingleInstanceLock()) app.quit();
+
+// The computer's own id for the one-device activation: Windows' MachineGuid (machine-id on Linux, for testing)
+let devId = null;
+function machineId() {
+  if (devId !== null) return devId;
+  devId = '';
+  try {
+    if (process.platform === 'win32') {
+      const out = require('child_process').execFileSync('reg', ['query', 'HKLM\\SOFTWARE\\Microsoft\\Cryptography', '/v', 'MachineGuid', '/reg:64'], { encoding: 'utf8', windowsHide: true });
+      const m = out.match(/MachineGuid\s+REG_SZ\s+(\S+)/i); if (m) devId = m[1].toLowerCase();
+    } else devId = require('fs').readFileSync('/etc/machine-id', 'utf8').trim();
+  } catch (e) {}
+  return devId;
+}
+ipcMain.on('device-id', e => { e.returnValue = machineId(); });
 let win = null;
 
 function open() {
@@ -15,7 +30,7 @@ function open() {
     width: 1280, height: 820, minWidth: 380, minHeight: 560,
     title: 'DayFit', icon: path.join(ROOT, 'icon-512.png'),
     backgroundColor: '#f1f4f9', autoHideMenuBar: true, show: false,
-    webPreferences: { contextIsolation: true, sandbox: true, spellcheck: false }
+    webPreferences: { contextIsolation: true, sandbox: true, spellcheck: false, preload: path.join(__dirname, 'preload.js') }
   });
   win.once('ready-to-show', () => { win.maximize(); win.show(); });
   // WhatsApp, maps and other links open in the normal browser
