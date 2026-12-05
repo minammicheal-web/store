@@ -5716,8 +5716,9 @@ $('#bSet').onclick = () => {
     <div class="hint">البيانات محفوظة على الموبايل. احفظ نسخة احتياطية كل فترة — بتتحفظ في مجلد التنزيلات.</div>
     <div class="fsave"><button class="btn" id="tSaveAll">حفظ الإعدادات</button></div>`);
   $('#tSave').style.display = $('#tSave2').style.display = 'none';
-  if (window.__LIC_NAME) { const f = $('#tShop'); f.value = window.__LIC_NAME; f.readOnly = true; f.style.opacity = '.7';
-    f.insertAdjacentHTML('afterend', `<div class="hint">🔐 ${tx('النسخة مرخّصة لـ', 'Licensed to')} <b>${esc(window.__LIC_NAME)}</b> — ${tx('الاسم ده جزء من التفعيل ومينفعش يتغير', 'this name is part of the activation and cannot be changed')}</div>`); }
+  // an activated copy takes its shop name from the activation, so the name field becomes a plain line
+  if (window.__LIC_NAME) { const f = $('#tShop'); f.value = window.__LIC_NAME; f.type = 'hidden'; const lb = f.previousElementSibling; if (lb && lb.tagName === 'LABEL') lb.remove();
+    f.insertAdjacentHTML('afterend', `<div class="sw"><span>${tx('اسم المحل', 'Shop name')}<span class="sm mut" style="display:block">${tx('من التفعيل — بيظهر فوق وعلى الإيصالات', 'From the activation — shown at the top and on receipts')}</span></span><b>${esc(window.__LIC_NAME)}</b></div>`); }
   { const sv = $('#sheet .fsave'); foldSections($('#sheet'), ['🏪', '💰', '📈', '🧾', '👥', '🎧', '🔒']); $('#sheet').appendChild(sv); }
   $('#tSaveAll').onclick = () => $('#tSave').click();
   $('#tSave').onclick = () => {
