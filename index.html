@@ -278,6 +278,11 @@ input:not([type=checkbox]):not([type=radio]):not([type=hidden]):not([type=range]
 /* ---- CheckBook look (navy family) — shared by every app ---- */
 #nav button.on,.mk-tab.on{background:var(--acc)!important;color:var(--acc-ink)!important;box-shadow:var(--mk-pill-on)}
 #top header h1,#ttl{font-size:30px;font-weight:800;letter-spacing:-.5px;line-height:1.1}
+.fsb{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;margin:8px 0 0;padding:8px 14px;border:1px solid var(--line);border-radius:16px;background:var(--card);color:var(--ink);font:inherit;font-weight:700;font-size:15.5px;text-align:start;cursor:pointer}
+.fsb .fsi{width:36px;height:36px;border-radius:50%;background:var(--acc2);display:grid;place-items:center;font-size:17px;flex:none}.fsb .fst{flex:1}
+.fsb svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;opacity:.55;transition:transform .2s}[dir=rtl] .fsb svg{transform:scaleX(-1)}.fsb.on svg,[dir=rtl] .fsb.on svg{transform:rotate(90deg)}
+.fsb.on{border-color:var(--acc);border-bottom-left-radius:4px;border-bottom-right-radius:4px}.fsec{display:none;padding:4px 14px 14px;border:1px solid var(--acc);border-top:0;border-radius:0 0 16px 16px;margin-bottom:4px}.fsec.on{display:block}
+.fsave{position:sticky;bottom:-1px;background:var(--card);padding:12px 0 4px;margin-top:12px}
 </style>
 <script id="mk-cfg">window.MKCFG={hideBar:false,bar:{max:4,key:'store',isMore:()=>!!window.__isMore},find:{button:'#bSearch',pages:'.page',pageKey:pg=>pg.id.replace(/^pg-/,''),go:k=>go(k),query:{label:v=>'ابحث عن صنف "'+v+'"',input:'#qIn'}},/*mkx*/you:{after:'#tLang',label:'ألوان الخلفية',hint:'التطبيق ياخد ألوانه من خلفية موبايلك'},dockView:'.page.on',/*mkx-end*/vars:{ink:'--ink',mute:'--mut',acc:'--acc',on:'--acc-ink',tint:'--acc2'},tabs:'#nav',tab:'#nav button',
  overlays:[{sel:'#modal',cls:'on',panel:'#sheet',kind:'sheet'},{sel:'.mdd-scrim',cls:'on',panel:'.mdd',kind:'dialog'}],
@@ -1649,7 +1654,8 @@ const go=()=>scan(document.body);if(document.body)go();document.addEventListener
   <div class="seg" id="stSeg" style="margin-bottom:12px">
     <button data-f="all" class="on">الكل</button><button data-f="low">تحت حد الطلب</button><button data-f="out">نفد</button><button data-f="exp" id="stExpB" style="display:none">الصلاحية</button><button data-f="stale">راكد</button>
   </div>
-  <div class="chips sttools" style="margin-bottom:12px"><button type="button" class="vchip" id="stRep">📊 التقارير</button><button type="button" class="vchip" id="stOpen">📥 تسجيل البضاعة الموجودة</button><button type="button" class="vchip" id="stCnt">📋 جرد بالسكان</button><button type="button" class="vchip" id="stPro">🏷 العروض</button><button type="button" class="vchip" id="stExp">⏳ الصلاحية</button></div>
+  <button type="button" class="fsb" id="stTools" style="margin:0 0 12px"><span class="fsi">🧰</span><span class="fst">أدوات المخزون<span class="sm mut" style="display:block;font-weight:400">التقارير · تسجيل البضاعة الموجودة · الجرد · العروض</span></span><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
+  <div class="chips sttools" style="display:none"><button type="button" class="vchip" id="stRep">📊 التقارير</button><button type="button" class="vchip" id="stOpen">📥 تسجيل البضاعة الموجودة</button><button type="button" class="vchip" id="stCnt">📋 جرد بالسكان</button><button type="button" class="vchip" id="stPro">🏷 العروض</button><button type="button" class="vchip" id="stExp">⏳ الصلاحية</button></div>
   <div id="stList"></div>
 </section>
 
@@ -1675,21 +1681,24 @@ const go=()=>scan(document.body);if(document.body)go();document.addEventListener
     <div class="row"><input type="hidden" id="bDate"><button type="button" class="dtbtn" data-dt="bDate"></button><button class="btn sec sm" style="flex:none" data-now="bDate">الآن</button></div>
     <label>اسم المورد</label><input id="bSup" data-list="supList" autocomplete="off">
     <div id="bBuyOnly">
+    <label>طريقة الدفع</label>
+    <div class="chips" id="bPayC" style="margin-top:4px"></div>
+    <button type="button" class="fsb" id="bMoreT" style="min-height:48px;margin-top:14px"><span class="fst">تفاصيل المورد والفاتورة<span class="sm mut" style="display:block;font-weight:400">الموبايل، رقم الفاتورة، العنوان، الضريبة، الصورة</span></span><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
+    <div class="fsec" id="bMore">
     <div class="row">
       <div><label>موبايل المورد</label><input id="bSupPh" inputmode="tel" dir="ltr" placeholder="01xxxxxxxxx"></div>
       <div><label>رقم فاتورة المورد</label><input id="bSupInv" dir="ltr"></div>
     </div>
     <label>عنوان المورد</label><input id="bSupA">
     <div class="row"><div><label>الضريبة %</label><input id="bTax" inputmode="decimal" placeholder="0"></div><div></div></div>
-    <label>طريقة الدفع</label>
-    <div class="chips" id="bPayC" style="margin-top:4px"></div>
-    </div>
-    <label>ملاحظات</label><input id="bNote">
     <div id="bBuyOnly2">
     <label>صورة فاتورة المورد</label>
     <div class="phs" id="bPhs"></div>
     <button type="button" class="btn sec" id="bPhAdd" style="margin-top:6px">📷 صوّر فاتورة المورد أو اختار صورة</button>
     </div>
+    </div>
+    </div>
+    <label>ملاحظات</label><input id="bNote">
     <button class="btn" id="bNext">التالي ←</button>
   </div>
   <div id="bStep2" style="display:none">
@@ -1842,6 +1851,10 @@ function parseLocal(s) { const t = new Date(s).getTime(); return isNaN(t) ? Date
 const LANG = (() => { try { return localStorage.getItem('store-lang') === 'en' ? 'en' : 'ar'; } catch (e) { return 'ar'; } })(), EN = LANG === 'en';
 const tx = (ar, en) => EN ? en : ar;
 const I18N = `ج.م|EGP
+الموبايل، رقم الفاتورة، العنوان، الضريبة، الصورة|Mobile, invoice no., address, tax, photo
+تفاصيل المورد والفاتورة|Supplier and invoice details
+أدوات المخزون|Stock tools
+التقارير · تسجيل البضاعة الموجودة · الجرد · العروض|Reports · existing goods · stock count · offers
 مرتبات|Salaries
 الرقم السري غلط|Wrong PIN
 تم — من دلوقتي التطبيق هيطلب الرقم السري|Done — from now on the app asks for the PIN
@@ -4174,6 +4187,13 @@ $('#stRep').onclick = () => openReports();
 $('#stCnt').onclick = () => openCount();
 $('#stPro').onclick = () => openPromos();
 $('#stExp').onclick = () => openExpiry();
+// one Tools button instead of a row of chips: the chips stay (hidden) and the menu clicks them
+$('#stTools').onclick = () => {
+  const ch = [...document.querySelectorAll('.sttools .vchip')].filter(b => b.style.display !== 'none');
+  const d = mdOpen(`<h4>🧰 ${tx('أدوات المخزون', 'Stock tools')}</h4><div class="mdd-body">${ch.map((b, i) => `<button type="button" class="fsb" data-i="${i}"><span class="fst">${b.innerHTML}</span></button>`).join('')}</div>
+    <div class="mdd-acts"><button class="tbtn" data-x>${tx('إغلاق', 'Close')}</button></div>`);
+  d.el.addEventListener('click', e => { const b = e.target.closest('[data-i]'); if (e.target.closest('[data-x]')) return d.close(); if (!b) return; d.close(); setTimeout(() => ch[+b.dataset.i].click(), 200); });
+};
 $('#cIns').onclick = () => openIns();
 function pmText(it) {
   if (it.priceMode === 'manual') return 'سعر يدوي ' + egp(it.price);
@@ -4586,7 +4606,7 @@ function applyBuyMode() {
   $('#bH').textContent = o ? tx('📥 تسجيل البضاعة الموجودة في المحل', '📥 Record the goods already in the shop') : tx('فاتورة شراء — بيانات المورد', 'Purchase — supplier details');
   $('#bHint').textContent = o ? tx('سجّل كل صنف موجود عندك بكميته وتكلفته، يدوي أو بالسكانر. البضاعة دي بتدخل المخزون من غير ما تتحسب مشتريات ولا دين على مورد. اسم المورد اختياري. لو معاك سكانر متوصل بالجهاز اعمل سكان في أي وقت والصنف هيفتح لوحده.', 'Record every item you already have with its quantity and cost, by hand or with the scanner. These goods go into stock without counting as a purchase or a supplier debt. The supplier name is optional. With a scanner plugged into the device, scan at any time and the item opens by itself.')
     : tx('كل الخانات اختياري — دوس «التالي» وابدأ تضيف الأصناف.', 'Every field is optional — tap “Next” and start adding items.');
-  $('#bSave').textContent = o ? tx('حفظ البضاعة في المخزون', 'Save the goods to stock') : tx('حفظ الشراء', 'Save purchase');
+  $('#bSave').textContent = o ? tx('حفظ البضاعة في المخزون', 'Save the goods to stock') : tx('حفظ الشراء', 'Save purchase'); try { bMoreSync(); } catch (e) {}
   $('#bCancelOpen').style.display = o ? '' : 'none';
   $('#bBack').textContent = o ? tx('تعديل البيانات', 'Edit details') : tx('تعديل المورد', 'Edit supplier');
 }
@@ -4597,6 +4617,9 @@ function startOpening() {
     { title: tx('فاتورة شراء مفتوحة', 'Open purchase'), ok: tx('ألغيها وابدأ', 'Discard and start') }).then(ok => { if (ok) { BD.lines = []; begin(); } });
   begin();
 }
+$('#bMoreT').onclick = () => { $('#bMoreT').classList.toggle('on'); $('#bMore').classList.toggle('on'); };
+function bMoreSync() { const has = !!(['bSupPh', 'bSupInv', 'bSupA'].some(id => $('#' + id).value.trim()) || num($('#bTax').value) > 0 || bPhotos.length);
+  $('#bMoreT').classList.toggle('on', has); $('#bMore').classList.toggle('on', has); }
 $('#bCancelOpen').onclick = () => {
   const end = () => { resetBuy(); toast(tx('اتلغى تسجيل البضاعة الموجودة', 'Recording existing goods cancelled')); };
   if (!BD.lines.length) return end();
@@ -4710,6 +4733,17 @@ function openAddLine(init, idx, dup) {
     </div><div class="mdd-acts" style="flex-wrap:wrap"><button class="tbtn" data-x>${tx('إلغاء', 'Cancel')}</button>${isNew ? `<button class="tbtn" data-more>${tx('إضافة وتكرار', 'Add & repeat')}</button>` : ''}<button class="tbtn" data-ok>${isNew ? tx('إضافة', 'Add') : tx('حفظ', 'Save')}</button></div>`, 'bal');
   const el = d.el, V = id => { const x = $('#' + id, el); return x ? x.value.trim() : ''; };
   let itemId = L.itemId || null, photo = L.photo || '';
+  // simple form: safety stock, lead time, shelf, code and photo sit behind "More details"
+  { const body = $('.mdd-body', el), more = document.createElement('div'), tg = document.createElement('button');
+    const pick = [$('#aSafety', el) && $('#aSafety', el).closest('.row'), $('#aLoc', el) && $('#aLoc', el).parentElement];
+    const cf = $('#aCode', el) && $('#aCode', el).closest('.cf'); if (cf) pick.push(cf.previousElementSibling, cf, $('#aCodeH', el));
+    const ph = $('#aPh', el); if (ph) pick.push(ph.previousElementSibling, ph, $('#aPhAdd', el));
+    tg.type = 'button'; tg.className = 'fsb'; tg.style.minHeight = '48px';
+    tg.innerHTML = `<span class="fst">${tx('تفاصيل أكتر', 'More details')}<span class="sm mut" style="display:block;font-weight:400">${tx('الكود، الصورة، المخزون الاحتياطي، المكان', 'Code, photo, safety stock, shelf')}</span></span><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>`;
+    more.className = 'fsec'; pick.filter(Boolean).forEach(n => more.appendChild(n));
+    body.appendChild(tg); body.appendChild(more);
+    tg.onclick = () => { tg.classList.toggle('on'); more.classList.toggle('on'); };
+    if (L.code || L.loc || +L.safety || L.photo || dup === 'scan') tg.click(); }
   fillThumbs($('#aPh', el));
   let custom = false, keepPk = !!L.pack, oldPub = 0;
   const pubHint = () => { const h = $('#aPubH', el); if (!h) return; const n = num(V('aPub')), us = PKON ? pkUnits(pk) : null, u = us ? un(us[0][0]) : '';
@@ -5523,6 +5557,19 @@ function openLabels(t) {
 /* ================= modal ================= */
 function openModal(html, tall) { $('#sheet').innerHTML = html; $('#sheet').classList.toggle('tall', !!tall); $('#modal').classList.add('on'); }
 function closeModal() { $('#modal').classList.remove('on'); $('#sheet').innerHTML = ''; }
+/* Simple screens: every <h3> section of a dialog becomes one button that opens it; only one is open at a time. */
+function foldSections(box, ics) {
+  const hs = [...box.querySelectorAll(':scope > h3')]; if (hs.length < 2) return;
+  hs.forEach((h, i) => {
+    const sec = document.createElement('div'); sec.className = 'fsec'; let n = h.nextSibling;
+    while (n && !(n.nodeType === 1 && n.tagName === 'H3')) { const nx = n.nextSibling; sec.appendChild(n); n = nx; }
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'fsb';
+    b.innerHTML = `<span class="fsi">${(ics && ics[i]) || '•'}</span><span class="fst">${h.innerHTML}</span><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>`;
+    b.onclick = () => { const on = !b.classList.contains('on'); box.querySelectorAll('.fsb.on').forEach(x => { x.classList.remove('on'); x.nextSibling.classList.remove('on'); });
+      if (on) { b.classList.add('on'); sec.classList.add('on'); setTimeout(() => b.scrollIntoView({ block: 'nearest', behavior: 'smooth' }), 30); } };
+    h.replaceWith(b); b.after(sec);
+  });
+}
 $('#modal').addEventListener('click', e => { if (e.target.id === 'modal' || e.target.closest('[data-close]')) closeModal(); });
 const closeBtn = '<button class="ib" data-close aria-label="إغلاق"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>';
 window.onBack = () => { if (dlgStack.length) { dlgStack[dlgStack.length - 1](); return true; } if (sugBox.style.display === 'block') { hideSug(); return true; } if ($('#modal').classList.contains('on')) { closeModal(); return true; } if (page !== 'home') { go('home'); return true; } return false; };
@@ -5666,7 +5713,11 @@ $('#bSet').onclick = () => {
     <div class="sw"><span>استرجاع نسخة احتياطية</span><button class="btn sec sm" id="tImp">استرجاع</button></div>
     <div class="sw"><span>تصدير المخزون (Excel/CSV)</span><button class="btn sec sm" id="tCsv">تصدير</button></div>
     <div class="sw"><span>مسح السجلات (إعادة ضبط)</span><button class="btn dan sm" id="tReset">مسح…</button></div>
-    <div class="hint">البيانات محفوظة على الموبايل. احفظ نسخة احتياطية كل فترة — بتتحفظ في مجلد التنزيلات.</div>`);
+    <div class="hint">البيانات محفوظة على الموبايل. احفظ نسخة احتياطية كل فترة — بتتحفظ في مجلد التنزيلات.</div>
+    <div class="fsave"><button class="btn" id="tSaveAll">حفظ الإعدادات</button></div>`);
+  $('#tSave').style.display = $('#tSave2').style.display = 'none';
+  { const sv = $('#sheet .fsave'); foldSections($('#sheet'), ['🏪', '💰', '📈', '🧾', '👥', '🎧', '🔒']); $('#sheet').appendChild(sv); }
+  $('#tSaveAll').onclick = () => $('#tSave').click();
   $('#tSave').onclick = () => {
     const rk = $('#tRound').value;
     let rnd = rk === 'none' ? { mode: 'none', v: 0 } : rk.startsWith('dec') ? { mode: 'dec', v: +rk.slice(3) } : rk === 'custom' ? { mode: 'up', v: num($('#tRndStep').value) } : { mode: 'up', v: +rk.slice(2) };
