@@ -9,15 +9,25 @@ protocol.registerSchemesAsPrivileged([{ scheme: 'app', privileges: { standard: t
 
 if (!app.requestSingleInstanceLock()) app.quit();
 
-// The computer's own id for the one-device activation: Windows' MachineGuid (machine-id on Linux, for testing)
+// The computer's own id for the one-device activation. It comes from the motherboard (SMBIOS UUID), so formatting or
+// reinstalling Windows keeps it; it changes only with the motherboard. Machines with an empty or factory-default UUID
+// fall back to Windows' MachineGuid. Linux uses machine-id (testing only).
 let devId = null;
+const BAD = /^(0{8}-0{4}-0{4}-0{4}-0{12}|f{8}-f{4}-f{4}-f{4}-f{12}|03000200-0400-0500-0006-000700080009|12345678-1234-5678-90ab-cddeefaabbcc)$/i;
 function machineId() {
   if (devId !== null) return devId;
   devId = '';
+  const cp = require('child_process');
   try {
     if (process.platform === 'win32') {
-      const out = require('child_process').execFileSync('reg', ['query', 'HKLM\\SOFTWARE\\Microsoft\\Cryptography', '/v', 'MachineGuid', '/reg:64'], { encoding: 'utf8', windowsHide: true });
-      const m = out.match(/MachineGuid\s+REG_SZ\s+(\S+)/i); if (m) devId = m[1].toLowerCase();
+      try {
+        const u = cp.execFileSync('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', '(Get-CimInstance -ClassName Win32_ComputerSystemProduct).UUID'], { encoding: 'utf8', windowsHide: true, timeout: 15000 }).trim();
+        if (/^[0-9a-f-]{36}$/i.test(u) && !BAD.test(u)) devId = 'hw:' + u.toLowerCase();
+      } catch (e) {}
+      if (!devId) {
+        const out = cp.execFileSync('reg', ['query', 'HKLM\\SOFTWARE\\Microsoft\\Cryptography', '/v', 'MachineGuid', '/reg:64'], { encoding: 'utf8', windowsHide: true });
+        const m = out.match(/MachineGuid\s+REG_SZ\s+(\S+)/i); if (m) devId = m[1].toLowerCase();
+      }
     } else devId = require('fs').readFileSync('/etc/machine-id', 'utf8').trim();
   } catch (e) {}
   return devId;
@@ -58,6 +68,7 @@ app.whenReady().then(() => {
     if (!f.startsWith(ROOT + path.sep)) return new Response('Not found', { status: 404 });
     return net.fetch(pathToFileURL(f).toString());
   });
+  machineId(); // read once before the page asks for it
   open();
 });
 app.on('window-all-closed', () => app.quit());
