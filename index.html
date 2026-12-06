@@ -334,6 +334,12 @@ html.desk .stats{grid-template-columns:repeat(4,1fr);gap:16px}html.desk .stats>*
 html.desk .seg button{padding:11px 8px;font-size:15px}
 html.desk .page.in-l,html.desk .page.in-r{animation:none!important;transform:none!important}
 html.desk .sheet{max-width:min(920px,92vw);font-size:16px}html.desk .mdd{max-width:600px}html.desk .mdd.rcd,html.desk .mdd.ivd{max-width:640px}
+html.desk #bStep2{display:grid;grid-template-columns:minmax(400px,6fr) minmax(380px,5fr);gap:24px;align-items:start}
+html.desk #bStep2>*{grid-column:2}html.desk #bStep2>#bEntry{grid-column:1;grid-row:1/span 9}
+html.desk #bAddIt{display:none}
+html.desk #bEntry .mdd{position:static;transform:none;opacity:1;width:auto;max-width:none;max-height:none;overflow:visible;box-shadow:none;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:22px}
+html.desk #bEntry .mdd h4{margin-bottom:12px}html.desk #bEntry .mdd-acts{position:sticky;bottom:0;background:var(--card);padding-top:12px}
+html.desk .bl.sel{outline:2px solid var(--acc);outline-offset:-2px;border-radius:14px}html.desk .bl{cursor:pointer}
 html.desk #toast{bottom:28px}
 </style>
 <script>try{if(window.Desktop)document.documentElement.classList.add('desk')}catch(e){}</script>
@@ -1755,6 +1761,7 @@ const go=()=>scan(document.body);if(document.body)go();document.addEventListener
     <button class="btn" id="bNext">التالي ←</button>
   </div>
   <div id="bStep2" style="display:none">
+    <div id="bEntry"></div>
     <div class="card bsum"><div id="bSum" style="display:flex;flex:1;min-width:0"></div><button type="button" class="btn sec sm" id="bBack" style="flex:none;width:auto">تعديل المورد</button></div>
     <div id="bLines"></div>
     <button class="btn fab-in" id="bAddIt">+ إضافة صنف</button>
@@ -4186,8 +4193,9 @@ function dkHome() {
     <div class="dk-big">${big.map((p, i) => dkTile(p, i === 0)).join('')}</div><div class="dk-sec">${tx('كل الأقسام', 'All sections')}</div><div class="dk-grid">${rest.map(p => dkTile(p)).join('')}</div>`;
   if (h.dataset.h !== html) { h.dataset.h = html; h.innerHTML = html; }
 }
+function dkBuyEntry() { if (DK_ON && page === 'buy' && BD.step === 2 && $('#bStep2').offsetParent !== null && !$('#bEntry')._d) openAddLine({}); }
 function dkSync(p) {
-  if (!DK_ON) return; if (!$('#dsk')) return dkBuild();
+  if (!DK_ON) return; if (p === 'buy') setTimeout(dkBuyEntry, 0); if (!$('#dsk')) return dkBuild();
   $$('#dsk [data-dk]').forEach(b => b.classList.toggle('on', b.dataset.dk === p));
   const bd = $('#plBdg'), dk = $('#dkBdg'); if (dk) { const on = !!(bd && bd.style.display !== 'none' && bd.textContent.trim()); dk.textContent = on ? bd.textContent : ''; dk.classList.toggle('on', on); }
   if (p === 'home') dkHome();
@@ -4769,7 +4777,7 @@ $('#stOpen').onclick = () => startOpening();
 function buyStep(n) {
   BD.step = n; saveBD(); applyBuyMode();
   $('#bStep1').style.display = n === 1 ? '' : 'none'; $('#bStep2').style.display = n === 2 ? '' : 'none';
-  if (n === 2) renderBuyLines();
+  if (n === 2) { renderBuyLines(); dkBuyEntry(); } else if (DK_ON && $('#bEntry')._d) $('#bEntry')._d.close();
   window.scrollTo(0, 0);
 }
 function restoreBD() {
@@ -4805,7 +4813,7 @@ function renderBuyLines() {
 }
 $('#bLines').addEventListener('click', e => {
   const row = e.target.closest('[data-i]'); if (!row) return; const i = +row.dataset.i;
-  if (e.target.closest('[data-del]')) { BD.lines.splice(i, 1); saveBD(); renderBuyLines(); return; }
+  if (e.target.closest('[data-del]')) { BD.lines.splice(i, 1); saveBD(); renderBuyLines(); if (DK_ON && $('#bEntry')._d) openAddLine({}); return; }
   if (e.target.closest('[data-dup]')) { const l = BD.lines[i]; openAddLine({ ...l, color: '', size: '', qty: '', bq: '', code: '', sn: '' }, null, true); return; }
   if (e.target.closest('[data-ph]')) { viewPhoto(e.target.closest('[data-ph]').dataset.ph); return; }
   openAddLine(BD.lines[i], i);
@@ -4871,6 +4879,14 @@ function openAddLine(init, idx, dup) {
     <label>${tx('صورة الصنف (اختياري)', 'Item photo (optional)')}</label>
     <div class="phs" id="aPh">${L.photo ? thumbs([L.photo], true) : ''}</div><button type="button" class="btn sec sm" id="aPhAdd" style="margin-top:6px">📷 ${tx('صوّر الصنف', 'Photograph the item')}</button>
     </div><div class="mdd-acts" style="flex-wrap:wrap"><button class="tbtn" data-x>${tx('إلغاء', 'Cancel')}</button>${isNew ? `<button class="tbtn" data-more>${tx('إضافة وتكرار', 'Add & repeat')}</button>` : ''}<button class="tbtn" data-ok>${isNew ? tx('إضافة', 'Add') : tx('حفظ', 'Save')}</button></div>`, 'bal');
+  /* Windows: the form is not a pop-up, it sits in the right half next to the list of added items */
+  const dock = !!(DK_ON && page === 'buy' && $('#bEntry') && $('#bStep2').offsetParent !== null);
+  if (dock) {
+    const host = $('#bEntry'); if (host._d) { try { host._d.close(); } catch (e) {} }
+    const scrim = d.el.parentElement; dlgStack.pop(); host.innerHTML = ''; host.appendChild(d.el); scrim.remove(); host._d = d;
+    const c0 = d.close; d.close = v => { c0(v); d.el.remove(); if (host._d === d) host._d = null; };
+    $$('#bLines .bl').forEach(r => r.classList.toggle('sel', idx != null && +r.dataset.i === idx));
+  }
   const el = d.el, V = id => { const x = $('#' + id, el); return x ? x.value.trim() : ''; };
   let itemId = L.itemId || null, photo = L.photo || '';
   // simple form: safety stock, lead time, shelf, code and photo sit behind "More details"
@@ -5007,12 +5023,13 @@ function openAddLine(init, idx, dup) {
     return '';
   };
   el.addEventListener('click', e => {
-    if (e.target.closest('[data-x]')) return d.close();
+    if (e.target.closest('[data-x]')) { d.close(); if (dock) setTimeout(() => openAddLine({}), 0); return; }
     const ok = e.target.closest('[data-ok]'), more = e.target.closest('[data-more]'); if (!ok && !more) return;
     const l = read(), err = check(l); if (err) return toast(err, 3000);
     if (isNew) BD.lines.push(l); else BD.lines[idx] = l;
     saveBD(); renderBuyLines(); d.close();
-    if (more) setTimeout(() => openAddLine({ ...l, key: null, color: '', size: '', qty: '', bq: '', code: '', sn: '', exp: '', batch: '' }, null, true), 120);
+    if (more) setTimeout(() => openAddLine({ ...l, key: null, color: '', size: '', qty: '', bq: '', code: '', sn: '', exp: '', batch: '' }, null, true), dock ? 0 : 120);
+    else if (dock) setTimeout(() => openAddLine({}), 0);
   });
   if (!L.name) setTimeout(() => $('#aName', el).focus(), 250);
 }
