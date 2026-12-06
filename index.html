@@ -289,7 +289,7 @@ input:not([type=checkbox]):not([type=radio]):not([type=hidden]):not([type=range]
 #ttl .aic.has-logo{width:1.55em;height:1.55em;font-size:.9em;border-radius:14px}
 /* ===== Windows app layout: side menu, big tiles on Home, full-width pages (not used on the phone) ===== */
 html.desk{--dkw:248px;--dkh:78px}
-html.desk:not(#z1):not(#z2):not(#z3):not(#z4) #nav,html.desk:not(#z1):not(#z2):not(#z3):not(#z4) .mk-dock,html.desk:not(#z1):not(#z2):not(#z3) .mk-fab,html.desk:not(#z1):not(#z2):not(#z3) .fab,html.desk:not(#z1):not(#z2) #bHome,html.desk:not(#z1):not(#z2) [data-mkx-morebtn]{display:none!important}
+html.desk:not(#z1):not(#z2):not(#z3):not(#z4) #nav,html.desk:not(#z1):not(#z2):not(#z3):not(#z4) .mk-dock,html.desk:not(#z1):not(#z2):not(#z3) .mk-fab,html.desk:not(#z1):not(#z2):not(#z3) .fab,html.desk:not(#z1):not(#z2) [data-mkx-morebtn]{display:none!important}
 html.desk .mk-appbar::after{display:none!important}
 html.desk{--mk-dock-h:0px!important}
 html.desk body{padding-bottom:0!important}
@@ -297,6 +297,7 @@ html.desk #top{position:fixed!important;top:0;left:0;right:0;height:var(--dkh);z
 html.desk #top header{max-width:none!important;margin:0!important;height:var(--dkh);padding:0 28px!important;display:flex;align-items:center;gap:14px;box-sizing:border-box}
 html.desk #ttl,html.desk #top header h1{font-size:36px!important;font-weight:800!important;letter-spacing:-.3px;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 html.desk #ttl .aic{flex:none}html.desk #ttl .aic.has-logo{width:58px;height:58px;font-size:inherit;border-radius:16px}
+#bScan{display:none}html.desk #bScan.ib{display:grid}
 html.desk #top header .ib{width:48px;height:48px}html.desk #top header .ib svg{width:24px;height:24px}
 .dk-clock{flex:none;text-align:end;line-height:1.2;margin-inline-end:8px}.dk-clock b{display:block;font-size:22px;font-weight:700;font-variant-numeric:tabular-nums}.dk-clock span{font-size:13px;color:var(--mut)}
 #dsk{display:none}
@@ -347,7 +348,7 @@ html.desk #toast{bottom:28px}
 <script id="mk-cfg">window.MKCFG={hideBar:false,bar:{max:window.Desktop?99:4,key:'store',isMore:()=>!!window.__isMore},find:{button:'#bSearch',pages:'.page',pageKey:pg=>pg.id.replace(/^pg-/,''),go:k=>go(k),query:{label:v=>'ابحث عن صنف "'+v+'"',input:'#qIn'}},/*mkx*/you:{after:'#tLang',label:'ألوان الخلفية',hint:'التطبيق ياخد ألوانه من خلفية موبايلك'},dockView:'.page.on',/*mkx-end*/vars:{ink:'--ink',mute:'--mut',acc:'--acc',on:'--acc-ink',tint:'--acc2'},tabs:'#nav',tab:'#nav button',
  overlays:[{sel:'#modal',cls:'on',panel:'#sheet',kind:'sheet'},{sel:'.mdd-scrim',cls:'on',panel:'.mdd',kind:'dialog'}],
  closers:[{sel:'.acbox',open:el=>el.style.display==='block',close:el=>{el.style.display='none'},keep:'.ac'}],
- title:'#ttl',dotSel:'.mk-dot',gear:'#bSet',hbtns:'#bHome,#bSearch,#bSync',autoSelect:true,weekStart:6,choose:'اختر…',
+ title:'#ttl',dotSel:'.mk-dot',gear:'#bSet',hbtns:'#bHome,#bScan,#bSearch,#bSync',autoSelect:true,weekStart:6,choose:'اختر…',
  home:()=>{if(typeof page!=='undefined'&&page!=='home'&&typeof go==='function'){go('home');return true}return false},
  text:{date:'اختر التاريخ',month:'اختر الشهر',none:'بدون تاريخ',cancel:'إلغاء',ok:'موافق',clear:'مسح',today:'اليوم',thism:'هذا الشهر',chooseD:'اختر التاريخ',chooseM:'اختر الشهر',comma:'،',short:0,
   mon:['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'],wd:['الأحد','الإثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'],wl:['ح','ن','ث','ر','خ','ج','س']}};</script>
@@ -1676,6 +1677,7 @@ const go=()=>scan(document.body);if(document.body)go();document.addEventListener
   <h1 id="ttl">المخزون</h1>
   <button class="ib" id="bSync" aria-label="المزامنة" style="display:none"></button>
   <button class="ib on" id="bHome" aria-label="الرئيسية"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg></button>
+  <button class="ib" id="bScan" aria-label="Barcode scanner"><svg viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 8v8M10.5 8v8M14 8v8M17 8v8"/></svg></button>
   <button class="ib" id="bSearch" aria-label="بحث"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button>
   <button class="ib" id="bSet" aria-label="الإعدادات"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
 </header>
@@ -5757,6 +5759,30 @@ $('#bSearch').onclick = () => {
     <div class="ac"><input id="qIn" placeholder="${tx('اسم الصنف أو الكود أو المسلسل أو IMEI…', 'Item name, code, serial or IMEI…')}" autocomplete="off"></div><div id="qRes" style="margin-top:12px"></div>`, true);
   const inp = $('#qIn');
   ac(inp, it => { const h = snHit; snHit = null; if (h) showSn(h); else showItem(it); }, { scan: true, onType: () => { const e = C.SN[norm(inp.value)]; if (e) showSn(e); else $('#qRes').innerHTML = ''; }, empty: q => C.SN[norm(q)] ? '' : `<b style="color:var(--red)">غير موجود</b> — لا يوجد صنف باسم «${esc(q)}».` });
+  setTimeout(() => inp.focus(), 60);
+};
+
+/* ---- Windows: the scanner button in the header. A USB / Bluetooth barcode scanner works on every page anyway; this panel shows what a code is ---- */
+$('#bScan').setAttribute('aria-label', tx('ماسح الباركود', 'Barcode scanner'));
+$('#bScan').title = tx('ماسح الباركود', 'Barcode scanner');
+$('#bScan').onclick = () => {
+  openModal(`<div class="top"><h2>${tx('ماسح الباركود', 'Barcode scanner')}</h2>${closeBtn}</div>
+    <div class="card" style="box-shadow:none;text-align:center"><div style="width:64px;height:64px;margin:4px auto 10px;border-radius:20px;background:var(--acc2);color:var(--acc);display:grid;place-items:center"><svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 8v8M10.5 8v8M14 8v8M17 8v8"/></svg></div>
+    <div class="b" style="font-size:18px">${tx('جاهز للمسح', 'Ready to scan')}</div>
+    <div class="sm mut" style="margin-top:4px">${tx('وجّه السكانر على الباركود، أو اكتب الكود واضغط Enter.', 'Point the scanner at the barcode, or type the code and press Enter.')}</div>
+    <input id="scIn" dir="ltr" autocomplete="off" style="margin-top:12px;text-align:center;font-size:20px" placeholder="${tx('الكود', 'Code')}"></div>
+    <div id="qRes" style="margin-top:12px"></div>
+    <div class="sm mut" style="margin-top:10px">${tx('السكانر شغّال في أي صفحة بدون الضغط على هذا الزر: في البيع بيضيف الصنف للفاتورة، وفي الشراء بيفتح سطر الصنف.', 'The scanner works on every page without this button: on Sell it adds the item to the invoice, on Buy it opens the item line.')}</div>`, true);
+  const inp = $('#scIn'), look = () => {
+    const raw = inp.value.trim(); if (!raw) return; const code = scanIn(raw); snHit = null;
+    const m = byCode(code), h = snHit; snHit = null;
+    if (h) showSn(h);
+    else if (m) showItem(m[0]);
+    else $('#qRes').innerHTML = `<div class="card" style="box-shadow:none"><b style="color:var(--red)">${tx('غير موجود', 'Not found')}</b> — ${tx('مفيش صنف بالكود', 'No item with the code')} <span class="ltr">${esc(code)}</span>${can('buy') ? `<div class="row" style="margin-top:12px"><button class="btn sm" id="scNew">${tx('إضافة صنف جديد بهذا الكود', 'Add a new item with this code')}</button></div>` : ''}</div>`;
+    if ($('#scNew')) $('#scNew').onclick = () => { closeModal(); go('buy'); buyScan(code); };
+    inp.value = ''; if (!m && !h) inp.focus(); else setTimeout(() => inp.focus(), 0);
+  };
+  inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); look(); } });
   setTimeout(() => inp.focus(), 60);
 };
 function showItem(it) {
