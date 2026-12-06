@@ -283,7 +283,16 @@ input:not([type=checkbox]):not([type=radio]):not([type=hidden]):not([type=range]
 .fsb svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;opacity:.55;transition:transform .2s}[dir=rtl] .fsb svg{transform:scaleX(-1)}.fsb.on svg,[dir=rtl] .fsb.on svg{transform:rotate(90deg)}
 .fsb.on{border-color:var(--acc);border-bottom-left-radius:4px;border-bottom-right-radius:4px}.fsec{display:none;padding:4px 14px 14px;border:1px solid var(--acc);border-top:0;border-radius:0 0 16px 16px;margin-bottom:4px}.fsec.on{display:block}
 .fsave{position:sticky;bottom:-1px;background:var(--card);padding:12px 0 4px;margin-top:12px}
+/* shop logo in the top bar / home / settings */
+.aic.has-logo,.hm-logo.has-logo{background:#fff;border:1px solid var(--line);overflow:hidden;padding:0}
+.aic.has-logo img,.hm-logo.has-logo img{width:100%;height:100%;object-fit:contain;display:block}
+#ttl .aic.has-logo{width:1.55em;height:1.55em;font-size:.9em;border-radius:14px}
+/* Windows: roomier windows and lists */
+html.desk .mdd{max-width:520px}html.desk .mdd.rcd,html.desk .mdd.ivd{max-width:560px}html.desk .mdd.dp,html.desk .mdd.tp{max-width:380px}
+html.desk .mdd-body{font-size:16px;line-height:24px}html.desk .mdd h4{font-size:24px}
+html.desk .sheet{max-width:840px}
 </style>
+<script>try{if(window.Desktop)document.documentElement.classList.add('desk')}catch(e){}</script>
 <script id="mk-cfg">window.MKCFG={hideBar:false,bar:{max:4,key:'store',isMore:()=>!!window.__isMore},find:{button:'#bSearch',pages:'.page',pageKey:pg=>pg.id.replace(/^pg-/,''),go:k=>go(k),query:{label:v=>'ابحث عن صنف "'+v+'"',input:'#qIn'}},/*mkx*/you:{after:'#tLang',label:'ألوان الخلفية',hint:'التطبيق ياخد ألوانه من خلفية موبايلك'},dockView:'.page.on',/*mkx-end*/vars:{ink:'--ink',mute:'--mut',acc:'--acc',on:'--acc-ink',tint:'--acc2'},tabs:'#nav',tab:'#nav button',
  overlays:[{sel:'#modal',cls:'on',panel:'#sheet',kind:'sheet'},{sel:'.mdd-scrim',cls:'on',panel:'.mdd',kind:'dialog'}],
  closers:[{sel:'.acbox',open:el=>el.style.display==='block',close:el=>{el.style.display='none'},keep:'.ac'}],
@@ -3145,8 +3154,10 @@ function openMySettings() {
     <div class="sw"><span>👤 ${esc(u ? u.name : '')}</span><button class="btn sec sm" id="tSwitch">تبديل المستخدم</button></div>
     <div class="sw"><span>قفل بالبصمة</span><button class="btn sec sm" id="tLock">…</button></div>
     <label>لغة التطبيق</label>${langSeg()}
+    ${themeSeg()}${sizeSeg()}
     <div class="hint">باقي الإعدادات مع المالك.</div>`);
   $('#tSwitch').onclick = () => { closeModal(); logout(); };
+  wireTheme(); wireSize();
   wireLang();
   lockUi();
 }
@@ -3698,7 +3709,7 @@ function supRetDlg(s, rows) {
 }
 function sretBody(t) {
   const sh = S.settings.shop, kv = (a, b, cls = '') => `<div class="kv ${cls}"><span>${a}</span><span>${b}</span></div>`;
-  return `<div class="rc"><div class="c"><div class="lg">${A().ic}</div><div class="shop">${esc(sh.name || 'DayFit')}</div></div><div class="hr"></div>
+  return `<div class="rc"><div class="c">${rcLogo(sh)}<div class="shop">${esc(sh.name || 'DayFit')}</div></div><div class="hr"></div>
     ${kv('مرتجع للمورد', `<b class="n">#${rno(t)}</b>`)}${kv('التاريخ', fdt(t.ts))}${t.supplier ? kv('المورد', esc(t.supplier)) : ''}<div class="hr"></div>
     ${t.lines.map(l => { const [it, v] = findVariant(l.vid); return `<div class="ln"><div class="nm">${esc(it ? it.name : 'صنف')}</div><div class="vr">${v ? esc([v.color, v.size].filter(Boolean).join(' — ')) + ' · <span class="n">' + esc(v.code || fmtCode(v.serial)) + '</span>' : ''}</div>
       <div class="kv"><span>${v && pkOf(v) ? esc(pkTxt(it, v, l.qty)) : `${nn(l.qty)} × ${nn(l.cost)}`}${l.dmgQ ? ` <span class="s">(تالف ${fmt(l.dmgQ)})</span>` : ''}</span><span class="b">${nn(l.qty * l.cost)}</span></div></div>`; }).join('')}
@@ -3814,10 +3825,14 @@ function openCount() {
 }
 
 /* ================= receipts (print + WhatsApp) ================= */
-const RC_CSS = `.rc{font-family:system-ui,'Segoe UI',Tahoma,Arial,sans-serif;color:#000;background:#fff;font-size:13px;line-height:1.45;padding:10px 12px}
-.rc .c{text-align:center}.rc .shop{font-size:24px;font-weight:800;letter-spacing:.5px}.rc .s{font-size:11.5px;color:#333}
-.rc .hr{border-top:1px dashed #000;margin:8px 0}.rc .kv{display:flex;justify-content:space-between;gap:8px}.rc .b{font-weight:700}
-.rc .ln{margin:5px 0}.rc .ln .nm{font-weight:600}.rc .ln .vr{font-size:11.5px;color:#333}.rc .tt{font-size:16px;font-weight:800}.rc .lg{font-size:30px;line-height:1.1}.rc .n{direction:ltr;unicode-bidi:isolate}`;
+const RC_CSS = `.rc{font-family:system-ui,'Segoe UI',Tahoma,Arial,sans-serif;color:#000;background:#fff;font-size:13px;line-height:1.5;padding:12px 14px;box-sizing:border-box}
+.rc,.rc *{color:#000!important;opacity:1!important;text-shadow:none!important;box-shadow:none!important}
+.rc .c{text-align:center}.rc .shop{font-size:24px;font-weight:800;letter-spacing:.3px;margin:2px 0}.rc .s{font-size:12px}
+.rc .hr{display:block;height:0;border:0!important;border-top:1.5px solid #000!important;margin:9px 0;padding:0;background:none!important}
+.rc .kv{display:flex!important;justify-content:space-between;gap:10px;margin:2px 0;padding:0;background:none;border:0;grid-template-columns:none}
+.rc .kv>span{font-size:inherit;background:none}.rc .kv b{display:inline;font-size:inherit;font-weight:700}.rc .kv .s{font-size:12px}
+.rc .b{font-weight:700}.rc .ln{margin:6px 0}.rc .ln .nm{font-weight:700}.rc .ln .vr{font-size:12px}.rc .tt{font-size:16px;font-weight:800}
+.rc .lg{text-align:center;line-height:1;margin:0 0 4px}.rc .lg img{display:block;margin:0 auto;max-height:64px;max-width:70%;object-fit:contain;filter:grayscale(1) contrast(1.25)}.rc .n{direction:ltr;unicode-bidi:isolate}`;
 document.head.insertAdjacentHTML('beforeend', '<style>' + RC_CSS + '</style>');
 function rcLines(t) {
   return t.lines.map((l, i) => { const [it, v] = findVariant(l.vid) || [], w = it && t.type === 'sell' ? warOf(it) : 0; const pn = l.pn || 1; return { name: it ? it.name : 'صنف', vr: [v ? [v.color, v.size].filter(Boolean).join(' — ') : '', l.pu ? un(l.pu) : ''].filter(Boolean).join(' · '), sn: l.sn || [], war: w > 0 ? addMonths(t.ts, w) : 0, qty: l.qty / pn, price: l.price * pn, list: (l.list || l.price) * pn, disc: l.disc || 0, back: t.type === 'sell' ? returnedQty(t.id, i) / pn : 0, why: l.why ? (l.why === 'other' && l.whyTxt ? l.whyTxt : reasonTxt(l.why)) : '' }; });
@@ -3836,7 +3851,7 @@ function rcModel(t) {
 const nn = n => `<span class="n">${fmt(n)}</span>`;
 function receiptBody(t) {
   const m = rcModel(t), sh = m.sh, kv = (a, b, cls = '') => `<div class="kv ${cls}"><span>${a}</span><span>${b}</span></div>`;
-  return `<div class="rc"><div class="c"><div class="lg">${A().ic}</div><div class="shop">${esc(sh.name || 'DayFit')}</div>${sh.addr ? `<div class="s">${esc(sh.addr)}</div>` : ''}${sh.phone ? `<div class="s n">${esc(sh.phone)}</div>` : ''}</div>
+  return `<div class="rc"><div class="c">${rcLogo(sh)}<div class="shop">${esc(sh.name || 'DayFit')}</div>${sh.addr ? `<div class="s">${esc(sh.addr)}</div>` : ''}${sh.phone ? `<div class="s n">${esc(sh.phone)}</div>` : ''}</div>
     <div class="hr"></div>
     ${kv(m.isRet ? 'إيصال مرتجع' : 'فاتورة بيع', `<b class="n">#${rno(t)}</b>`)}
     ${kv('التاريخ', new Date(t.ts).toLocaleDateString(LOC, { day: 'numeric', month: 'numeric', year: 'numeric' }) + ' ' + ftime(t.ts))}
@@ -3865,6 +3880,44 @@ function receiptBody(t) {
 function receiptDoc(t, body) {
   return `<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>${esc(S.settings.shop.name || 'DayFit')} #${rno(t)}</title>
     <style>@page{margin:6mm}body{margin:0;background:#fff}.rc{max-width:76mm;margin:0 auto}${RC_CSS}</style></head><body>${tr(body || receiptBody(t))}</body></html>`.replace('lang="ar" dir="rtl"', EN ? 'lang="en" dir="ltr"' : 'lang="ar" dir="rtl"');
+}
+
+function rcLogo(sh) { return sh && sh.logo ? `<div class="lg"><img alt="" src="${sh.logo}"></div>` : ''; }
+function rcBodyFor(t) { return t.type === 'sret' || t.type === 'dmg' ? sretBody(t) : isSupT(t) ? buyBody(t) : receiptBody(t); }
+const b64u8 = u => { let s = ''; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(s); };
+function jpegToPdf(jb64, w, h) {
+  const bin = atob(jb64), n = bin.length, jp = new Uint8Array(n); for (let i = 0; i < n; i++) jp[i] = bin.charCodeAt(i);
+  const pw = 226.77, ph = +(pw * h / w).toFixed(2), enc = x => new TextEncoder().encode(x), parts = [], off = []; let len = 0;
+  const push = u => { parts.push(u); len += u.length; }, obj = (i, x) => { off[i] = len; push(enc(`${i} 0 obj\n${x}\nendobj\n`)); };
+  push(enc('%PDF-1.4\n'));
+  obj(1, '<</Type/Catalog/Pages 2 0 R>>'); obj(2, '<</Type/Pages/Kids[3 0 R]/Count 1>>');
+  obj(3, `<</Type/Page/Parent 2 0 R/MediaBox[0 0 ${pw} ${ph}]/Resources<</XObject<</Im0 4 0 R>>>>/Contents 5 0 R>>`);
+  off[4] = len; push(enc(`4 0 obj\n<</Type/XObject/Subtype/Image/Width ${w}/Height ${h}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${n}>>\nstream\n`)); push(jp); push(enc('\nendstream\nendobj\n'));
+  const cs = `q ${pw} 0 0 ${ph} 0 0 cm /Im0 Do Q`; obj(5, `<</Length ${cs.length}>>\nstream\n${cs}\nendstream`);
+  const xr = len; let x = 'xref\n0 6\n0000000000 65535 f \n'; for (let i = 1; i <= 5; i++) x += String(off[i]).padStart(10, '0') + ' 00000 n \n';
+  push(enc(x + `trailer\n<</Size 6/Root 1 0 R>>\nstartxref\n${xr}\n%%EOF`));
+  const out = new Uint8Array(len); let o = 0; parts.forEach(u => { out.set(u, o); o += u.length; }); return b64u8(out);
+}
+/* the receipt as a sharp picture (PNG) and as a one-page PDF, both pure black on white */
+async function rcFiles(body) {
+  const img = new Image(); await new Promise((ok, no) => { img.onload = ok; img.onerror = no; img.src = rcImage(tr(body)); });
+  const k = 3, c = document.createElement('canvas'); c.width = img.naturalWidth * k; c.height = img.naturalHeight * k;
+  const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height);
+  return { png: c.toDataURL('image/png').split(',')[1], pdf: jpegToPdf(c.toDataURL('image/jpeg', 0.93).split(',')[1], c.width, c.height) };
+}
+async function shareReceipt(t, phone, kind) {
+  toast(tx('جاري تجهيز الفاتورة…', 'Preparing the receipt…'), 1600);
+  let r; try { r = await rcFiles(rcBodyFor(t)); } catch (e) { return toast(tx('تعذر تجهيز الفاتورة', 'Could not prepare the receipt'), 3000); }
+  const nm = ((S.settings.shop.name || 'DayFit') + ' ' + rno(t)).replace(/[\\/:*?"<>|#]+/g, ' ').replace(/\s+/g, ' ').trim(), pdf = kind === 'pdf';
+  const file = nm + (pdf ? '.pdf' : '.png'), mime = pdf ? 'application/pdf' : 'image/png', b64 = pdf ? r.pdf : r.png, ph = phone ? waPhone(phone) : '';
+  if (window.Android && Android.shareFile) return void Android.shareFile(file, mime, b64, ph);
+  if (window.Desktop && Desktop.saveFile) {
+    const f = await Desktop.saveFile(file, b64, false); try { await Desktop.copyImage(r.png); } catch (e) {}
+    if (ph) openUrl('https://wa.me/' + ph);
+    return toast(tx('الفاتورة اتحفظت في Downloads واتنسخت كصورة — الصقها في الواتساب (Ctrl+V)', 'Saved to Downloads and copied as a picture — paste it in WhatsApp (Ctrl+V)'), 7000);
+  }
+  const a = document.createElement('a'); a.href = `data:${mime};base64,${b64}`; a.download = file; document.body.appendChild(a); a.click(); a.remove();
+  if (ph) openUrl('https://wa.me/' + ph);
 }
 function receiptText(t) {
   const m = rcModel(t), sh = m.sh, L = [];
@@ -3900,7 +3953,8 @@ function printHtml(html, job) {
   if (window.Android && Android.print) { Android.print(html, job); return; }
   const f = document.createElement('iframe'); f.style.cssText = 'position:fixed;width:0;height:0;border:0;left:0;bottom:0'; document.body.appendChild(f);
   f.contentDocument.open(); f.contentDocument.write(html); f.contentDocument.close();
-  setTimeout(() => { try { f.contentWindow.print(); } catch (e) {} setTimeout(() => f.remove(), 1500); }, 250);
+  const t0 = document.title; if (job) document.title = job;
+  setTimeout(() => { try { f.contentWindow.print(); } catch (e) {} setTimeout(() => { f.remove(); document.title = t0; }, 1500); }, 250);
 }
 function openReceipt(t) {
   if (demoJustBlocked()) return;
@@ -3908,11 +3962,12 @@ function openReceipt(t) {
   const c = t.cid ? S.customers.find(x => x.id === t.cid) : null;
   const d = mdOpen(`<h4>${t.type === 'ret' ? 'إيصال المرتجع' : 'الإيصال'}</h4><div class="mdd-body"><div class="rcwrap">${receiptBody(t)}</div>
     <label>موبايل العميل للواتساب (اختياري)</label><input id="rcPh" dir="ltr" inputmode="tel" value="${esc(invPhone(t))}" placeholder="01xxxxxxxxx"></div>
-    <div class="mdd-acts" style="flex-wrap:wrap"><button class="tbtn" data-x>إغلاق</button><button class="tbtn" data-wa>واتساب</button><button class="tbtn" data-pr>طباعة / PDF</button></div>`, 'rcd');
+    <div class="mdd-acts" style="flex-wrap:wrap"><button class="tbtn" data-x>إغلاق</button><button class="tbtn" data-img>${tx('صورة', 'Picture')}</button><button class="tbtn" data-wa>${tx('واتساب PDF', 'WhatsApp PDF')}</button><button class="tbtn" data-pr>${tx('طباعة', 'Print')}</button></div>`, 'rcd');
   d.el.addEventListener('click', e => {
     if (e.target.closest('[data-x]')) return d.close();
     if (e.target.closest('[data-pr]')) return printHtml(receiptDoc(t), (S.settings.shop.name || 'DayFit') + ' ' + rno(t));
-    if (e.target.closest('[data-wa]')) sendWa($('#rcPh', d.el).value.trim(), receiptText(t));
+    if (e.target.closest('[data-wa]')) shareReceipt(t, $('#rcPh', d.el).value.trim(), 'pdf');
+    if (e.target.closest('[data-img]')) shareReceipt(t, $('#rcPh', d.el).value.trim(), 'png');
   });
 }
 
@@ -4073,7 +4128,9 @@ function nmSplit(n) { const w = String(n).trim().split(/\s+/); if (w.length > 1 
 function setTitle() {
   const n = String(S.settings.shop.name || 'DayFit').trim() || 'DayFit', t = $('#ttl'), ic = A().ic;
   let ie = t.querySelector('.aic'); if (!ie) { ie = document.createElement('span'); ie.className = 'aic'; ie.setAttribute('aria-hidden', 'true'); t.prepend(ie); }
-  if (ie.textContent !== ic) ie.textContent = ic;
+  const lg = S.settings.shop.logo || '';
+  if (lg) { if (ie.dataset.lg !== lg) { ie.dataset.lg = lg; ie.innerHTML = `<img alt="" src="${lg}">`; } } else if (ie.dataset.lg || ie.textContent !== ic) { delete ie.dataset.lg; ie.textContent = ic; }
+  ie.classList.toggle('has-logo', !!lg);
   const [nm, sb] = nmSplit(n), tw0 = t.querySelector('.tw');
   if (sb) { [...t.childNodes].forEach(x => { if (x.nodeType === 3) x.remove(); }); let tw = tw0; if (!tw) { tw = document.createElement('span'); tw.className = 'tw'; ie.after(tw); }
     const h2 = `<b>${esc(nm)}</b><small>${esc(sb)}</small>`; if (tw.innerHTML !== h2) tw.innerHTML = h2; t.classList.add('two'); }
@@ -4216,7 +4273,7 @@ $('#stList').addEventListener('click', e => {
 /* ================= HOME page ================= */
 function renderHome() {
   const set = (id, v) => { const e = $('#' + id); if (e.textContent !== v) e.textContent = v; }, now = new Date();
-  set('hmLogo', A().ic); { const [nm, sb] = nmSplit(String(S.settings.shop.name || 'DayFit').trim() || 'DayFit'), hn = $('#hmName'), h2 = esc(nm) + (sb ? `<span class="sub">${esc(sb)}</span>` : ''); if (hn.innerHTML !== h2) hn.innerHTML = h2; hn.classList.toggle('two', !!sb); }
+  { const hl = $('#hmLogo'), lg = S.settings.shop.logo || ''; if (lg) { if (hl.dataset.lg !== lg) { hl.dataset.lg = lg; hl.innerHTML = `<img alt="" src="${lg}">`; } } else if (hl.dataset.lg || hl.textContent !== A().ic) { delete hl.dataset.lg; hl.textContent = A().ic; } hl.classList.toggle('has-logo', !!lg); } { const [nm, sb] = nmSplit(String(S.settings.shop.name || 'DayFit').trim() || 'DayFit'), hn = $('#hmName'), h2 = esc(nm) + (sb ? `<span class="sub">${esc(sb)}</span>` : ''); if (hn.innerHTML !== h2) hn.innerHTML = h2; hn.classList.toggle('two', !!sb); }
   set('hmDate', now.toLocaleDateString(LOC, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }));
   const tp = new Intl.DateTimeFormat(LOC, { hour: 'numeric', minute: '2-digit' }).formatToParts(now), dp = tp.find(x => x.type === 'dayPeriod');
   const th = esc(tp.filter(x => x.type !== 'dayPeriod').map(x => x.value).join('').trim()) + (dp ? `<small>${esc(dp.value)}</small>` : ''), te = $('#hmTime');
@@ -5153,7 +5210,7 @@ function rcImage(body) {
 }
 function buyBody(t) {
   const sh = S.settings.shop, kv = (a, b, cls = '') => `<div class="kv ${cls}"><span>${a}</span><span>${b}</span></div>`;
-  return `<div class="rc"><div class="c"><div class="lg">${A().ic}</div><div class="shop">${esc(sh.name || 'DayFit')}</div></div><div class="hr"></div>
+  return `<div class="rc"><div class="c">${rcLogo(sh)}<div class="shop">${esc(sh.name || 'DayFit')}</div></div><div class="hr"></div>
     ${kv(t.open ? 'بضاعة موجودة في المحل' : 'فاتورة شراء', `<b class="n">#${rno(t)}</b>`)}${kv('التاريخ', fdt(t.ts))}
     ${t.supplier ? kv('المورد', esc(t.supplier)) : ''}${t.sphone ? kv('موبايل المورد', `<span class="n">${esc(t.sphone)}</span>`) : ''}${t.sinv ? kv('رقم فاتورة المورد', `<span class="n">${esc(t.sinv)}</span>`) : ''}${t.by ? kv('سجّلها', esc(t.by)) : ''}
     <div class="hr"></div>
@@ -5195,7 +5252,7 @@ async function shrinkImg(file) {
   const src = URL.createObjectURL(file), img = new Image();
   await new Promise((ok, no) => { img.onload = ok; img.onerror = no; img.src = src; });
   const s = Math.min(1, 1600 / Math.max(img.width, img.height)), c = document.createElement('canvas');
-  c.width = Math.round(img.width * s); c.height = Math.round(img.height * s); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+  c.width = Math.round(img.width * s); c.height = Math.round(img.height * s); { const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height); }
   URL.revokeObjectURL(src); return c.toDataURL('image/jpeg', 0.72);
 }
 async function addPhoto() { const url = await PH.pick(); if (!url) return null; const id = uid(); if (!PH.save(id, url)) { toast(tx('تعذر حفظ الصورة', 'Could not save the photo')); return null; } return id; }
@@ -5292,7 +5349,7 @@ function openInv(t) {
       ${t.type === 'sell' && (A().rx || (t.photos || []).length) ? `<div class="dp-lbl" style="padding:0;margin-top:12px">${tx('صور الروشتة', 'Prescription photos')}${t.doc ? ' · ' + esc(t.doc) : ''}</div><div class="phs" id="ivPhs">${thumbs(t.photos || [], false)}</div>${A().rx ? `<button type="button" class="btn sec sm" data-addph style="margin-top:6px">📷 ${tx('إضافة صورة روشتة', 'Add prescription photo')}</button>` : ''}` : ''}
       ${!isBuy ? `<label>${tx('موبايل العميل للواتساب (اختياري)', 'Customer phone for WhatsApp (optional)')}</label><input id="ivPh" dir="ltr" inputmode="tel" value="${esc(invPhone(t))}" placeholder="01xxxxxxxxx">` : ''}</div>
     <div class="mdd-acts" style="flex-wrap:wrap"><button class="tbtn" data-x>${tx('إغلاق', 'Close')}</button>
-      ${isBuy ? (t.type === 'buy' ? `<button class="tbtn" data-addph>📷 ${tx('إضافة صورة', 'Add photo')}</button><button class="tbtn" data-lbl>🏷 ${tx('ملف الباركود', 'Barcode file')}</button>` : '') : `${canRet ? `<button class="tbtn" data-ret>↩ ${tx('استبدال / مرتجع', 'Exchange / return')}</button>` : ''}<button class="tbtn" data-wa>${tx('واتساب', 'WhatsApp')}</button>`}
+      ${isBuy ? (t.type === 'buy' ? `<button class="tbtn" data-addph>📷 ${tx('إضافة صورة', 'Add photo')}</button><button class="tbtn" data-lbl>🏷 ${tx('ملف الباركود', 'Barcode file')}</button>` : '') : `${canRet ? `<button class="tbtn" data-ret>↩ ${tx('استبدال / مرتجع', 'Exchange / return')}</button>` : ''}<button class="tbtn" data-img>${tx('صورة', 'Picture')}</button><button class="tbtn" data-wa>${tx('واتساب PDF', 'WhatsApp PDF')}</button>`}
       <button class="tbtn" data-pr>${tx('طباعة / PDF', 'Print / PDF')}</button></div>`, 'rcd ivd');
   const img = $('.rcimg', d.el); img.src = rcImage(tr(t.type === 'sret' || t.type === 'dmg' ? sretBody(t) : isBuy ? buyBody(t) : receiptBody(t)));
   fillThumbs(d.el);
@@ -5300,7 +5357,8 @@ function openInv(t) {
     if (e.target.closest('[data-x]')) return d.close();
     if (e.target.closest('[data-lbl]')) { d.close(); setTimeout(() => openLabels(t), 120); return; }
     if (e.target.closest('[data-pr]')) return printHtml(isBuy ? receiptDoc(t, t.type === 'buy' ? buyBody(t) : sretBody(t)) : receiptDoc(t), (S.settings.shop.name || 'DayFit') + ' ' + rno(t));
-    if (e.target.closest('[data-wa]')) return sendWa($('#ivPh', d.el).value.trim(), receiptText(t));
+    if (e.target.closest('[data-wa]')) return shareReceipt(t, $('#ivPh', d.el).value.trim(), 'pdf');
+    if (e.target.closest('[data-img]')) return shareReceipt(t, $('#ivPh', d.el).value.trim(), 'png');
     if (e.target.closest('[data-ret]')) { d.close(); setTimeout(() => openReturn(t), 60); return; }
     const rr = e.target.closest('[data-rr]'); if (rr) { d.close(); setTimeout(() => openReceipt(S.txns.find(x => x.id === rr.dataset.rr)), 60); return; }
     if (e.target.closest('[data-addph]')) { const id = await addPhoto(); if (!id) return; t.photos = (t.photos || []).concat(id); persist(); const w = $('#ivPhs', d.el); w.innerHTML = thumbs(t.photos, false); fillThumbs(w); return; }
@@ -5674,6 +5732,9 @@ $('#bSet').onclick = () => {
     <h3 style="margin-top:4px">المحل واللغة</h3>
     <label>اسم المحل — يظهر أعلى التطبيق وفي الإيصال</label><input id="tShop" value="${esc(st.shop.name)}" placeholder="DayFit">
     <label>لغة التطبيق</label>${langSeg()}
+    ${themeSeg()}${sizeSeg()}
+    <label>${tx('شعار المحل — صورة بتظهر في الشريط العلوي وعلى الفاتورة', 'Shop logo — shown in the top bar and on receipts')}</label>
+    <div class="sw"><span class="aic" id="tLogoPrev"></span><span style="flex:1"></span><button type="button" class="btn sec sm" id="tLogoUp">${tx('رفع صورة', 'Upload')}</button><button type="button" class="btn sec sm" id="tLogoRm" style="margin-inline-start:6px">${tx('حذف', 'Remove')}</button></div>
     ${APP_ACT ? '' : `<label>${tx('نشاط المحل — بيغيّر اللوجو وحقول الشراء والبيع', 'Store activity — changes the logo and the buy/sell fields')}</label>
     <button type="button" class="actb" id="tAct"><span class="aic">${A().ic}</span><span style="flex:1">${esc(A().name)}<span class="sm mut" style="display:block">${esc(dims())}${A().exp ? tx(' · صلاحية', ' · expiry') : ''}${A().sn ? tx(' · سيريال', ' · serials') : ''}</span></span><span class="mut">›</span></button>
     <button class="btn sec" id="tActF" style="margin-top:8px">${tx('تخصيص حقول الأصناف', 'Customise item fields')}</button>`}
@@ -5727,7 +5788,7 @@ $('#bSet').onclick = () => {
     if (rnd.mode === 'up' && !(rnd.v > 0)) return toast('اكتب قيمة التقريب');
     Object.assign(st, { margin: num($('#tMargin').value), rnd, forecastDays: Math.max(7, num($('#tFc').value) || 30),
       coverDays: num($('#tCov').value) || 30, lead: num($('#tLead').value) || 7, soonDays: num($('#tSoon').value) || 7,
-      shop: { name: window.__LIC_NAME || $('#tShop').value.trim() || 'DayFit', phone: $('#tShopP').value.trim(), addr: $('#tShopA').value.trim(), foot: $('#tShopF').value.trim() }, autoReceipt: $('#tAutoR').checked, retDays: Math.max(0, Math.round(num($('#tRetD').value))), staleDays: Math.max(1, Math.round(num($('#tStale').value)) || 60) });
+      shop: { logo: st.shop.logo || '', name: window.__LIC_NAME || $('#tShop').value.trim() || 'DayFit', phone: $('#tShopP').value.trim(), addr: $('#tShopA').value.trim(), foot: $('#tShopF').value.trim() }, autoReceipt: $('#tAutoR').checked, retDays: Math.max(0, Math.round(num($('#tRetD').value))), staleDays: Math.max(1, Math.round(num($('#tStale').value)) || 60) });
     closeModal(); persist(); toast('تم حفظ الإعدادات');
   };
   $('#tAll').onclick = () => {
@@ -5742,6 +5803,18 @@ $('#bSet').onclick = () => {
   $('#tSync').onclick = () => { closeModal(); setTimeout(openSync, 50); };
   $('#tSave2').onclick = () => $('#tSave').click();
   wireLang(() => { const n = $('#tShop').value.trim(); if (n && n !== st.shop.name) { st.shop.name = n; try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} } });
+  wireTheme(); wireSize();
+  const logoPrev = () => { const e = $('#tLogoPrev'); if (!e) return; e.innerHTML = st.shop.logo ? `<img alt="" src="${st.shop.logo}">` : esc(A().ic); e.classList.toggle('has-logo', !!st.shop.logo); $('#tLogoRm').style.display = st.shop.logo ? '' : 'none'; };
+  logoPrev();
+  $('#tLogoUp').onclick = async () => {
+    const u = await PH.pick(); if (!u) return;
+    try { const im = new Image(); await new Promise((ok, no) => { im.onload = ok; im.onerror = no; im.src = u; });
+      const k = Math.min(1, 320 / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = Math.max(1, Math.round(im.width * k)); c.height = Math.max(1, Math.round(im.height * k));
+      const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(im, 0, 0, c.width, c.height);
+      st.shop.logo = c.toDataURL('image/jpeg', 0.9); persist(); logoPrev(); toast(tx('تم تحديث الشعار', 'Logo updated'));
+    } catch (e) { toast(tx('تعذر قراءة الصورة', 'Could not read the image')); }
+  };
+  $('#tLogoRm').onclick = () => { st.shop.logo = ''; persist(); logoPrev(); };
   $('#tUsers').onclick = () => { closeModal(); setTimeout(openUsers, 50); };
   if (!APP_ACT) { $('#tAct').onclick = () => { closeModal(); setTimeout(openActs, 50); };
     $('#tActF').onclick = () => { closeModal(); setTimeout(openActFields, 50); }; }
@@ -6133,9 +6206,19 @@ function openSync() {
 
 /* ================= theme & render ================= */
 function applyTheme(dark) { document.documentElement.classList.toggle('dark', !!dark); try { window.Android && Android.setTheme(dark ? 'dark' : 'light'); } catch (e) {} }
-window.onNight = d => applyTheme(d);
-if (window.Android && Android.isNight) applyTheme(Android.isNight());
-else { const mq = matchMedia('(prefers-color-scheme: dark)'); applyTheme(mq.matches); mq.addEventListener && mq.addEventListener('change', e => applyTheme(e.matches)); }
+/* Light / Dark / Follow device — kept on this device only */
+const THEME_KEY = 'store-theme'; let sysDark = false;
+const themePref = () => { try { const v = localStorage.getItem(THEME_KEY); return v === 'light' || v === 'dark' ? v : 'auto'; } catch (e) { return 'auto'; } };
+function applyThemePref() { const p = themePref(); applyTheme(p === 'dark' || (p === 'auto' && sysDark)); }
+function setThemePref(v) { try { localStorage.setItem(THEME_KEY, v); } catch (e) {} applyThemePref(); }
+window.onNight = d => { sysDark = !!d; applyThemePref(); };
+if (window.Android && Android.isNight) { sysDark = !!Android.isNight(); applyThemePref(); }
+else { const mq = matchMedia('(prefers-color-scheme: dark)'); sysDark = mq.matches; applyThemePref(); mq.addEventListener && mq.addEventListener('change', e => { sysDark = e.matches; applyThemePref(); }); }
+const themeSeg = () => `<label>${tx('المظهر', 'Appearance')}</label><div class="seg" id="tTheme" data-notr>${[['auto', tx('حسب الجهاز', 'Follow device')], ['light', tx('نهاري', 'Light')], ['dark', tx('ليلي', 'Dark')]].map(([k, l]) => `<button type="button" data-th="${k}" class="${themePref() === k ? 'on' : ''}">${l}</button>`).join('')}</div>`;
+function wireTheme() { const w = $('#tTheme'); if (!w) return; w.onclick = e => { const b = e.target.closest('[data-th]'); if (!b) return; setThemePref(b.dataset.th); $$('#tTheme button').forEach(x => x.classList.toggle('on', x === b)); }; }
+/* Windows only: interface size (the window also scales itself to the screen) */
+const sizeSeg = () => !(window.Desktop && Desktop.getSize) ? '' : `<label>${tx('حجم الواجهة', 'Interface size')}</label><div class="seg" id="tSize" data-notr>${[[-1, tx('صغير', 'Small')], [0, tx('عادي', 'Normal')], [2, tx('كبير', 'Large')], [4, tx('كبير جدًا', 'Extra large')]].map(([k, l]) => `<button type="button" data-sz="${k}" class="${Desktop.getSize() === k ? 'on' : ''}">${l}</button>`).join('')}</div><div class="hint">${tx('أو اضغط Ctrl + و Ctrl − · Ctrl 0 للرجوع للعادي', 'Or press Ctrl + and Ctrl − · Ctrl 0 resets')}</div>`;
+function wireSize() { const w = $('#tSize'); if (!w) return; w.onclick = e => { const b = e.target.closest('[data-sz]'); if (!b) return; Desktop.setSize(+b.dataset.sz); $$('#tSize button').forEach(x => x.classList.toggle('on', x === b)); }; }
 window.onResumeApp = () => { C = calc(); renderAll(); refreshDate('sDate'); refreshDate('bDate'); };
 
 function renderLists() {

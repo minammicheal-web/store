@@ -554,6 +554,34 @@ public class MainActivity extends Activity {
             });
         }
 
+        /** Receipt as a PDF / picture: saves it to Downloads and opens WhatsApp straight on the customer's chat (or the share sheet). */
+        @JavascriptInterface
+        public void shareFile(final String name, final String mime, final String b64, final String phone) {
+            new Thread(() -> {
+                final String u = saveBytes(name, b64, mime);
+                runOnUiThread(() -> {
+                    try {
+                        if (u == null || !u.startsWith("content:")) {
+                            web.evaluateJavascript("toast('" + (u == null || u.isEmpty() ? "تعذر حفظ الملف" : "الملف اتحفظ في: " + u.replace("'", "")) + "')", null);
+                            return;
+                        }
+                        Intent i = new Intent(Intent.ACTION_SEND);
+                        i.setType(mime);
+                        i.putExtra(Intent.EXTRA_STREAM, Uri.parse(u));
+                        i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                        if (phone != null && !phone.isEmpty()) {
+                            i.putExtra("jid", phone + "@s.whatsapp.net");
+                            for (String pkg : new String[]{"com.whatsapp", "com.whatsapp.w4b"}) {
+                                try { i.setPackage(pkg); startActivity(i); return; } catch (Exception ignored) { }
+                            }
+                            i.setPackage(null);
+                        }
+                        startActivity(Intent.createChooser(i, name));
+                    } catch (Exception ignored) { }
+                });
+            }).start();
+        }
+
         /** Network request for cloud sync. The answer comes back through window.onHttp(id, status, body). */
         @JavascriptInterface
         public void http(final int id, final String method, final String url, final String headers, final String body) {
