@@ -1,6 +1,6 @@
 // Store for Windows: the same app page as the phone, in its own window.
 // The page is served from app://store/ so its saved data stays in one place between updates.
-const { app, BrowserWindow, protocol, net, shell, Menu, ipcMain, clipboard, nativeImage } = require('electron');
+const { app, BrowserWindow, protocol, net, shell, Menu, ipcMain, clipboard, nativeImage, powerMonitor, dialog } = require('electron');
 const fs = require('fs'), os = require('os');
 const path = require('path');
 const { pathToFileURL } = require('url');
@@ -143,6 +143,13 @@ function open() {
     else if (k.key === 'F5') { win.webContents.reload(); e.preventDefault(); }
     else if (k.key === 'F11') { win.setFullScreen(!win.isFullScreen()); e.preventDefault(); }
   });
+  // a crash or a hang: the program restarts the page by itself; the sale / purchase / return that was open comes back as a held invoice
+  win.webContents.on('render-process-gone', (e, d) => { if (d && d.reason !== 'clean-exit') setTimeout(() => { try { if (!win.isDestroyed()) win.webContents.reload(); } catch (err) {} }, 600); });
+  win.on('unresponsive', () => {
+    dialog.showMessageBox(win, { type: 'warning', buttons: ['انتظار / Wait', 'إعادة تشغيل / Restart'], defaultId: 0, cancelId: 0, title: 'Store',
+      message: 'البرنامج مش بيرد / The program is not responding', detail: 'العمليات المفتوحة محفوظة تلقائيًا وهترجع معلّقة. / Open operations are saved automatically and come back held.' })
+      .then(r => { if (r.response === 1) { try { win.webContents.forcefullyCrashRenderer(); win.webContents.reload(); } catch (err) {} } }).catch(() => {});
+  });
   win.webContents.setVisualZoomLevelLimits(1, 1);
   win.webContents.on('did-finish-load', applyZoom);
   win.on('resize', applyZoom); win.on('maximize', applyZoom); win.on('unmaximize', applyZoom); win.on('enter-full-screen', applyZoom); win.on('leave-full-screen', applyZoom);
@@ -160,5 +167,7 @@ app.whenReady().then(() => {
   });
   machineId(); // read once before the page asks for it
   open();
+  // the computer goes to sleep or the Windows session is locked: the page locks the program too
+  ['lock-screen', 'suspend'].forEach(ev => { try { powerMonitor.on(ev, () => { if (win && !win.isDestroyed()) win.webContents.send('os-lock'); }); } catch (e) {} });
 });
 app.on('window-all-closed', () => app.quit());

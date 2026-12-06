@@ -309,6 +309,28 @@ body.hasholds:not(.desk) main{margin-top:60px}
 .hchip .htx{display:flex;flex-direction:column;min-width:0}.hchip .htx b{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hchip .htx small{font-size:12px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .hchip .hx{width:30px;height:30px;border:0;border-radius:50%;background:transparent;color:var(--mut);display:grid;place-items:center;cursor:pointer;flex:none;padding:0}.hchip .hx:hover{background:var(--bg);color:var(--red)}
 @keyframes hin{from{opacity:0;transform:translateY(-14px)}to{opacity:1;transform:none}}
+#bScan,#bLock{display:none}html.desk #bLock.ib{display:grid}
+#lockScr{position:fixed;inset:0;z-index:100000;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#fff;background:linear-gradient(165deg,#0d3b8c 0%,#0b1f4d 55%,#071226 100%);padding:24px;box-sizing:border-box;overflow:auto}
+#lockScr.on{display:flex}
+#lockScr .lk-brand{display:flex;align-items:center;gap:18px;font-size:clamp(28px,4vw,52px);font-weight:800}
+#lockScr .lk-brand .aic{width:clamp(56px,7vw,96px);height:clamp(56px,7vw,96px);border-radius:26%;background:rgba(255,255,255,.14);display:grid;place-items:center;font-size:clamp(30px,4vw,54px);overflow:hidden;color:#fff}
+#lockScr .lk-brand .aic.has-logo{background:#fff;padding:0}#lockScr .lk-brand .aic img{width:100%;height:100%;object-fit:contain}
+#lockScr .lk-time{direction:ltr;unicode-bidi:isolate;font-size:clamp(72px,12vw,190px);font-weight:300;line-height:1;margin-top:clamp(20px,5vh,60px);letter-spacing:-2px;font-variant-numeric:tabular-nums}
+#lockScr .lk-time small{display:block;font-size:.2em;margin-top:.1em;font-weight:500;opacity:.85;letter-spacing:0}
+#lockScr .lk-w{font-size:clamp(24px,3.2vw,46px);font-weight:600;margin-top:10px}
+#lockScr .lk-d{font-size:clamp(18px,2.2vw,30px);opacity:.8;margin-top:4px}
+#lockScr .lk-key{width:clamp(84px,9vw,120px);height:clamp(84px,9vw,120px);border-radius:50%;border:1.5px solid rgba(255,255,255,.4);background:rgba(255,255,255,.12);color:#fff;display:grid;place-items:center;cursor:pointer;margin-top:clamp(24px,6vh,70px);padding:0;transition:background .15s}
+#lockScr .lk-key:hover{background:rgba(255,255,255,.22)}#lockScr .lk-key:focus-visible{outline:3px solid #8db8ff;outline-offset:4px}
+#lockScr .lk-key svg{width:48%;height:48%;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#lockScr .lk-hint{opacity:.75;margin-top:14px;font-size:clamp(14px,1.4vw,19px)}
+#lockScr .lk-dlg{width:min(420px,92vw);background:var(--card);color:var(--text);border-radius:26px;padding:22px 22px 16px;margin-top:22px;text-align:start;box-shadow:0 12px 40px rgba(0,0,0,.35)}
+#lockScr .lk-dlg h3{margin:0 0 12px;font-size:19px}#lockScr .lk-dlg input{width:100%;box-sizing:border-box;font-size:20px;text-align:center;letter-spacing:2px}
+#lockScr .lk-dlg label{display:block;margin:10px 0 4px;font-size:13px;color:var(--mut)}
+#lockScr .lk-err{min-height:20px;margin-top:8px;font-size:14px;color:var(--red);font-weight:600}
+#lockScr .lk-acts{display:flex;gap:8px;justify-content:flex-end;margin-top:10px}
+#lockScr .lk-link{display:block;width:100%;margin-top:8px;background:none;border:0;color:var(--acc);font-size:14px;padding:8px;cursor:pointer}
+#lockScr .lk-dlg.shake{animation:lkSh .3s}@keyframes lkSh{20%{transform:translateX(-10px)}60%{transform:translateX(10px)}}
+.lkrc{font:700 24px/1.4 ui-monospace,Consolas,monospace;letter-spacing:2px;text-align:center;padding:14px;margin:10px 0;background:var(--bg);border:1px dashed var(--acc);border-radius:14px;direction:ltr;user-select:all}
 #bScan{display:none}.cx-btn{color:var(--red)!important}
 #bScan{display:none}html.desk #bScan.ib{display:grid}
 html.desk #top header .ib{width:48px;height:48px}html.desk #top header .ib svg{width:24px;height:24px}
@@ -366,7 +388,7 @@ html.desk #toast{bottom:28px}
 <script id="mk-cfg">window.MKCFG={hideBar:false,bar:{max:window.Desktop?99:4,key:'store',isMore:()=>!!window.__isMore},find:{button:'#bSearch',pages:'.page',pageKey:pg=>pg.id.replace(/^pg-/,''),go:k=>go(k),query:{label:v=>'ابحث عن صنف "'+v+'"',input:'#qIn'}},/*mkx*/you:{after:'#tLang',label:'ألوان الخلفية',hint:'التطبيق ياخد ألوانه من خلفية موبايلك'},dockView:'.page.on',/*mkx-end*/vars:{ink:'--ink',mute:'--mut',acc:'--acc',on:'--acc-ink',tint:'--acc2'},tabs:'#nav',tab:'#nav button',
  overlays:[{sel:'#modal',cls:'on',panel:'#sheet',kind:'sheet'},{sel:'.mdd-scrim',cls:'on',panel:'.mdd',kind:'dialog'}],
  closers:[{sel:'.acbox',open:el=>el.style.display==='block',close:el=>{el.style.display='none'},keep:'.ac'}],
- title:'#ttl',dotSel:'.mk-dot',gear:'#bSet',hbtns:'#bHome,#bScan,#bSearch,#bSync',autoSelect:true,weekStart:6,choose:'اختر…',
+ title:'#ttl',dotSel:'.mk-dot',gear:'#bSet',hbtns:'#bHome,#bLock,#bScan,#bSearch,#bSync',autoSelect:true,weekStart:6,choose:'اختر…',
  home:()=>{if(typeof page!=='undefined'&&page!=='home'&&typeof go==='function'){go('home');return true}return false},
  text:{date:'اختر التاريخ',month:'اختر الشهر',none:'بدون تاريخ',cancel:'إلغاء',ok:'موافق',clear:'مسح',today:'اليوم',thism:'هذا الشهر',chooseD:'اختر التاريخ',chooseM:'اختر الشهر',comma:'،',short:0,
   mon:['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'],wd:['الأحد','الإثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'],wl:['ح','ن','ث','ر','خ','ج','س']}};</script>
@@ -1690,11 +1712,13 @@ const go=()=>scan(document.body);if(document.body)go();document.addEventListener
 <!-- mki:end -->
 </head>
 <body>
+<div id="lockScr" data-notr="1"></div>
 <div id="top">
 <header>
   <h1 id="ttl">المخزون</h1>
   <button class="ib" id="bSync" aria-label="المزامنة" style="display:none"></button>
   <button class="ib on" id="bHome" aria-label="الرئيسية"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg></button>
+  <button class="ib" id="bLock" aria-label="Lock"><svg viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></button>
   <button class="ib" id="bScan" aria-label="Barcode scanner"><svg viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 8v8M10.5 8v8M14 8v8M17 8v8"/></svg></button>
   <button class="ib" id="bSearch" aria-label="بحث"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button>
   <button class="ib" id="bSet" aria-label="الإعدادات"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
@@ -2054,6 +2078,7 @@ const I18N = `ج.م|EGP
 إعداد|Set up
 إغلاق|Close
 إلغاء|Cancel
+قفل البرنامج بكلمة مرور|Password lock
 إلغاء عملية الشراء|Cancel this purchase
 تعليق الفاتورة|Hold this invoice
 تعليق المرتجع|Hold this return
@@ -4885,6 +4910,203 @@ $('#bHold').onclick = () => hHold('buy');
 renderHolds();
 /* Windows: Settings is a whole page, not a pop-up */
 document.addEventListener('click', e => { if (DK_ON && e.target.closest('#bSet, [data-dk="settings"]')) setTimeout(() => { const m = $('#modal'); if (m.classList.contains('on') && $('#sheet .top h2')) { m.classList.add('pgfull'); $('#sheet').classList.add('mk-full'); } }, 0); });
+
+/* ===== never lose an open operation: the sale / return in the middle is saved all the time; after a crash, a power cut or a hang it comes back as a held invoice ===== */
+const LIVEK = 'store-live';
+function saveLive() {
+  try { const o = {}; if (hBusy('sell')) o.sell = hSnap('sell'); if (hBusy('ret')) o.ret = hSnap('ret');
+    if (o.sell || o.ret) { o.ts = Date.now(); localStorage.setItem(LIVEK, JSON.stringify(o)); } else localStorage.removeItem(LIVEK); } catch (e) {}
+}
+setInterval(saveLive, 1000);
+addEventListener('pagehide', saveLive); document.addEventListener('visibilitychange', () => { if (document.hidden) saveLive(); });
+{ const ps0 = persist; persist = function () { const r = ps0.apply(this, arguments); saveLive(); return r; }; }
+function recoverLive() {
+  let n = 0; const auto = tx(' · استرجاع تلقائي', ' · auto-recovered');
+  try { const o = JSON.parse(localStorage.getItem(LIVEK) || 'null') || {};
+    ['sell', 'ret'].forEach(k => { if (o[k]) { HOLDS.push(Object.assign({ id: uid(), kind: k, ts: o.ts || Date.now(), auto: true }, o[k], { sub: o[k].sub + auto })); n++; } });
+    localStorage.removeItem(LIVEK); } catch (e) {}
+  try { if (hBusy('buy')) { const sn = hSnap('buy'); HOLDS.push(Object.assign({ id: uid(), kind: 'buy', ts: Date.now(), auto: true }, sn, { sub: sn.sub + auto })); resetBuy(); n++; } } catch (e) {}
+  if (n) { saveHolds(); renderHolds(); toast(tx(`رجّعنا ${n} عملية كانت مفتوحة — هتلاقيها معلّقة فوق`, `${n} open operation(s) recovered — they are held at the top`), 6000); }
+}
+
+/* ===== program lock: password, lock screen, wrong-attempt alert, recovery code ===== */
+const lkB = u => btoa(String.fromCharCode(...u)), lkD = t => Uint8Array.from(atob(t), c => c.charCodeAt(0)), lkRnd = n => lkB(crypto.getRandomValues(new Uint8Array(n)));
+async function pwHash(pw, salt) {
+  try { const k = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveBits']);
+    return lkB(new Uint8Array(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: lkD(salt), iterations: 120000 }, k, 256))); }
+  catch (e) { let h = pw + salt; for (let i = 0; i < 2000; i++) h = hsh(h + i); return 'x' + h; }
+}
+const lkOn = () => !!(S.settings.lock && S.settings.lock.on);
+const LF = 'store-lockfail';
+const lfGet = () => { try { return Object.assign({ n: 0, until: 0, streak: 0, log: [] }, JSON.parse(localStorage.getItem(LF))); } catch (e) { return { n: 0, until: 0, streak: 0, log: [] }; } };
+const lfSet = f => { try { localStorage.setItem(LF, JSON.stringify(f)); } catch (e) {} };
+const rcNorm = c => String(c || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+function rcMake() { const A = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', r = crypto.getRandomValues(new Uint8Array(16)); return [...r].map(x => A[x % 32]).join('').match(/.{4}/g).join('-'); }
+/* a text to the owner's phone: straight SMS on the phone app; on the computer WhatsApp opens with the text ready to send */
+function ownerSend(text) {
+  const L = S.settings.lock; if (!L || !L.phone) return false; const ph = waPhone(L.phone); if (!ph) return false;
+  try { if (window.Android && Android.sendSms && Android.sendSms('+' + ph, text)) return 'sms'; } catch (e) {}
+  openUrl('https://wa.me/' + ph + '?text=' + encodeURIComponent(text)); return 'wa';
+}
+let LOCKED = false, lkInert = [], lkTm = 0, lkNote = '';
+function lkTick() {
+  const d = new Date(), loc = EN ? 'en-US' : 'ar-EG', t = $('#lkT'); if (!t) return;
+  const n2 = v => v.toLocaleString(loc, { minimumIntegerDigits: 2, useGrouping: false }), hh = d.getHours();
+  t.innerHTML = `${n2(hh % 12 || 12)}:${n2(d.getMinutes())}<small>${EN ? (hh < 12 ? 'AM' : 'PM') : (hh < 12 ? 'ص' : 'م')}</small>`; $('#lkW').textContent = d.toLocaleDateString(loc, { weekday: 'long' });
+  $('#lkD').textContent = d.toLocaleDateString(loc, { day: 'numeric', month: 'long', year: 'numeric' }); lkCool(true);
+}
+function lkDraw() {
+  const sh = S.settings.shop, lg = sh.logo || '';
+  $('#lockScr').innerHTML = `<div class="lk-brand"><span class="aic ${lg ? 'has-logo' : ''}">${lg ? `<img alt="" src="${lg}">` : esc(A().ic)}</span><span>${esc(sh.name || 'Store')}</span></div>
+    <div class="lk-time" id="lkT" dir="ltr"></div><div class="lk-w" id="lkW"></div><div class="lk-d" id="lkD"></div>
+    <button type="button" class="lk-key" id="lkKey" aria-label="${tx('فتح البرنامج', 'Unlock the program')}"><svg viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></button>
+    <div class="lk-hint">${tx('البرنامج مقفول — اضغط على القفل لفتحه', 'The program is locked — press the lock to open it')}</div><div id="lkDw"></div>`;
+  lkTick();
+}
+function lockNow() {
+  if (!lkOn()) return false; if (LOCKED) return true; LOCKED = true; saveLive();
+  try { document.activeElement && document.activeElement.blur(); } catch (e) {}
+  lkInert = [...document.body.children].filter(c => c.id !== 'lockScr' && c.tagName !== 'SCRIPT' && !c.inert); lkInert.forEach(c => c.inert = true);
+  lkDraw(); $('#lockScr').classList.add('on'); clearInterval(lkTm); lkTm = setInterval(lkTick, 1000); setTimeout(() => { const k = $('#lkKey'); if (k) k.focus(); }, 50); return true;
+}
+function lkOpen() {
+  LOCKED = false; clearInterval(lkTm); $('#lockScr').classList.remove('on'); $('#lockScr').innerHTML = ''; lkInert.forEach(c => c.inert = false); lkInert = [];
+  const f = lfGet(); if (f.log.length) toast(tx(`فيه ${f.log.length} محاولة فاشلة لفتح البرنامج وانت غايب`, `${f.log.length} failed attempt(s) to open the program while you were away`), 7000);
+  lfSet({ n: 0, until: 0, streak: 0, log: [] });
+}
+function lkShow(v) {
+  const w = $('#lkDw'); if (!w) return; if (v !== 'pw') lkNote = '';
+  if (v === 'main') { w.innerHTML = ''; return; }
+  const f = v === 'pw' ? `<h3>${tx('اكتب كلمة المرور', 'Enter the password')}</h3><input id="lkPw" type="password" dir="ltr" autocomplete="off"><div class="lk-err" id="lkE"></div>
+      <div class="lk-acts"><button type="button" class="tbtn" data-lk="cancel">${tx('إلغاء', 'Cancel')}</button><button type="button" class="tbtn" data-lk="ok" id="lkOk">${tx('فتح', 'Open')}</button></div>
+      <button type="button" class="lk-link" data-lk="forgot">${tx('نسيت كلمة المرور؟', 'Forgot the password?')}</button>`
+    : v === 'forgot' ? `<h3>${tx('استرجاع كلمة المرور', 'Reset the password')}</h3><div class="sm mut">${tx('اكتب كود الاسترجاع اللي اتبعتلك على موبايل المالك لما فعّلت القفل.', 'Enter the recovery code that was sent to the owner\'s phone when the lock was turned on.')}</div>
+      <input id="lkRc" dir="ltr" autocomplete="off" placeholder="XXXX-XXXX-XXXX-XXXX" style="margin-top:10px"><div class="lk-err" id="lkE"></div>
+      <div class="lk-acts"><button type="button" class="tbtn" data-lk="back">${tx('رجوع', 'Back')}</button><button type="button" class="tbtn" data-lk="rc" id="lkOk">${tx('تأكيد', 'Confirm')}</button></div>`
+    : `<h3>${tx('كلمة مرور جديدة', 'New password')}</h3><label>${tx('كلمة المرور (4 حروف على الأقل)', 'Password (at least 4 characters)')}</label><input id="lkN1" type="password" dir="ltr" autocomplete="off">
+      <label>${tx('تأكيد كلمة المرور', 'Confirm the password')}</label><input id="lkN2" type="password" dir="ltr" autocomplete="off"><div class="lk-err" id="lkE"></div>
+      <div class="lk-acts"><button type="button" class="tbtn" data-lk="new" id="lkOk">${tx('حفظ وفتح', 'Save and open')}</button></div>`;
+  w.innerHTML = `<div class="lk-dlg" id="lkDlg">${f}</div>`; const i = w.querySelector('input'); if (i) setTimeout(() => i.focus(), 30); lkCool(true);
+}
+function lkCool(quiet) {
+  const e = $('#lkE'), ok = $('#lkOk'); if (!e) return; const left = lfGet().until - Date.now();
+  if (left > 0) { const m = Math.ceil(left / 1000); e.textContent = (lkNote ? lkNote + ' ' : '') + tx(`اتقفل مؤقتًا — جرّب بعد ${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}`, `Locked for a while — try again in ${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}`); if (ok) ok.disabled = true; }
+  else if (ok && ok.disabled) { ok.disabled = false; e.textContent = ''; }
+}
+function lkWrong(why) {
+  const f = lfGet(), d = $('#lkDlg'); f.n++; f.log.push(Date.now());
+  if (d) { d.classList.remove('shake'); void d.offsetWidth; d.classList.add('shake'); }
+  const inp = $('#lkDw input'); if (inp) { inp.value = ''; inp.focus(); }
+  if (f.n >= 5) { f.streak++; f.until = Date.now() + Math.min(15 * 60e3, 30e3 * 2 ** (f.streak - 1)); f.n = 0; lfSet(f); lkAlert(); return; }
+  lfSet(f); const e = $('#lkE'); if (e) e.textContent = tx(`${why} غلط — محاولة ${f.n} من 5`, `Wrong ${why === 'كود الاسترجاع' ? 'recovery code' : 'password'} — attempt ${f.n} of 5`);
+}
+function lkAlert() {
+  const sh = S.settings.shop.name || 'Store', now = new Date().toLocaleString(EN ? 'en-GB' : 'ar-EG');
+  const r = ownerSend(tx(`تنبيه أمان من ${sh}: فيه حد حاول يفتح البرنامج وكلمة المرور اتكتبت غلط 5 مرات (${now}).`, `Security alert from ${sh}: someone tried to open the program and typed a wrong password 5 times (${now}).`));
+  lkNote = (r === 'sms' ? tx('اتبعت تنبيه برسالة لموبايل المالك. ', 'An alert text was sent to the owner\'s phone. ') : r === 'wa' ? tx('اتفتح واتساب برسالة تنبيه لموبايل المالك. ', 'WhatsApp opened with an alert for the owner\'s phone. ') : '').trim();
+  lkCool();
+}
+async function lkTry() {
+  const L = S.settings.lock, i = $('#lkPw'); if (!L || !i || !i.value) return;
+  if (lfGet().until > Date.now()) return lkCool();
+  if ((await pwHash(i.value, L.salt)) === L.h) return lkOpen();
+  lkWrong(tx('كلمة المرور', 'password'));
+}
+async function lkRecover() {
+  const L = S.settings.lock, i = $('#lkRc'); if (!L || !i || !i.value) return;
+  if (lfGet().until > Date.now()) return lkCool();
+  if (L.rh && (await pwHash(rcNorm(i.value), L.rsalt)) === L.rh) { lkShow('new'); return; }
+  lkWrong('كود الاسترجاع');
+}
+async function lkNew() {
+  const a = $('#lkN1').value, b = $('#lkN2').value, e = $('#lkE');
+  if (a.length < 4) return void (e.textContent = tx('كلمة المرور لازم تكون 4 حروف على الأقل', 'The password must be at least 4 characters'));
+  if (a !== b) return void (e.textContent = tx('كلمتين المرور مش زي بعض', 'The two passwords do not match'));
+  const L = S.settings.lock; L.salt = lkRnd(16); L.h = await pwHash(a, L.salt); persist(); lkOpen(); toast(tx('اتغيّرت كلمة المرور', 'Password changed'));
+}
+$('#lockScr').addEventListener('click', e => {
+  if (e.target.closest('#lkKey')) return lkShow('pw');
+  const b = e.target.closest('[data-lk]'); if (!b) return; const a = b.dataset.lk;
+  if (a === 'ok') lkTry(); else if (a === 'cancel' || a === 'back') lkShow(a === 'back' ? 'pw' : 'main'); else if (a === 'forgot') lkShow('forgot'); else if (a === 'rc') lkRecover(); else if (a === 'new') lkNew();
+});
+$('#lockScr').addEventListener('keydown', e => {
+  if (e.key === 'Escape') { lkShow('main'); const k = $('#lkKey'); if (k) k.focus(); return; }
+  if (e.key !== 'Enter' || !e.target.closest('#lkDlg')) return; e.preventDefault();
+  if ($('#lkN1')) { if (e.target.id === 'lkN1') $('#lkN2').focus(); else lkNew(); } else if ($('#lkRc')) lkRecover(); else lkTry();
+});
+/* turning it on / managing it (Settings, or the Lock button when no password is set yet) */
+function lkVerify(title) {
+  const L = S.settings.lock;
+  return new Promise(res => {
+    const d = mdOpen(`<h4>${title}</h4><div class="mdd-body"><input id="vpw" type="password" dir="ltr" autocomplete="off" placeholder="${tx('كلمة المرور الحالية', 'Current password')}"><div class="hint" id="vpe" style="color:var(--red)"></div></div>
+      <div class="mdd-acts"><button class="tbtn" data-x>${tx('رجوع', 'Back')}</button><button class="tbtn" data-ok>${tx('تأكيد', 'Confirm')}</button></div>`);
+    const go = async () => { const v = $('#vpw', d.el).value; if (!v) return; if ((await pwHash(v, L.salt)) === L.h) d.close(true); else $('#vpe', d.el).textContent = tx('كلمة المرور غلط', 'Wrong password'); };
+    $('[data-ok]', d.el).onclick = go; $('[data-x]', d.el).onclick = () => d.close(null); $('#vpw', d.el).addEventListener('keydown', e => { if (e.key === 'Enter') go(); });
+    setTimeout(() => $('#vpw', d.el).focus(), 80); d.result.then(r => res(!!r));
+  });
+}
+function lkShowRecovery(code) {
+  const sh = S.settings.shop.name || 'Store', d = mdOpen(`<h4>${tx('كود استرجاع كلمة المرور', 'Password recovery code')}</h4><div class="mdd-body">
+    <div class="lkrc">${code}</div><div class="sm mut">${tx('اكتبه في ورقة أو ابعته لموبايل المالك دلوقتي — ده الطريقة الوحيدة لاسترجاع كلمة المرور لو نسيتها، ومش هيظهر تاني.', 'Write it down or send it to the owner\'s phone now — it is the only way to reset the password if it is forgotten, and it will not be shown again.')}</div></div>
+    <div class="mdd-acts" style="flex-wrap:wrap"><button class="tbtn" data-cp>${tx('نسخ', 'Copy')}</button><button class="tbtn" data-snd>${tx('إرسال لموبايل المالك', 'Send to the owner\'s phone')}</button><button class="tbtn" data-ok>${tx('تم', 'Done')}</button></div>`);
+  $('[data-cp]', d.el).onclick = () => { try { navigator.clipboard.writeText(code); toast(tx('اتنسخ', 'Copied')); } catch (e) {} };
+  $('[data-snd]', d.el).onclick = () => { const r = ownerSend(tx(`كود استرجاع كلمة مرور برنامج ${sh}: ${code} — احتفظ بيه ومتشاركوش مع حد.`, `Password recovery code for ${sh}: ${code} — keep it safe and do not share it.`)); if (r === 'sms') toast(tx('اتبعت للموبايل', 'Sent to the phone')); };
+  $('[data-ok]', d.el).onclick = () => d.close(true);
+}
+function openLockManager() {
+  const L = S.settings.lock;
+  if (!lkOn()) {
+    const d = mdOpen(`<h4>${tx('قفل البرنامج بكلمة مرور', 'Password lock')}</h4><div class="mdd-body">
+      <div class="sm mut">${tx('البرنامج بيتقفل لما الجهاز ينام أو الويندوز يتقفل، أو لما تدوس على زرار القفل. لو الكلمة اتكتبت غلط 5 مرات بيتبعت تنبيه لموبايل المالك.', 'The program locks when the computer sleeps or Windows is locked, or when you press the Lock button. After 5 wrong passwords an alert goes to the owner\'s phone.')}</div>
+      <label>${tx('كلمة المرور (4 حروف على الأقل)', 'Password (at least 4 characters)')}</label><input id="lmP" type="password" dir="ltr" autocomplete="off">
+      <label>${tx('تأكيد كلمة المرور', 'Confirm the password')}</label><input id="lmP2" type="password" dir="ltr" autocomplete="off">
+      <label>${tx('رقم موبايل المالك (للتنبيهات واسترجاع كلمة المرور)', 'Owner\'s mobile number (alerts and password recovery)')}</label><input id="lmPh" inputmode="tel" dir="ltr" value="${esc((L && L.phone) || S.settings.shop.phone || '')}" placeholder="01xxxxxxxxx">
+      <div class="hint" id="lmE" style="color:var(--red)"></div></div>
+      <div class="mdd-acts"><button class="tbtn" data-x>${tx('إلغاء', 'Cancel')}</button><button class="tbtn" data-ok>${tx('تفعيل القفل', 'Turn the lock on')}</button></div>`);
+    $('[data-x]', d.el).onclick = () => d.close(null);
+    $('[data-ok]', d.el).onclick = async () => {
+      const a = $('#lmP', d.el).value, b = $('#lmP2', d.el).value, ph = $('#lmPh', d.el).value.trim(), e = $('#lmE', d.el);
+      if (a.length < 4) return void (e.textContent = tx('كلمة المرور لازم تكون 4 حروف على الأقل', 'The password must be at least 4 characters'));
+      if (a !== b) return void (e.textContent = tx('كلمتين المرور مش زي بعض', 'The two passwords do not match'));
+      if (waPhone(ph).length < 10) return void (e.textContent = tx('اكتب رقم موبايل المالك صح', 'Enter the owner\'s mobile number correctly'));
+      const code = rcMake(), salt = lkRnd(16), rsalt = lkRnd(16);
+      S.settings.lock = { on: true, auto: true, phone: ph, salt, h: await pwHash(a, salt), rsalt, rh: await pwHash(rcNorm(code), rsalt) };
+      persist(); d.close(true); lkShowRecovery(code); lkRow();
+    };
+    return;
+  }
+  const d = mdOpen(`<h4>${tx('قفل البرنامج بكلمة مرور', 'Password lock')}</h4><div class="mdd-body"><div class="sm mut">${tx('مفعّل', 'On')} · <span class="ltr">${esc(L.phone)}</span></div>
+    <div class="chips" style="flex-direction:column;align-items:stretch;gap:8px;margin-top:10px"><button class="btn sm" data-a="now">${tx('اقفل البرنامج دلوقتي', 'Lock now')}</button>
+    <button class="btn sec sm" data-a="pw">${tx('تغيير كلمة المرور', 'Change the password')}</button><button class="btn sec sm" data-a="ph">${tx('تغيير رقم موبايل المالك', 'Change the owner\'s number')}</button>
+    <button class="btn sec sm" data-a="rc">${tx('كود استرجاع جديد', 'New recovery code')}</button>
+    <label class="ck"><input type="checkbox" id="lmAuto" ${L.auto !== false ? 'checked' : ''}> ${tx('اقفل تلقائيًا لما الجهاز ينام أو الويندوز يتقفل', 'Lock automatically when the computer sleeps or Windows is locked')}</label>
+    <button class="btn dan sm" data-a="off">${tx('إيقاف القفل', 'Turn the lock off')}</button></div></div>
+    <div class="mdd-acts"><button class="tbtn" data-ok>${tx('تم', 'Done')}</button></div>`);
+  $('[data-ok]', d.el).onclick = () => d.close(true);
+  $('#lmAuto', d.el).onchange = e => { S.settings.lock.auto = e.target.checked; persist(); };
+  d.el.addEventListener('click', async e => {
+    const b = e.target.closest('[data-a]'); if (!b) return; const a = b.dataset.a;
+    if (a === 'now') { d.close(true); setTimeout(lockNow, 200); return; }
+    const t = { pw: tx('تغيير كلمة المرور', 'Change the password'), ph: tx('تغيير رقم المالك', 'Change the owner\'s number'), rc: tx('كود استرجاع جديد', 'New recovery code'), off: tx('إيقاف القفل', 'Turn the lock off') }[a];
+    if (!(await lkVerify(t))) return;
+    const Lk = S.settings.lock;
+    if (a === 'off') { delete S.settings.lock; persist(); d.close(true); lkRow(); toast(tx('اتقفل القفل', 'Lock turned off')); }
+    else if (a === 'rc') { const code = rcMake(); Lk.rsalt = lkRnd(16); Lk.rh = await pwHash(rcNorm(code), Lk.rsalt); persist(); lkShowRecovery(code); }
+    else if (a === 'ph') { const x = await new Promise(res => { const q = mdOpen(`<h4>${t}</h4><div class="mdd-body"><input id="npH" inputmode="tel" dir="ltr" value="${esc(Lk.phone)}"></div><div class="mdd-acts"><button class="tbtn" data-x>${tx('إلغاء', 'Cancel')}</button><button class="tbtn" data-ok>${tx('حفظ', 'Save')}</button></div>`);
+        $('[data-x]', q.el).onclick = () => q.close(null); $('[data-ok]', q.el).onclick = () => { const v = $('#npH', q.el).value.trim(); if (waPhone(v).length < 10) return toast(tx('اكتب الرقم صح', 'Enter the number correctly')); q.close(v); }; q.result.then(res); });
+      if (x) { Lk.phone = x; persist(); toast(tx('اتحفظ', 'Saved')); } }
+    else { const x = await new Promise(res => { const q = mdOpen(`<h4>${t}</h4><div class="mdd-body"><label>${tx('كلمة المرور الجديدة (4 حروف على الأقل)', 'New password (at least 4 characters)')}</label><input id="npA" type="password" dir="ltr"><label>${tx('تأكيد', 'Confirm')}</label><input id="npB" type="password" dir="ltr"></div><div class="mdd-acts"><button class="tbtn" data-x>${tx('إلغاء', 'Cancel')}</button><button class="tbtn" data-ok>${tx('حفظ', 'Save')}</button></div>`);
+        $('[data-x]', q.el).onclick = () => q.close(null); $('[data-ok]', q.el).onclick = () => { const a1 = $('#npA', q.el).value; if (a1.length < 4) return toast(tx('4 حروف على الأقل', 'At least 4 characters')); if (a1 !== $('#npB', q.el).value) return toast(tx('كلمتين المرور مش زي بعض', 'The two passwords do not match')); q.close(a1); }; q.result.then(res); });
+      if (x) { Lk.salt = lkRnd(16); Lk.h = await pwHash(x, Lk.salt); persist(); toast(tx('اتغيّرت كلمة المرور', 'Password changed')); } }
+  });
+}
+function lkRow() { const b = $('#tPw'); if (b) b.textContent = lkOn() ? tx('مفعّل', 'On') : tx('إعداد', 'Set up'); }
+document.addEventListener('click', e => { if (e.target.closest('#tPw')) return openLockManager(); if (e.target.closest('#bSet, [data-dk="settings"]')) setTimeout(lkRow, 30); });
+$('#bLock').addEventListener('click', () => { if (lkOn()) lockNow(); else { toast(tx('اعمل كلمة مرور الأول', 'Set a password first')); openLockManager(); } });
+$('#bLock').setAttribute('aria-label', tx('قفل البرنامج', 'Lock the program')); $('#bLock').title = tx('قفل البرنامج (Ctrl+L)', 'Lock the program (Ctrl+L)');
+document.addEventListener('keydown', e => { if (e.ctrlKey && !e.altKey && !e.shiftKey && (e.key === 'l' || e.key === 'L') && window.Desktop) { e.preventDefault(); if (lkOn()) lockNow(); } });
+try { if (window.Desktop && Desktop.onLock) Desktop.onLock(() => { const L = S.settings.lock; if (L && L.on && L.auto !== false) lockNow(); }); } catch (e) {}
+
 $('#stOpen').onclick = () => startOpening();
 function buyStep(n) {
   BD.step = n; saveBD(); applyBuyMode();
@@ -6006,6 +6228,7 @@ $('#bSet').onclick = () => {
     <h3>المزامنة والحماية والنسخ الاحتياطي</h3>
     <div class="sw"><span>المزامنة بين الموبايلات</span><button class="btn sec sm" id="tSync">${syOn() ? 'مفعّلة' : 'إعداد'}</button></div>
     <div class="sw"><span>قفل بالبصمة</span><button class="btn sec sm" id="tLock">…</button></div>
+    <div class="sw"><span>قفل البرنامج بكلمة مرور</span><button class="btn sec sm" id="tPw">إعداد</button></div>
     <div class="sw"><span>حفظ نسخة احتياطية</span><button class="btn sec sm" id="tExp">حفظ</button></div>
     <div class="sw"><span>استرجاع نسخة احتياطية</span><button class="btn sec sm" id="tImp">استرجاع</button></div>
     <div class="sw"><span>تصدير المخزون (Excel/CSV)</span><button class="btn sec sm" id="tCsv">تصدير</button></div>
@@ -6588,7 +6811,7 @@ if (DEMO) {
 C = calc();
 $('#bTax').value = S.settings.buyTax || ''; renderBuyPay();
 refreshDate('sDate'); refreshDate('bDate'); refreshDate('xDate');
-restoreBD(); renderAll(); pushAlerts();
+restoreBD(); renderAll(); pushAlerts(); recoverLive(); lockNow();
 if (DK_ON) { dkBuild(); dkClock(); }
 $('#bSync').onclick = openSync; syUi(); scheduleSync(800);
 moveInd(); setTimeout(moveInd, 300);

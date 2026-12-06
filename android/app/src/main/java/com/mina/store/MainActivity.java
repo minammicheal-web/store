@@ -47,7 +47,9 @@ import java.io.File;
 import java.io.InputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
+import java.util.ArrayList;
 import java.util.Iterator;
+import android.telephony.SmsManager;
 import java.io.FileOutputStream;
 import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
@@ -552,6 +554,21 @@ public class MainActivity extends Activity {
                     startActivity(Intent.createChooser(i, title));
                 } catch (Exception ignored) { }
             });
+        }
+
+        /** Sends a text message straight from the phone (the owner alert); asks for the SMS permission the first time. */
+        @JavascriptInterface
+        public boolean sendSms(final String phone, final String text) {
+            try {
+                if (Build.VERSION.SDK_INT >= 23 && checkSelfPermission(Manifest.permission.SEND_SMS) != PackageManager.PERMISSION_GRANTED) {
+                    runOnUiThread(new Runnable() { public void run() { requestPermissions(new String[]{Manifest.permission.SEND_SMS}, 77); } });
+                    return false;
+                }
+                SmsManager sm = Build.VERSION.SDK_INT >= 31 ? getSystemService(SmsManager.class) : SmsManager.getDefault();
+                ArrayList<String> parts = sm.divideMessage(text);
+                sm.sendMultipartTextMessage(phone, null, parts, null, null);
+                return true;
+            } catch (Exception e) { return false; }
         }
 
         /** Receipt as a PDF / picture: saves it to Downloads and opens WhatsApp straight on the customer's chat (or the share sheet). */
