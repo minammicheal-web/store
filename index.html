@@ -1876,6 +1876,7 @@ function fix(d) {
   delete d.settings.round;
   d.settings.shop = Object.assign(fresh().settings.shop, old.shop || {});
   if (d.settings.shop.name === 'DayFit') d.settings.shop.name = 'Store';
+  (d.expenses || []).forEach(e => { if (e && e.cat === 'مواصلات') e.cat = 'شحن'; });
   d.txns = d.txns || []; d.ordered = d.ordered || {}; d.seq = d.seq || 0; d.expenses = d.expenses || [];
   d.customers = d.customers || []; d.cpay = d.cpay || []; d.users = d.users || []; d.spay = d.spay || [];
   fixNos(d);
@@ -2526,7 +2527,7 @@ const I18N = `ج.م|EGP
 من فاتورة|From invoice
 منها خصومات|of which discounts
 منها ضريبة|incl. tax
-مواصلات|Transport
+شحن|Shipment
 موافق|OK
 موبايل العميل|Customer phone
 موبايل العميل للواتساب|Customer phone for WhatsApp
@@ -5142,8 +5143,8 @@ function pushAlerts() {
 }
 
 /* ================= EXPENSES & MONTHLY PROFIT ================= */
-const XCATS = ['إيجار', 'كهرباء', 'مياه', 'إنترنت', 'تليفون', 'مواصلات'];
-let xCat = 'مواصلات', xM = (() => { const d = new Date(); return { y: d.getFullYear(), m: d.getMonth() }; })();
+const XCATS = ['إيجار', 'كهرباء', 'مياه', 'إنترنت', 'تليفون', 'شحن'];
+let xCat = 'شحن', xM = (() => { const d = new Date(); return { y: d.getFullYear(), m: d.getMonth() }; })();
 function monthRange(y, m) { return [new Date(y, m, 1).getTime(), new Date(y, m + 1, 1).getTime()]; }
 function monthFig(y, m) {
   const [a, b] = monthRange(y, m);
@@ -6459,7 +6460,7 @@ if (DEMO) {
     // one return (wrong size)
     const src = sales[4]; if (src) { const l = src.lines[0];
       S.txns.push(mk({ id: uid(), type: 'ret', no: 1, ts: src.ts + 2 * D, ref: src.id, tax: 0, restock: true, by: '', pay: 'كاش', note: '', lines: [{ itemId: l.itemId, vid: l.vid, qty: 1, price: l.price, list: l.list, li: 0, why: 'size' }] })); }
-    [['إيجار', 6000, 25], ['كهرباء', 850, 18], ['مرتبات', 7000, 28], ['إنترنت', 350, 15], ['مواصلات', 220, 1]].forEach(([cat, amount, d]) => S.expenses.push(mk({ id: uid(), ts: now - d * D, cat, amount, note: '' })));
+    [['إيجار', 6000, 25], ['كهرباء', 850, 18], ['مرتبات', 7000, 28], ['إنترنت', 350, 15], ['شحن', 220, 1]].forEach(([cat, amount, d]) => S.expenses.push(mk({ id: uid(), ts: now - d * D, cat, amount, note: '' })));
     S.txns.sort((x, y) => x.ts - y.ts);
     try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {}
   }
