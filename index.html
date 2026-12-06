@@ -340,6 +340,7 @@ html.desk #bAddIt{display:none}
 html.desk #bEntry .mdd{position:static;transform:none;opacity:1;width:auto;max-width:none;max-height:none;overflow:visible;box-shadow:none;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:22px}
 html.desk #bEntry .mdd h4{margin-bottom:12px}html.desk #bEntry .mdd-acts{position:sticky;bottom:0;background:var(--card);padding-top:12px}
 html.desk .bl.sel{outline:2px solid var(--acc);outline-offset:-2px;border-radius:14px}html.desk .bl{cursor:pointer}
+html.desk svg{shape-rendering:geometricPrecision}html.desk body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
 html.desk #toast{bottom:28px}
 </style>
 <script>try{if(window.Desktop)document.documentElement.classList.add('desk')}catch(e){}</script>
@@ -4229,7 +4230,7 @@ function setTitle() {
     if (!tn) { tn = document.createTextNode(n); ie.after(tn); } else if (tn.data !== n) tn.data = n; }
   const m = n.match(/[A-Za-z\u00C0-\u024F\u0600-\u06FF]/), d = m && /[\u0600-\u06FF]/.test(m[0]) ? 'rtl' : 'ltr';
   const h = $('#top header'), dd = window.Desktop ? (EN ? 'ltr' : 'rtl') : d; if (h.getAttribute('dir') !== dd) h.setAttribute('dir', dd);
-  if (document.title !== n) { document.title = n; try { window.Android && Android.setTitle && Android.setTitle(n); } catch (e) {} }
+  if (document.title !== n) { document.title = n; try { window.Android && Android.setTitle && Android.setTitle(n); } catch (e) {} try { window.Desktop && Desktop.setShop && Desktop.setShop(n); } catch (e) {} }
 }
 function refreshDate(id) { const el = $('#' + id); if (!el.dataset.touched) setDT(id, Date.now(), false); }
 $$('[data-now]').forEach(b => b.addEventListener('click', () => setDT(b.dataset.now, Date.now(), false)));
@@ -6453,6 +6454,7 @@ C = calc();
 $('#bTax').value = S.settings.buyTax || ''; renderBuyPay();
 refreshDate('sDate'); refreshDate('bDate'); refreshDate('xDate');
 restoreBD(); renderAll(); pushAlerts();
+if (DK_ON) { dkBuild(); dkClock(); }
 $('#bSync').onclick = openSync; syUi(); scheduleSync(800);
 moveInd(); setTimeout(moveInd, 300);
 

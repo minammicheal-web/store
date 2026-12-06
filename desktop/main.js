@@ -43,7 +43,7 @@ let uiStep = 0;
 try { uiStep = Math.max(-2, Math.min(4, +JSON.parse(fs.readFileSync(PREF(), 'utf8')).step || 0)); } catch (e) {}
 function autoFactor() {
   if (!win) return 1; const [w, h] = win.getContentSize();
-  return Math.min(2.4, Math.max(1, Math.min(w / 1280, h / 700)));
+  return Math.round(Math.min(2.4, Math.max(1, Math.min(w / 1280, h / 700))) * 20) / 20;
 }
 function applyZoom() { if (win && !win.isDestroyed()) win.webContents.setZoomFactor(Math.max(0.6, Math.min(4, autoFactor() * Math.pow(1.15, uiStep)))); }
 function setStep(n) { uiStep = Math.max(-2, Math.min(4, Math.round(n))); try { fs.writeFileSync(PREF(), JSON.stringify({ step: uiStep })); } catch (e) {} applyZoom(); }
@@ -70,6 +70,20 @@ const ASSET = IS_DEMO ? 'Store-Demo-Setup.exe' : 'Store-Setup.exe';
 const curBuild = () => { const m = String(app.getVersion()).match(/(\d+)$/); return m ? +m[1] : 0; };
 let upd = null;
 const toPage = m => { try { if (win && !win.isDestroyed()) win.webContents.executeJavaScript('window.onM3U&&window.onM3U(' + JSON.stringify(m) + ')').catch(() => {}); } catch (e) {} };
+
+// ---- the name under the program icon is the shop name: the desktop and Start menu shortcuts are renamed to it
+ipcMain.on('shop-name', (e, name) => {
+  try {
+    name = String(name || '').replace(/[\\/:*?"<>|]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 60);
+    if (!name || process.platform !== 'win32' || IS_DEMO) return;
+    const dirs = [app.getPath('desktop'), path.join(app.getPath('appData'), 'Microsoft', 'Windows', 'Start Menu', 'Programs')];
+    for (const d of dirs) {
+      const nw = path.join(d, name + '.lnk'), old = path.join(d, 'DayFit.lnk');
+      try { shell.writeShortcutLink(nw, 'create', { target: process.execPath, cwd: path.dirname(process.execPath), description: name, icon: process.execPath, iconIndex: 0, appUserModelId: 'com.mina.store' }); } catch (err) { continue; }
+      try { if (old !== nw && fs.existsSync(old)) fs.unlinkSync(old); } catch (err) {}
+    }
+  } catch (err) {}
+});
 ipcMain.on('app-ver', e => { e.returnValue = curBuild(); });
 ipcMain.on('upd-check', async () => {
   try {
@@ -102,7 +116,7 @@ ipcMain.on('upd-install', async () => {
 function open() {
   win = new BrowserWindow({
     width: 1280, height: 820, minWidth: 380, minHeight: 560,
-    title: 'DayFit', icon: path.join(ROOT, 'icon-512.png'),
+    title: 'DayFit', icon: path.join(__dirname, 'icon.png'),
     backgroundColor: '#f1f4f9', autoHideMenuBar: true, show: false,
     webPreferences: { contextIsolation: true, sandbox: true, spellcheck: false, preload: path.join(__dirname, 'preload.js') }
   });
