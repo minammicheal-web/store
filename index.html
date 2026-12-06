@@ -297,6 +297,18 @@ html.desk #top{position:fixed!important;top:0;left:0;right:0;height:var(--dkh);z
 html.desk #top header{max-width:none!important;margin:0!important;height:var(--dkh);padding:0 28px!important;display:flex;align-items:center;gap:14px;box-sizing:border-box}
 html.desk #ttl,html.desk #top header h1{font-size:36px!important;font-weight:800!important;letter-spacing:-.3px;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 html.desk #ttl .aic{flex:none}html.desk #ttl .aic.has-logo{width:58px;height:58px;font-size:inherit;border-radius:16px}
+#holdBar{position:fixed;z-index:45;top:calc(env(safe-area-inset-top,0px) + 66px);left:50%;transform:translateX(-50%);display:none;gap:8px;max-width:min(94vw,1200px);overflow-x:auto;padding:4px 6px 10px;scrollbar-width:none}
+#holdBar.on{display:flex}#holdBar::-webkit-scrollbar{display:none}
+html.desk #holdBar{top:calc(var(--dkh) + 10px);inset-inline-start:calc(var(--dkw) + 36px);inset-inline-end:auto;transform:none;max-width:calc(100vw - var(--dkw) - 72px)}
+html.desk body.hasholds main{padding-top:calc(var(--dkh) + 96px)!important}
+body.hasholds:not(.desk) main{margin-top:60px}
+.hchip{display:flex;align-items:center;gap:10px;flex:none;max-width:340px;background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:18px;padding:8px 10px;box-shadow:0 6px 18px rgba(0,0,0,.16);cursor:pointer;animation:hin .28s ease both}
+.hchip:hover{border-color:var(--acc)}.hchip:focus-visible{outline:2px solid var(--acc)}
+.hchip .hic{width:38px;height:38px;border-radius:12px;background:var(--acc2);color:var(--acc);display:grid;place-items:center;flex:none}
+.hchip .hic svg,.hchip .hx svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.hchip .htx{display:flex;flex-direction:column;min-width:0}.hchip .htx b{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hchip .htx small{font-size:12px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hchip .hx{width:30px;height:30px;border:0;border-radius:50%;background:transparent;color:var(--mut);display:grid;place-items:center;cursor:pointer;flex:none;padding:0}.hchip .hx:hover{background:var(--bg);color:var(--red)}
+@keyframes hin{from{opacity:0;transform:translateY(-14px)}to{opacity:1;transform:none}}
 #bScan{display:none}.cx-btn{color:var(--red)!important}
 #bScan{display:none}html.desk #bScan.ib{display:grid}
 html.desk #top header .ib{width:48px;height:48px}html.desk #top header .ib svg{width:24px;height:24px}
@@ -335,6 +347,11 @@ html.desk #stList{grid-template-columns:repeat(auto-fill,minmax(340px,1fr))!impo
 html.desk .stats{grid-template-columns:repeat(4,1fr);gap:16px}html.desk .stats>*{padding:18px}
 html.desk .seg button{padding:11px 8px;font-size:15px}
 html.desk .page.in-l,html.desk .page.in-r{animation:none!important;transform:none!important}
+html.desk #modal.pgfull{top:var(--dkh);bottom:0;inset-inline-start:var(--dkw);inset-inline-end:0;background:var(--bg)!important;align-items:stretch;justify-content:stretch;backdrop-filter:none!important;z-index:38}
+html.desk #modal.pgfull .sheet{max-width:none!important;width:100%!important;max-height:none!important;height:100%!important;border-radius:0!important;box-shadow:none!important;background:var(--bg)!important;padding:26px clamp(24px,5vw,90px) 40px!important;transform:none!important;animation:none!important;box-sizing:border-box;margin:0!important;opacity:1!important}
+html.desk #modal.pgfull #sheet.sheet.mk-full:not(#mk-z):not(#mk-z):not(#mk-z){position:fixed!important;top:var(--dkh)!important;bottom:0!important;inset-inline-start:var(--dkw)!important;inset-inline-end:0!important;width:auto!important;height:auto!important;padding:28px clamp(24px,6vw,140px) 48px!important;overflow:auto!important}
+html.desk #modal.pgfull #sheet>*{max-width:980px;margin-inline:auto}
+html.desk #modal.pgfull .sheet::before,html.desk #modal.pgfull .sheet>.mk-grab{display:none}
 html.desk .sheet{max-width:min(920px,92vw);font-size:16px}html.desk .mdd{max-width:600px}html.desk .mdd.rcd,html.desk .mdd.ivd{max-width:640px}
 html.desk #bStep2{display:grid;grid-template-columns:minmax(400px,6fr) minmax(380px,5fr);gap:24px;align-items:start}
 html.desk #bStep2>*{grid-column:2}html.desk #bStep2>#bEntry{grid-column:1;grid-row:1/span 9}
@@ -1682,6 +1699,7 @@ const go=()=>scan(document.body);if(document.body)go();document.addEventListener
   <button class="ib" id="bSearch" aria-label="بحث"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button>
   <button class="ib" id="bSet" aria-label="الإعدادات"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
 </header>
+<div id="holdBar" data-notr="1"></div>
 <nav id="nav"><span id="navInd"></span>
   <button data-p="sell"><svg viewBox="0 0 24 24"><path d="M6 6h15l-1.5 9h-12z"/><path d="M6 6L5 3H2"/><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/></svg>بيع</button>
   <button data-p="buy"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/><rect x="3" y="3" width="18" height="18" rx="4"/></svg>شراء</button>
@@ -1773,6 +1791,7 @@ const go=()=>scan(document.body);if(document.body)go();document.addEventListener
     <div id="bTot" style="margin-top:12px"></div>
     <button class="btn" id="bSave">حفظ الشراء</button>
     <button class="btn sec" id="bCancelOpen" style="display:none;margin-top:8px">إلغاء تسجيل البضاعة الموجودة</button>
+    <button class="btn sec" id="bHold" type="button" style="margin-top:8px">تعليق الفاتورة</button>
     <button class="btn sec cx-btn" id="bCancelAll" style="margin-top:8px">إلغاء عملية الشراء</button>
   </div>
 </section>
@@ -2035,6 +2054,10 @@ const I18N = `ج.م|EGP
 إعداد|Set up
 إغلاق|Close
 إلغاء|Cancel
+إلغاء عملية الشراء|Cancel this purchase
+تعليق الفاتورة|Hold this invoice
+تعليق المرتجع|Hold this return
+إلغاء المرتجع|Cancel this return
 إنترنت|Internet
 إنستاباي|InstaPay
 إنشاء الصفوف|Create rows
@@ -4800,14 +4823,68 @@ $('#bCancelAll').onclick = () => {
   if (!BD.lines.length) return end();
   mdConfirm(tx('الأصناف اللي ضفتها في فاتورة الشراء دي هتتمسح ومش هتدخل المخزون.', 'The items you added to this purchase will be removed and will not go into stock.'), { title: tx('إلغاء عملية الشراء؟', 'Cancel this purchase?'), ok: tx('إلغاء العملية', 'Cancel purchase'), cancel: tx('رجوع', 'Back'), danger: true }).then(ok => { if (ok) end(); });
 };
-/* cancel a sale that is half-way: the button sits under the invoice, next to Save */
+/* ===== held invoices (sell / buy / return): park the one in the middle, start another, come back to it later. No limit on how many. ===== */
+const HKEY = 'store-holds';
+let HOLDS = []; try { HOLDS = JSON.parse(localStorage.getItem(HKEY)) || []; } catch (e) {}
+const saveHolds = () => { try { localStorage.setItem(HKEY, JSON.stringify(HOLDS)); } catch (e) {} };
+const HKIND = { sell: ['بيع', 'Sale'], buy: ['شراء', 'Purchase'], ret: ['مرتجع', 'Return'] };
+const hBusy = k => k === 'sell' ? cart.length > 0 : k === 'buy' ? (BD.lines.length > 0) : !!(RT && (Object.values(RT.q).some(v => v > 0) || RT.add.length));
+function sellReset() {
+  cart = []; sTax = null; sNote = ''; sPay = null; sCust = ''; sPhone = ''; sPaid = ''; sIns = null; sPhotos = []; sDoc = ''; sSel = null; sVar = null; pickSn = new Set(); delete $('#sDate').dataset.touched;
+  $('#sItem').value = ''; $('#sPick').innerHTML = ''; refreshDate('sDate'); renderCart();
+}
+function retReset() { RT = null; $('#rQ').value = ''; $('#rFound').innerHTML = ''; $('#rBody').innerHTML = ''; }
+const hClear = k => k === 'sell' ? sellReset() : k === 'buy' ? resetBuy() : retReset();
+function hSnap(k) {
+  if (k === 'sell') { const tot = cart.reduce((s, l) => s + l.qty * l.price, 0);
+    return { label: (sCust || '').trim() || tx('فاتورة بيع', 'Sale invoice'), sub: fmt(cart.length) + tx(' صنف · ', ' items · ') + egp(Math.round(tot * 100) / 100),
+      data: JSON.parse(JSON.stringify({ cart, sTax, sNote, sPay, sCust, sPhone, sPaid, sIns, sPhotos, sDoc })) }; }
+  if (k === 'buy') { saveBD(); return { label: ($('#bSup').value || '').trim() || tx('فاتورة شراء', 'Purchase invoice'), sub: fmt(BD.lines.length) + tx(' صنف', ' items'), data: JSON.parse(JSON.stringify({ BD, bPay })) }; }
+  const t = RT.t; return { label: '#' + rno(t), sub: invName(t) || tx('بدون اسم', 'No name'), data: { id: t.id, q: RT.q, why: RT.why, wtxt: RT.wtxt, add: RT.add, pay: RT.pay, cname: RT.cname, cphone: RT.cphone } };
+}
+function hHold(k) {
+  if (!hBusy(k)) return toast(tx('مفيش حاجة تتعلّق — ضيف أصناف الأول', 'Nothing to hold yet — add items first'));
+  HOLDS.push(Object.assign({ id: uid(), kind: k, ts: Date.now() }, hSnap(k))); saveHolds(); hClear(k); renderHolds();
+  toast(tx('اتعلّقت الفاتورة — ارجعلها من الشريط اللي فوق', 'Invoice held — resume it from the bar at the top'), 3000);
+}
+function hResume(id) {
+  const i = HOLDS.findIndex(h => h.id === id); if (i < 0) return; const h = HOLDS.splice(i, 1)[0], k = h.kind;
+  go(k); if (hBusy(k)) HOLDS.push(Object.assign({ id: uid(), kind: k, ts: Date.now() }, hSnap(k)));
+  const d = h.data;
+  if (k === 'sell') { ({ cart, sTax, sNote, sPay, sCust, sPhone, sPaid, sIns, sPhotos, sDoc } = d); sSel = null; sVar = null; pickSn = new Set(); $('#sItem').value = ''; $('#sPick').innerHTML = ''; delete $('#sDate').dataset.touched; refreshDate('sDate'); renderCart(); }
+  else if (k === 'buy') { BD = d.BD; bPay = d.bPay; restoreBD(); }
+  else { const t = S.txns.find(x => x.id === d.id); if (!t) { saveHolds(); renderHolds(); return toast(tx('الفاتورة الأصلية مش موجودة', 'The original invoice is gone')); }
+    RT = { t, q: d.q, why: d.why, wtxt: d.wtxt, add: d.add, pay: d.pay, cname: d.cname, cphone: d.cphone }; $('#rQ').value = rno(t); $('#rFound').innerHTML = ''; renderRet(); }
+  saveHolds(); renderHolds();
+}
+function renderHolds() {
+  const el = $('#holdBar'); el.classList.toggle('on', HOLDS.length > 0); document.body.classList.toggle('hasholds', HOLDS.length > 0);
+  el.innerHTML = HOLDS.map(h => { const ic = $(`#nav button[data-p="${h.kind}"] svg`), d = new Date(h.ts), tm = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+    return `<div class="hchip" data-h="${h.id}" role="button" tabindex="0" title="${tx('ارجع للفاتورة دي', 'Resume this invoice')}"><span class="hic">${ic ? ic.outerHTML : ''}</span><span class="htx"><b>${esc(h.label)}</b><small>${tx(HKIND[h.kind][0], HKIND[h.kind][1])} · ${esc(h.sub)} · ${tm}</small></span><button type="button" class="hx" data-hx="${h.id}" aria-label="${tx('مسح الفاتورة المعلقة', 'Discard held invoice')}"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>`; }).join('');
+}
+$('#holdBar').addEventListener('click', e => {
+  const x = e.target.closest('[data-hx]');
+  if (x) { e.stopPropagation(); const id = x.dataset.hx; mdConfirm(tx('الفاتورة المعلقة دي هتتمسح نهائيًا.', 'This held invoice will be discarded for good.'), { title: tx('مسح فاتورة معلقة؟', 'Discard held invoice?'), ok: tx('مسح', 'Discard'), cancel: tx('رجوع', 'Back'), danger: true }).then(ok => { if (!ok) return; HOLDS = HOLDS.filter(h => h.id !== id); saveHolds(); renderHolds(); }); return; }
+  const c = e.target.closest('[data-h]'); if (c) hResume(c.dataset.h);
+});
+$('#holdBar').addEventListener('keydown', e => { if (e.key !== 'Enter' && e.key !== ' ') return; const c = e.target.closest('[data-h]'); if (c && e.target === c) { e.preventDefault(); hResume(c.dataset.h); } });
+const cancelAsk = (k, msg, title, ok, done) => hBusy(k) ? mdConfirm(msg, { title, ok, cancel: tx('رجوع', 'Back'), danger: true }).then(y => { if (y) done(); }) : done();
+$('#bHold').onclick = () => hHold('buy');
 { const rc0 = renderCart;
   renderCart = function () { rc0.apply(this, arguments);
-    if (cart.length && !$('#sCancelOp')) $('#sCart').insertAdjacentHTML('beforeend', `<button class="btn sec cx-btn" id="sCancelOp" type="button" style="margin-top:8px">${tx('إلغاء عملية البيع', 'Cancel this sale')}</button>`); };
-  $('#sCart').addEventListener('click', e => { if (!e.target.closest('#sCancelOp')) return;
-    mdConfirm(tx('الأصناف اللي ضفتها في الفاتورة دي هتتمسح.', 'The items you added to this invoice will be removed.'), { title: tx('إلغاء عملية البيع؟', 'Cancel this sale?'), ok: tx('إلغاء العملية', 'Cancel sale'), cancel: tx('رجوع', 'Back'), danger: true }).then(ok => { if (!ok) return;
-      cart = []; sTax = null; sNote = ''; sPay = null; sCust = ''; sPhone = ''; sPaid = ''; sIns = null; sPhotos = []; sDoc = ''; sSel = null; sVar = null; pickSn = new Set(); delete $('#sDate').dataset.touched;
-      $('#sItem').value = ''; $('#sPick').innerHTML = ''; refreshDate('sDate'); renderCart(); toast(tx('اتلغت عملية البيع', 'Sale cancelled')); }); }); }
+    if (cart.length && !$('#sCancelOp')) $('#sCart').insertAdjacentHTML('beforeend', `<button class="btn sec" id="sHoldOp" type="button" style="margin-top:8px">${tx('تعليق الفاتورة', 'Hold this invoice')}</button><button class="btn sec cx-btn" id="sCancelOp" type="button" style="margin-top:8px">${tx('إلغاء عملية البيع', 'Cancel this sale')}</button>`); };
+  $('#sCart').addEventListener('click', e => {
+    if (e.target.closest('#sHoldOp')) return hHold('sell');
+    if (e.target.closest('#sCancelOp')) cancelAsk('sell', tx('الأصناف اللي ضفتها في الفاتورة دي هتتمسح.', 'The items you added to this invoice will be removed.'), tx('إلغاء عملية البيع؟', 'Cancel this sale?'), tx('إلغاء العملية', 'Cancel sale'), () => { sellReset(); toast(tx('اتلغت عملية البيع', 'Sale cancelled')); }); });
+  const rr0 = renderRet;
+  renderRet = function () { rr0.apply(this, arguments);
+    $('#rBody').insertAdjacentHTML('beforeend', `<div class="row" style="margin-top:8px;gap:8px"><button class="btn sec" id="rHoldOp" type="button">${tx('تعليق المرتجع', 'Hold this return')}</button><button class="btn sec cx-btn" id="rCancelOp" type="button">${tx('إلغاء المرتجع', 'Cancel this return')}</button></div>`); };
+  $('#rBody').addEventListener('click', e => {
+    if (e.target.closest('#rHoldOp')) return hHold('ret');
+    if (e.target.closest('#rCancelOp')) cancelAsk('ret', tx('اللي اخترته في المرتجع ده هيتمسح.', 'What you picked for this return will be cleared.'), tx('إلغاء المرتجع؟', 'Cancel this return?'), tx('إلغاء العملية', 'Cancel return'), () => { retReset(); toast(tx('اتلغت عملية المرتجع', 'Return cancelled')); }); }); }
+renderHolds();
+/* Windows: Settings is a whole page, not a pop-up */
+document.addEventListener('click', e => { if (DK_ON && e.target.closest('#bSet, [data-dk="settings"]')) setTimeout(() => { const m = $('#modal'); if (m.classList.contains('on') && $('#sheet .top h2')) { m.classList.add('pgfull'); $('#sheet').classList.add('mk-full'); } }, 0); });
 $('#stOpen').onclick = () => startOpening();
 function buyStep(n) {
   BD.step = n; saveBD(); applyBuyMode();
@@ -5748,8 +5825,8 @@ function openLabels(t) {
   });
 }
 /* ================= modal ================= */
-function openModal(html, tall) { $('#sheet').innerHTML = html; $('#sheet').classList.toggle('tall', !!tall); $('#modal').classList.add('on'); }
-function closeModal() { $('#modal').classList.remove('on'); $('#sheet').innerHTML = ''; }
+function openModal(html, tall) { $('#modal').classList.remove('pgfull'); $('#sheet').classList.remove('mk-full'); $('#sheet').innerHTML = html; $('#sheet').classList.toggle('tall', !!tall); $('#modal').classList.add('on'); }
+function closeModal() { $('#modal').classList.remove('on', 'pgfull'); $('#sheet').classList.remove('mk-full'); $('#sheet').innerHTML = ''; }
 /* Simple screens: every <h3> section of a dialog becomes one button that opens it; only one is open at a time. */
 function foldSections(box, ics) {
   const hs = [...box.querySelectorAll(':scope > h3')]; if (hs.length < 2) return;
