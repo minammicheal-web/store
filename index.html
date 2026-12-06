@@ -297,6 +297,7 @@ html.desk #top{position:fixed!important;top:0;left:0;right:0;height:var(--dkh);z
 html.desk #top header{max-width:none!important;margin:0!important;height:var(--dkh);padding:0 28px!important;display:flex;align-items:center;gap:14px;box-sizing:border-box}
 html.desk #ttl,html.desk #top header h1{font-size:36px!important;font-weight:800!important;letter-spacing:-.3px;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 html.desk #ttl .aic{flex:none}html.desk #ttl .aic.has-logo{width:58px;height:58px;font-size:inherit;border-radius:16px}
+#bScan{display:none}.cx-btn{color:var(--red)!important}
 #bScan{display:none}html.desk #bScan.ib{display:grid}
 html.desk #top header .ib{width:48px;height:48px}html.desk #top header .ib svg{width:24px;height:24px}
 .dk-clock{flex:none;text-align:end;line-height:1.2;margin-inline-end:8px}.dk-clock b{display:block;font-size:22px;font-weight:700;font-variant-numeric:tabular-nums}.dk-clock span{font-size:13px;color:var(--mut)}
@@ -1772,6 +1773,7 @@ const go=()=>scan(document.body);if(document.body)go();document.addEventListener
     <div id="bTot" style="margin-top:12px"></div>
     <button class="btn" id="bSave">حفظ الشراء</button>
     <button class="btn sec" id="bCancelOpen" style="display:none;margin-top:8px">إلغاء تسجيل البضاعة الموجودة</button>
+    <button class="btn sec cx-btn" id="bCancelAll" style="margin-top:8px">إلغاء عملية الشراء</button>
   </div>
 </section>
 
@@ -4775,7 +4777,7 @@ function applyBuyMode() {
   $('#bHint').textContent = o ? tx('سجّل كل صنف موجود عندك بكميته وتكلفته، يدوي أو بالسكانر. البضاعة دي بتدخل المخزون من غير ما تتحسب مشتريات ولا دين على مورد. اسم المورد اختياري. لو معاك سكانر متوصل بالجهاز اعمل سكان في أي وقت والصنف هيفتح لوحده.', 'Record every item you already have with its quantity and cost, by hand or with the scanner. These goods go into stock without counting as a purchase or a supplier debt. The supplier name is optional. With a scanner plugged into the device, scan at any time and the item opens by itself.')
     : tx('كل الخانات اختياري — دوس «التالي» وابدأ تضيف الأصناف.', 'Every field is optional — tap “Next” and start adding items.');
   $('#bSave').textContent = o ? tx('حفظ البضاعة في المخزون', 'Save the goods to stock') : tx('حفظ الشراء', 'Save purchase'); try { bMoreSync(); } catch (e) {}
-  $('#bCancelOpen').style.display = o ? '' : 'none';
+  $('#bCancelOpen').style.display = o ? '' : 'none'; $('#bCancelAll').style.display = o ? 'none' : '';
   $('#bBack').textContent = o ? tx('تعديل البيانات', 'Edit details') : tx('تعديل المورد', 'Edit supplier');
 }
 function startOpening() {
@@ -4793,6 +4795,19 @@ $('#bCancelOpen').onclick = () => {
   if (!BD.lines.length) return end();
   mdConfirm(tx('الأصناف اللي ضفتها هنا هتتمسح ومش هتدخل المخزون.', 'The items you added here will be removed and will not go into stock.'), { title: tx('إلغاء؟', 'Cancel?'), ok: tx('إلغاء التسجيل', 'Cancel recording'), danger: true }).then(ok => { if (ok) end(); });
 };
+$('#bCancelAll').onclick = () => {
+  const end = () => { resetBuy(); toast(tx('اتلغت عملية الشراء', 'Purchase cancelled')); };
+  if (!BD.lines.length) return end();
+  mdConfirm(tx('الأصناف اللي ضفتها في فاتورة الشراء دي هتتمسح ومش هتدخل المخزون.', 'The items you added to this purchase will be removed and will not go into stock.'), { title: tx('إلغاء عملية الشراء؟', 'Cancel this purchase?'), ok: tx('إلغاء العملية', 'Cancel purchase'), cancel: tx('رجوع', 'Back'), danger: true }).then(ok => { if (ok) end(); });
+};
+/* cancel a sale that is half-way: the button sits under the invoice, next to Save */
+{ const rc0 = renderCart;
+  renderCart = function () { rc0.apply(this, arguments);
+    if (cart.length && !$('#sCancelOp')) $('#sCart').insertAdjacentHTML('beforeend', `<button class="btn sec cx-btn" id="sCancelOp" type="button" style="margin-top:8px">${tx('إلغاء عملية البيع', 'Cancel this sale')}</button>`); };
+  $('#sCart').addEventListener('click', e => { if (!e.target.closest('#sCancelOp')) return;
+    mdConfirm(tx('الأصناف اللي ضفتها في الفاتورة دي هتتمسح.', 'The items you added to this invoice will be removed.'), { title: tx('إلغاء عملية البيع؟', 'Cancel this sale?'), ok: tx('إلغاء العملية', 'Cancel sale'), cancel: tx('رجوع', 'Back'), danger: true }).then(ok => { if (!ok) return;
+      cart = []; sTax = null; sNote = ''; sPay = null; sCust = ''; sPhone = ''; sPaid = ''; sIns = null; sPhotos = []; sDoc = ''; sSel = null; sVar = null; pickSn = new Set(); delete $('#sDate').dataset.touched;
+      $('#sItem').value = ''; $('#sPick').innerHTML = ''; refreshDate('sDate'); renderCart(); toast(tx('اتلغت عملية البيع', 'Sale cancelled')); }); }); }
 $('#stOpen').onclick = () => startOpening();
 function buyStep(n) {
   BD.step = n; saveBD(); applyBuyMode();
