@@ -1,4 +1,4 @@
-// DayFit for Windows: the same app page as the phone, in its own window.
+// Store for Windows: the same app page as the phone, in its own window.
 // The page is served from app://store/ so its saved data stays in one place between updates.
 const { app, BrowserWindow, protocol, net, shell, Menu, ipcMain, clipboard, nativeImage } = require('electron');
 const fs = require('fs'), os = require('os');
@@ -8,6 +8,8 @@ const { pathToFileURL } = require('url');
 const HOST = 'store', ROOT = path.join(__dirname, 'app');
 protocol.registerSchemesAsPrivileged([{ scheme: 'app', privileges: { standard: true, secure: true, supportFetchAPI: true, corsEnabled: true } }]);
 
+// the program used to be called DayFit: keep the saved data of an older install under the new name
+try { const pk = require('./package.json'); if (pk.name === 'store') { const ad = app.getPath('appData'), o = path.join(ad, 'DayFit'), n = path.join(ad, 'Store'); if (fs.existsSync(o) && !fs.existsSync(n)) fs.cpSync(o, n, { recursive: true }); } } catch (e) {}
 if (!app.requestSingleInstanceLock()) app.quit();
 
 // The computer's own id for the one-device activation. It comes from the motherboard (SMBIOS UUID), so formatting or
@@ -71,23 +73,31 @@ const curBuild = () => { const m = String(app.getVersion()).match(/(\d+)$/); ret
 let upd = null;
 const toPage = m => { try { if (win && !win.isDestroyed()) win.webContents.executeJavaScript('window.onM3U&&window.onM3U(' + JSON.stringify(m) + ')').catch(() => {}); } catch (e) {} };
 
-// ---- the name under the program icon is the shop name: the desktop and Start menu shortcuts are renamed to it
-ipcMain.on('shop-name', (e, name) => {
+// ---- the shop name and logo (Settings) become the window title, the taskbar icon and the desktop / Start menu shortcuts
+ipcMain.on('shop-name', (e, name, png) => {
   try {
-    name = String(name || '').replace(/[\\/:*?"<>|]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 60);
-    if (!name || process.platform !== 'win32' || IS_DEMO) return;
+    name = String(name || '').replace(/[\\/:*?"<>|]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 60); if (!name) return;
+    let img = null; if (png && String(png).startsWith('data:image/png')) { try { img = nativeImage.createFromDataURL(png); if (img.isEmpty()) img = null; } catch (err) { img = null; } }
+    if (win && !win.isDestroyed()) { try { win.setIcon(img || nativeImage.createFromPath(path.join(__dirname, 'icon.png'))); } catch (err) {} }
+    if (process.platform !== 'win32' || IS_DEMO) return;
+    // an .ico holding the logo (a PNG inside an ICO works on Windows 7 and later)
+    let ico = process.execPath; const dir = app.getPath('userData');
+    try { for (const f of fs.readdirSync(dir)) if (/^shop-.*\.ico$/.test(f)) fs.unlinkSync(path.join(dir, f)); } catch (err) {}
+    if (img) { try { const buf = img.resize({ width: 256, height: 256 }).toPNG(), h = Buffer.alloc(22);
+      h.writeUInt16LE(1, 2); h.writeUInt16LE(1, 4); h.writeUInt16LE(1, 10); h.writeUInt16LE(32, 12); h.writeUInt32LE(buf.length, 14); h.writeUInt32LE(22, 18);
+      ico = path.join(dir, 'shop-' + Date.now().toString(36) + '.ico'); fs.writeFileSync(ico, Buffer.concat([h, buf])); } catch (err) { ico = process.execPath; } }
     const dirs = [app.getPath('desktop'), path.join(app.getPath('appData'), 'Microsoft', 'Windows', 'Start Menu', 'Programs')];
     for (const d of dirs) {
-      const nw = path.join(d, name + '.lnk'), old = path.join(d, 'DayFit.lnk');
-      try { shell.writeShortcutLink(nw, 'create', { target: process.execPath, cwd: path.dirname(process.execPath), description: name, icon: process.execPath, iconIndex: 0, appUserModelId: 'com.mina.store' }); } catch (err) { continue; }
-      try { if (old !== nw && fs.existsSync(old)) fs.unlinkSync(old); } catch (err) {}
+      const nw = path.join(d, name + '.lnk');
+      try { shell.writeShortcutLink(nw, 'create', { target: process.execPath, cwd: path.dirname(process.execPath), description: name, icon: ico, iconIndex: 0, appUserModelId: 'com.mina.store' }); } catch (err) { continue; }
+      for (const o of ['DayFit', 'Store']) { const old = path.join(d, o + '.lnk'); try { if (old.toLowerCase() !== nw.toLowerCase() && fs.existsSync(old)) fs.unlinkSync(old); } catch (err) {} }
     }
   } catch (err) {}
 });
 ipcMain.on('app-ver', e => { e.returnValue = curBuild(); });
 ipcMain.on('upd-check', async () => {
   try {
-    const r = await net.fetch(`https://api.github.com/repos/${REPO}/releases/latest`, { headers: { 'User-Agent': 'DayFit-desktop', Accept: 'application/vnd.github+json' } });
+    const r = await net.fetch(`https://api.github.com/repos/${REPO}/releases/latest`, { headers: { 'User-Agent': 'Store-desktop', Accept: 'application/vnd.github+json' } });
     if (!r.ok) throw new Error('http ' + r.status);
     const j = await r.json(), latest = +String(j.tag_name || '').replace(/\D/g, '') || 0, a = (j.assets || []).find(x => x.name === ASSET);
     upd = a ? { url: a.browser_download_url, size: a.size, latest } : null;
@@ -97,9 +107,9 @@ ipcMain.on('upd-check', async () => {
 ipcMain.on('upd-install', async () => {
   if (!upd) return toPage({ type: 'error' });
   try {
-    const r = await net.fetch(upd.url, { headers: { 'User-Agent': 'DayFit-desktop' } });
+    const r = await net.fetch(upd.url, { headers: { 'User-Agent': 'Store-desktop' } });
     if (!r.ok || !r.body) throw new Error('http ' + r.status);
-    const total = +r.headers.get('content-length') || upd.size || 0, file = path.join(os.tmpdir(), `DayFit-update-${upd.latest}.exe`);
+    const total = +r.headers.get('content-length') || upd.size || 0, file = path.join(os.tmpdir(), `Store-update-${upd.latest}.exe`);
     const out = fs.createWriteStream(file), rd = r.body.getReader(); let got = 0, last = -1;
     for (;;) { const { done, value } = await rd.read(); if (done) break; out.write(Buffer.from(value)); got += value.length;
       const pct = total ? Math.floor(got * 100 / total) : -1; if (pct !== last) { last = pct; toPage({ type: 'progress', pct }); } }
@@ -116,7 +126,7 @@ ipcMain.on('upd-install', async () => {
 function open() {
   win = new BrowserWindow({
     width: 1280, height: 820, minWidth: 380, minHeight: 560,
-    title: 'DayFit', icon: path.join(__dirname, 'icon.png'),
+    title: 'Store', icon: path.join(__dirname, 'icon.png'),
     backgroundColor: '#f1f4f9', autoHideMenuBar: true, show: false,
     webPreferences: { contextIsolation: true, sandbox: true, spellcheck: false, preload: path.join(__dirname, 'preload.js') }
   });

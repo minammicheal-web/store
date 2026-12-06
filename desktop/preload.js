@@ -5,7 +5,7 @@ contextBridge.exposeInMainWorld('Desktop', {
   getSize: () => ipcRenderer.sendSync('ui-size-get'),
   setSize: n => ipcRenderer.send('ui-size-set', n),
   saveFile: (name, b64, reveal) => ipcRenderer.invoke('save-file', name, b64, !!reveal),
-  setShop: n => ipcRenderer.send('shop-name', n),
+  setShop: (n, png) => ipcRenderer.send('shop-name', n, png || ''),
   copyImage: b64 => ipcRenderer.invoke('copy-image', b64)
 });
 // the same update bridge the phone app has, so the page shows the same "Update" banner

@@ -1,4 +1,4 @@
-DayFit inventory app (clothes): purchases, sales, returns, customer debts, receipts, barcode scanning, users and two-phone sync, in Arabic and English.
+Store inventory app (clothes): purchases, sales, returns, customer debts, receipts, barcode scanning, users and two-phone sync, in Arabic and English.
 
 Every push to main builds Store.apk and publishes it under Releases.
 

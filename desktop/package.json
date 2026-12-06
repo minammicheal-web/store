@@ -1,16 +1,16 @@
 {
   "name": "store",
-  "productName": "DayFit",
+  "productName": "Store",
   "version": "1.0.0",
-  "description": "DayFit store inventory",
+  "description": "Store store inventory",
   "author": "Mina",
   "main": "main.js",
   "build": {
     "appId": "com.mina.store",
-    "productName": "DayFit",
+    "productName": "Store",
     "directories": { "output": "dist", "buildResources": "build" },
     "files": ["main.js", "preload.js", "icon.png", "app/**"],
     "win": { "target": [{ "target": "nsis", "arch": ["x64"] }], "icon": "build/icon.png" },
-    "nsis": { "oneClick": true, "perMachine": false, "artifactName": "Store-Setup.exe", "shortcutName": "DayFit", "createDesktopShortcut": true, "createStartMenuShortcut": true }
+    "nsis": { "oneClick": true, "perMachine": false, "artifactName": "Store-Setup.exe", "shortcutName": "Store", "createDesktopShortcut": true, "createStartMenuShortcut": true }
   }
 }

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>DayFit</title>
+<title>Store</title>
 <link rel="manifest" href="manifest.json">
 <style>
 :root{--bg:#f1f4f9;--card:#fff;--ink:#0a1a33;--mut:#55647c;--line:#e0e6ef;--acc:#0d3b8c;--acc-ink:#fff;--acc2:#dce7f8;--red:#dc2626;--redbg:#fee2e2;--amb:#a16207;--ambbg:#fcf3dc;--grn:#15803d;--grnbg:#e5f5ea;--blu:#1d4ed8;--blubg:#e8eefc;--sh:0 1px 2px rgba(0,0,0,.05),0 2px 8px rgba(0,0,0,.04)}
@@ -1309,7 +1309,7 @@ if(D.readyState==='loading')D.addEventListener('DOMContentLoaded',boot);else boo
 })();
 </script>
 <!-- mkit:end -->
-<script id="m3fb-cfg">window.M3FB_CFG={app:'DayFit Store',id:'store',repo:'store'}</script>
+<script id="m3fb-cfg">window.M3FB_CFG={app:'Store',id:'store',repo:'store'}</script>
 <!-- m3fb:start — M3 Studio customer support (same block in every app; only window.M3FB_CFG differs) -->
 <style id="m3fb-css">
 #m3fb{position:fixed;inset:0;z-index:9990;display:flex;align-items:flex-end;justify-content:center;background:rgba(0,0,0,0);pointer-events:none;transition:background .25s}
@@ -1859,7 +1859,7 @@ const DAY = 864e5;
 function fresh() {
   return { v: 1, items: [], txns: [], expenses: [], customers: [], cpay: [], spay: [], users: [], seq: 0, ordered: {},
     settings: { margin: 30, rnd: { mode: 'none', v: 0 }, buyTax: 0, sellTax: 0, forecastDays: 30, coverDays: 30, lead: 7, soonDays: 7,
-      shop: { name: 'DayFit', addr: '', phone: '', foot: 'شكرًا لزيارتكم' }, autoReceipt: true, retDays: 14, act: 'clothes', actCfg: {}, expDays: 60 } };
+      shop: { name: 'Store', addr: '', phone: '', foot: 'شكرًا لزيارتكم' }, autoReceipt: true, retDays: 14, act: 'clothes', actCfg: {}, expDays: 60 } };
 }
 function load() {
   try {
@@ -1875,6 +1875,7 @@ function fix(d) {
   if (!old.rnd) d.settings.rnd = old.round > 0 && old.round !== 5 ? { mode: 'up', v: old.round } : { mode: 'none', v: 0 };
   delete d.settings.round;
   d.settings.shop = Object.assign(fresh().settings.shop, old.shop || {});
+  if (d.settings.shop.name === 'DayFit') d.settings.shop.name = 'Store';
   d.txns = d.txns || []; d.ordered = d.ordered || {}; d.seq = d.seq || 0; d.expenses = d.expenses || [];
   d.customers = d.customers || []; d.cpay = d.cpay || []; d.users = d.users || []; d.spay = d.spay || [];
   fixNos(d);
@@ -3164,7 +3165,7 @@ function showLogin() {
 function drawLogin() {
   $('#login').innerHTML = `<div class="lg">
     <div class="lg-ic">${A().ic}</div>
-    <div class="lg-t">${esc(S.settings.shop.name || 'DayFit')}<span style="color:var(--dot)">.</span></div>
+    <div class="lg-t">${esc(S.settings.shop.name || 'Store')}<span style="color:var(--dot)">.</span></div>
     <div class="mut">${lgU ? tx('اكتب الرقم السري بتاع ', 'Enter the PIN for ') + esc(lgU.name) : 'اختار اسمك'}</div>
     <div class="chips lg-u">${S.users.map(u => `<button class="vchip ${lgU === u ? 'on' : ''}" data-u="${u.id}">👤 ${esc(u.name)}</button>`).join('')}</div>
     <div class="lg-dots">${Array.from({ length: Math.max(4, lgPin.length) }, (_, i) => `<span class="${i < lgPin.length ? 'f' : ''}"></span>`).join('')}</div>
@@ -3421,8 +3422,8 @@ function openCustomer(c) {
       <div style="text-align:end;flex:none"><div class="amt" style="color:${x.eff > 0 ? 'var(--red)' : x.eff < 0 ? 'var(--grn)' : 'var(--mut)'}">${x.eff > 0 ? '+ ' : x.eff < 0 ? '− ' : ''}${egp(x.eff ? Math.abs(x.eff) : x.amt)}</div>
       ${x.p && can('del') ? `<button class="lnk" data-pdel="${x.p.id}" style="color:var(--red);margin:0">حذف</button>` : ''}</div></div>`).join('') + '</div>' : '<div class="empty sm">لا توجد تعاملات.</div>'}`, true);
   if ($('#cuPay')) $('#cuPay').onclick = () => collect(c, b);
-  if ($('#cuWa')) $('#cuWa').onclick = () => sendWa(c.phone, tx(`أهلاً ${c.name}، مع تحيات ${S.settings.shop.name || 'DayFit'} 🌸\nحابين نفكّرك إن المتبقي على حسابك ${fmt(b)} ج.م.\nشكرًا لك.`,
-    `Hello ${c.name}, greetings from ${S.settings.shop.name || 'DayFit'} 🌸\nA friendly reminder that the balance on your account is ${fmt(b)} EGP.\nThank you.`));
+  if ($('#cuWa')) $('#cuWa').onclick = () => sendWa(c.phone, tx(`أهلاً ${c.name}، مع تحيات ${S.settings.shop.name || 'Store'} 🌸\nحابين نفكّرك إن المتبقي على حسابك ${fmt(b)} ج.م.\nشكرًا لك.`,
+    `Hello ${c.name}, greetings from ${S.settings.shop.name || 'Store'} 🌸\nA friendly reminder that the balance on your account is ${fmt(b)} EGP.\nThank you.`));
   $('#cuEd').onclick = () => editCust(c);
   medsWire(c);
   $$('#sheet [data-rc]').forEach(x => x.onclick = e => { if (e.target.closest('[data-pdel]')) return; openReceipt(S.txns.find(t => t.id === x.dataset.rc)); });
@@ -3761,7 +3762,7 @@ function supRetDlg(s, rows) {
 }
 function sretBody(t) {
   const sh = S.settings.shop, kv = (a, b, cls = '') => `<div class="kv ${cls}"><span>${a}</span><span>${b}</span></div>`;
-  return `<div class="rc"><div class="c">${rcLogo(sh)}<div class="shop">${esc(sh.name || 'DayFit')}</div></div><div class="hr"></div>
+  return `<div class="rc"><div class="c">${rcLogo(sh)}<div class="shop">${esc(sh.name || 'Store')}</div></div><div class="hr"></div>
     ${kv('مرتجع للمورد', `<b class="n">#${rno(t)}</b>`)}${kv('التاريخ', fdt(t.ts))}${t.supplier ? kv('المورد', esc(t.supplier)) : ''}<div class="hr"></div>
     ${t.lines.map(l => { const [it, v] = findVariant(l.vid); return `<div class="ln"><div class="nm">${esc(it ? it.name : 'صنف')}</div><div class="vr">${v ? esc([v.color, v.size].filter(Boolean).join(' — ')) + ' · <span class="n">' + esc(v.code || fmtCode(v.serial)) + '</span>' : ''}</div>
       <div class="kv"><span>${v && pkOf(v) ? esc(pkTxt(it, v, l.qty)) : `${nn(l.qty)} × ${nn(l.cost)}`}${l.dmgQ ? ` <span class="s">(تالف ${fmt(l.dmgQ)})</span>` : ''}</span><span class="b">${nn(l.qty * l.cost)}</span></div></div>`; }).join('')}
@@ -3903,7 +3904,7 @@ function rcModel(t) {
 const nn = n => `<span class="n">${fmt(n)}</span>`;
 function receiptBody(t) {
   const m = rcModel(t), sh = m.sh, kv = (a, b, cls = '') => `<div class="kv ${cls}"><span>${a}</span><span>${b}</span></div>`;
-  return `<div class="rc"><div class="c">${rcLogo(sh)}<div class="shop">${esc(sh.name || 'DayFit')}</div>${sh.addr ? `<div class="s">${esc(sh.addr)}</div>` : ''}${sh.phone ? `<div class="s n">${esc(sh.phone)}</div>` : ''}</div>
+  return `<div class="rc"><div class="c">${rcLogo(sh)}<div class="shop">${esc(sh.name || 'Store')}</div>${sh.addr ? `<div class="s">${esc(sh.addr)}</div>` : ''}${sh.phone ? `<div class="s n">${esc(sh.phone)}</div>` : ''}</div>
     <div class="hr"></div>
     ${kv(m.isRet ? 'إيصال مرتجع' : 'فاتورة بيع', `<b class="n">#${rno(t)}</b>`)}
     ${kv('التاريخ', new Date(t.ts).toLocaleDateString(LOC, { day: 'numeric', month: 'numeric', year: 'numeric' }) + ' ' + ftime(t.ts))}
@@ -3927,10 +3928,10 @@ function receiptBody(t) {
     ${m.bal != null && Math.abs(m.bal) > 0.004 ? kv(m.bal > 0 ? 'إجمالي المستحق على حسابك' : 'رصيدك عندنا', nn(Math.abs(m.bal)) + ' ج.م', 'b') : ''}
     ${t.note ? `<div class="s" style="margin-top:6px">ملاحظة: ${esc(t.note)}</div>` : ''}
     ${!m.isRet && retInfo(t) ? `<div class="c s" style="margin-top:6px">الاستبدال والاسترجاع خلال ${fmt(retInfo(t).days)} يوم — حتى ${new Date(retInfo(t).until).toLocaleDateString(LOC, { day: 'numeric', month: 'numeric', year: 'numeric' })}</div>` : ''}
-    <div class="hr"></div><div class="c">${esc(sh.foot || 'شكرًا لزيارتكم')}</div><div class="c" style="margin-top:6px">${barSvg(codeTxt(rno(t)), 34)}</div><div class="c s" style="margin-top:2px">${esc(sh.name || 'DayFit')}</div></div>`;
+    <div class="hr"></div><div class="c">${esc(sh.foot || 'شكرًا لزيارتكم')}</div><div class="c" style="margin-top:6px">${barSvg(codeTxt(rno(t)), 34)}</div><div class="c s" style="margin-top:2px">${esc(sh.name || 'Store')}</div></div>`;
 }
 function receiptDoc(t, body) {
-  return `<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>${esc(S.settings.shop.name || 'DayFit')} #${rno(t)}</title>
+  return `<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>${esc(S.settings.shop.name || 'Store')} #${rno(t)}</title>
     <style>@page{margin:6mm}body{margin:0;background:#fff}.rc{max-width:76mm;margin:0 auto}${RC_CSS}</style></head><body>${tr(body || receiptBody(t))}</body></html>`.replace('lang="ar" dir="rtl"', EN ? 'lang="en" dir="ltr"' : 'lang="ar" dir="rtl"');
 }
 
@@ -3960,7 +3961,7 @@ async function rcFiles(body) {
 async function shareReceipt(t, phone, kind) {
   toast(tx('جاري تجهيز الفاتورة…', 'Preparing the receipt…'), 1600);
   let r; try { r = await rcFiles(rcBodyFor(t)); } catch (e) { return toast(tx('تعذر تجهيز الفاتورة', 'Could not prepare the receipt'), 3000); }
-  const nm = ((S.settings.shop.name || 'DayFit') + ' ' + rno(t)).replace(/[\\/:*?"<>|#]+/g, ' ').replace(/\s+/g, ' ').trim(), pdf = kind === 'pdf';
+  const nm = ((S.settings.shop.name || 'Store') + ' ' + rno(t)).replace(/[\\/:*?"<>|#]+/g, ' ').replace(/\s+/g, ' ').trim(), pdf = kind === 'pdf';
   const file = nm + (pdf ? '.pdf' : '.png'), mime = pdf ? 'application/pdf' : 'image/png', b64 = pdf ? r.pdf : r.png, ph = phone ? waPhone(phone) : '';
   if (window.Android && Android.shareFile) return void Android.shareFile(file, mime, b64, ph);
   if (window.Desktop && Desktop.saveFile) {
@@ -3973,7 +3974,7 @@ async function shareReceipt(t, phone, kind) {
 }
 function receiptText(t) {
   const m = rcModel(t), sh = m.sh, L = [];
-  L.push(`${A().ic} *${sh.name || 'DayFit'}*`); if (sh.addr) L.push(sh.addr); if (sh.phone) L.push('📞 ' + sh.phone);
+  L.push(`${A().ic} *${sh.name || 'Store'}*`); if (sh.addr) L.push(sh.addr); if (sh.phone) L.push('📞 ' + sh.phone);
   L.push(`${m.isRet ? 'إيصال مرتجع' : 'فاتورة'} رقم #${rno(t)}`, new Date(t.ts).toLocaleDateString(LOC, { day: 'numeric', month: 'numeric', year: 'numeric' }) + ' ' + ftime(t.ts));
   if (t.cname) L.push('العميل: ' + t.cname);
   L.push('──────────');
@@ -4017,7 +4018,7 @@ function openReceipt(t) {
     <div class="mdd-acts" style="flex-wrap:wrap"><button class="tbtn" data-x>إغلاق</button><button class="tbtn" data-img>${tx('صورة', 'Picture')}</button><button class="tbtn" data-wa>${tx('واتساب PDF', 'WhatsApp PDF')}</button><button class="tbtn" data-pr>${tx('طباعة', 'Print')}</button></div>`, 'rcd');
   d.el.addEventListener('click', e => {
     if (e.target.closest('[data-x]')) return d.close();
-    if (e.target.closest('[data-pr]')) return printHtml(receiptDoc(t), (S.settings.shop.name || 'DayFit') + ' ' + rno(t));
+    if (e.target.closest('[data-pr]')) return printHtml(receiptDoc(t), (S.settings.shop.name || 'Store') + ' ' + rno(t));
     if (e.target.closest('[data-wa]')) shareReceipt(t, $('#rcPh', d.el).value.trim(), 'pdf');
     if (e.target.closest('[data-img]')) shareReceipt(t, $('#rcPh', d.el).value.trim(), 'png');
   });
@@ -4177,6 +4178,20 @@ const DK_KEYS = { home: 'F1', sell: 'F2', buy: 'F3', ret: 'F4' };
 const dkIc = p => { const e = p === 'home' ? $('#bHome svg') : p === 'settings' ? $('#bSet svg') : $(`#nav button[data-p="${p}"] svg`); return e ? e.outerHTML : ''; };
 const dkT = p => tx(DK_META[p][0], DK_META[p][1]);
 const dkVis = p => p === 'home' || p === 'settings' || TABS.includes(p);
+/* Windows: the shop name and logo become the window / taskbar / shortcut name and icon */
+var dkShopKey = '';
+async function dkShopSync() {
+  if (!(window.Desktop && Desktop.setShop)) return;
+  const n = String(S.settings.shop.name || 'Store').trim() || 'Store', lg = S.settings.shop.logo || '', key = n + '|' + lg.length + '|' + lg.slice(-48);
+  if (key === dkShopKey) return; dkShopKey = key;
+  let png = '';
+  if (lg) { try { const im = new Image(); await new Promise((ok, no) => { im.onload = ok; im.onerror = no; im.src = lg; });
+    const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d'), r = 54;
+    g.beginPath(); g.moveTo(r, 0); g.arcTo(256, 0, 256, 256, r); g.arcTo(256, 256, 0, 256, r); g.arcTo(0, 256, 0, 0, r); g.arcTo(0, 0, 256, 0, r); g.closePath(); g.fillStyle = '#fff'; g.fill(); g.save(); g.clip();
+    const k = Math.min(216 / im.width, 216 / im.height); g.drawImage(im, (256 - im.width * k) / 2, (256 - im.height * k) / 2, im.width * k, im.height * k); g.restore();
+    png = c.toDataURL('image/png'); } catch (e) {} }
+  try { Desktop.setShop(n, png); } catch (e) {}
+}
 function dkBuild() {
   if (!DK_ON) return; let el = $('#dsk');
   if (!el) { el = document.createElement('div'); el.id = 'dsk'; el.setAttribute('data-notr', '1'); document.body.appendChild(el);
@@ -4218,7 +4233,7 @@ new MutationObserver(() => { if (page === 'more') renderMore(); }).observe($('#n
 const SUBW = /^(pharmacy|pharmacies|pharma|صيدلية|صيدليه|صيدليات)$/i, NAME_SUB = '';
 function nmSplit(n) { const w = String(n).trim().split(/\s+/); if (w.length > 1 && SUBW.test(w[w.length - 1])) return [w.slice(0, -1).join(' '), w[w.length - 1]]; if (w.length > 1 && SUBW.test(w[0])) return [w.slice(1).join(' '), w[0]]; return [String(n).trim(), NAME_SUB]; }
 function setTitle() {
-  const n = String(S.settings.shop.name || 'DayFit').trim() || 'DayFit', t = $('#ttl'), ic = A().ic;
+  const n = String(S.settings.shop.name || 'Store').trim() || 'Store', t = $('#ttl'), ic = A().ic;
   let ie = t.querySelector('.aic'); if (!ie) { ie = document.createElement('span'); ie.className = 'aic'; ie.setAttribute('aria-hidden', 'true'); t.prepend(ie); }
   const lg = S.settings.shop.logo || '';
   if (lg) { if (ie.dataset.lg !== lg) { ie.dataset.lg = lg; ie.innerHTML = `<img alt="" src="${lg}">`; } } else if (ie.dataset.lg || ie.textContent !== ic) { delete ie.dataset.lg; ie.textContent = ic; }
@@ -4230,7 +4245,8 @@ function setTitle() {
     if (!tn) { tn = document.createTextNode(n); ie.after(tn); } else if (tn.data !== n) tn.data = n; }
   const m = n.match(/[A-Za-z\u00C0-\u024F\u0600-\u06FF]/), d = m && /[\u0600-\u06FF]/.test(m[0]) ? 'rtl' : 'ltr';
   const h = $('#top header'), dd = window.Desktop ? (EN ? 'ltr' : 'rtl') : d; if (h.getAttribute('dir') !== dd) h.setAttribute('dir', dd);
-  if (document.title !== n) { document.title = n; try { window.Android && Android.setTitle && Android.setTitle(n); } catch (e) {} try { window.Desktop && Desktop.setShop && Desktop.setShop(n); } catch (e) {} }
+  if (document.title !== n) { document.title = n; try { window.Android && Android.setTitle && Android.setTitle(n); } catch (e) {} }
+  dkShopSync();
 }
 function refreshDate(id) { const el = $('#' + id); if (!el.dataset.touched) setDT(id, Date.now(), false); }
 $$('[data-now]').forEach(b => b.addEventListener('click', () => setDT(b.dataset.now, Date.now(), false)));
@@ -4365,7 +4381,7 @@ $('#stList').addEventListener('click', e => {
 /* ================= HOME page ================= */
 function renderHome() {
   const set = (id, v) => { const e = $('#' + id); if (e.textContent !== v) e.textContent = v; }, now = new Date();
-  { const hl = $('#hmLogo'), lg = S.settings.shop.logo || ''; if (lg) { if (hl.dataset.lg !== lg) { hl.dataset.lg = lg; hl.innerHTML = `<img alt="" src="${lg}">`; } } else if (hl.dataset.lg || hl.textContent !== A().ic) { delete hl.dataset.lg; hl.textContent = A().ic; } hl.classList.toggle('has-logo', !!lg); } { const [nm, sb] = nmSplit(String(S.settings.shop.name || 'DayFit').trim() || 'DayFit'), hn = $('#hmName'), h2 = esc(nm) + (sb ? `<span class="sub">${esc(sb)}</span>` : ''); if (hn.innerHTML !== h2) hn.innerHTML = h2; hn.classList.toggle('two', !!sb); }
+  { const hl = $('#hmLogo'), lg = S.settings.shop.logo || ''; if (lg) { if (hl.dataset.lg !== lg) { hl.dataset.lg = lg; hl.innerHTML = `<img alt="" src="${lg}">`; } } else if (hl.dataset.lg || hl.textContent !== A().ic) { delete hl.dataset.lg; hl.textContent = A().ic; } hl.classList.toggle('has-logo', !!lg); } { const [nm, sb] = nmSplit(String(S.settings.shop.name || 'Store').trim() || 'Store'), hn = $('#hmName'), h2 = esc(nm) + (sb ? `<span class="sub">${esc(sb)}</span>` : ''); if (hn.innerHTML !== h2) hn.innerHTML = h2; hn.classList.toggle('two', !!sb); }
   set('hmDate', now.toLocaleDateString(LOC, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }));
   const tp = new Intl.DateTimeFormat(LOC, { hour: 'numeric', minute: '2-digit' }).formatToParts(now), dp = tp.find(x => x.type === 'dayPeriod');
   const th = esc(tp.filter(x => x.type !== 'dayPeriod').map(x => x.value).join('').trim()) + (dp ? `<small>${esc(dp.value)}</small>` : ''), te = $('#hmTime');
@@ -5311,7 +5327,7 @@ function rcImage(body) {
 }
 function buyBody(t) {
   const sh = S.settings.shop, kv = (a, b, cls = '') => `<div class="kv ${cls}"><span>${a}</span><span>${b}</span></div>`;
-  return `<div class="rc"><div class="c">${rcLogo(sh)}<div class="shop">${esc(sh.name || 'DayFit')}</div></div><div class="hr"></div>
+  return `<div class="rc"><div class="c">${rcLogo(sh)}<div class="shop">${esc(sh.name || 'Store')}</div></div><div class="hr"></div>
     ${kv(t.open ? 'بضاعة موجودة في المحل' : 'فاتورة شراء', `<b class="n">#${rno(t)}</b>`)}${kv('التاريخ', fdt(t.ts))}
     ${t.supplier ? kv('المورد', esc(t.supplier)) : ''}${t.sphone ? kv('موبايل المورد', `<span class="n">${esc(t.sphone)}</span>`) : ''}${t.sinv ? kv('رقم فاتورة المورد', `<span class="n">${esc(t.sinv)}</span>`) : ''}${t.by ? kv('سجّلها', esc(t.by)) : ''}
     <div class="hr"></div>
@@ -5457,7 +5473,7 @@ function openInv(t) {
   d.el.addEventListener('click', async e => {
     if (e.target.closest('[data-x]')) return d.close();
     if (e.target.closest('[data-lbl]')) { d.close(); setTimeout(() => openLabels(t), 120); return; }
-    if (e.target.closest('[data-pr]')) return printHtml(isBuy ? receiptDoc(t, t.type === 'buy' ? buyBody(t) : sretBody(t)) : receiptDoc(t), (S.settings.shop.name || 'DayFit') + ' ' + rno(t));
+    if (e.target.closest('[data-pr]')) return printHtml(isBuy ? receiptDoc(t, t.type === 'buy' ? buyBody(t) : sretBody(t)) : receiptDoc(t), (S.settings.shop.name || 'Store') + ' ' + rno(t));
     if (e.target.closest('[data-wa]')) return shareReceipt(t, $('#ivPh', d.el).value.trim(), 'pdf');
     if (e.target.closest('[data-img]')) return shareReceipt(t, $('#ivPh', d.el).value.trim(), 'png');
     if (e.target.closest('[data-ret]')) { d.close(); setTimeout(() => openReturn(t), 60); return; }
@@ -5658,7 +5674,7 @@ function makePdf(pages) {
 }
 // stickers for the lines of a purchase: one per piece
 function labelItems(lines) {
-  const sh = S.settings.shop.name || 'DayFit', out = [];
+  const sh = S.settings.shop.name || 'Store', out = [];
   lines.forEach(l => { const [it, v] = findVariant(l.vid); if (!it) return; const r = C.V[v.id];
     const x = { shop: sh, name: it.name, brand: it.brand || '', color: v.color, size: v.size, code: v.code || fmtCode(v.serial), bar: barOf(v), price: pkMoney(((r && r.price) || 0) * (l.pn || 1)) };
     for (let k = 0; k < Math.max(1, Math.round(l.labels != null ? l.labels : l.qty)); k++) out.push(x); });
@@ -5831,7 +5847,7 @@ $('#bSet').onclick = () => {
   openModal(`<div class="top"><h2>الإعدادات</h2>${closeBtn}</div>
     ${u ? `<div class="sw"><span>👤 ${esc(u.name)} <span class="mut sm">(${u.role === 'owner' ? 'المالك' : 'موظف'})</span></span><button class="btn sec sm" id="tSwitch">تبديل المستخدم</button></div>` : ''}
     <h3 style="margin-top:4px">المحل واللغة</h3>
-    <label>اسم المحل — يظهر أعلى التطبيق وفي الإيصال</label><input id="tShop" value="${esc(st.shop.name)}" placeholder="DayFit">
+    <label>اسم المحل — يظهر أعلى التطبيق وفي الإيصال</label><input id="tShop" value="${esc(st.shop.name)}" placeholder="Store">
     <label>لغة التطبيق</label>${langSeg()}
     ${themeSeg()}${sizeSeg()}
     <label>${tx('شعار المحل — صورة بتظهر في الشريط العلوي وعلى الفاتورة', 'Shop logo — shown in the top bar and on receipts')}</label>
@@ -5889,7 +5905,7 @@ $('#bSet').onclick = () => {
     if (rnd.mode === 'up' && !(rnd.v > 0)) return toast('اكتب قيمة التقريب');
     Object.assign(st, { margin: num($('#tMargin').value), rnd, forecastDays: Math.max(7, num($('#tFc').value) || 30),
       coverDays: num($('#tCov').value) || 30, lead: num($('#tLead').value) || 7, soonDays: num($('#tSoon').value) || 7,
-      shop: { logo: st.shop.logo || '', name: window.__LIC_NAME || $('#tShop').value.trim() || 'DayFit', phone: $('#tShopP').value.trim(), addr: $('#tShopA').value.trim(), foot: $('#tShopF').value.trim() }, autoReceipt: $('#tAutoR').checked, retDays: Math.max(0, Math.round(num($('#tRetD').value))), staleDays: Math.max(1, Math.round(num($('#tStale').value)) || 60) });
+      shop: { logo: st.shop.logo || '', name: window.__LIC_NAME || $('#tShop').value.trim() || 'Store', phone: $('#tShopP').value.trim(), addr: $('#tShopA').value.trim(), foot: $('#tShopF').value.trim() }, autoReceipt: $('#tAutoR').checked, retDays: Math.max(0, Math.round(num($('#tRetD').value))), staleDays: Math.max(1, Math.round(num($('#tStale').value)) || 60) });
     closeModal(); persist(); toast('تم حفظ الإعدادات');
   };
   $('#tAll').onclick = () => {
@@ -6524,7 +6540,7 @@ moveInd(); setTimeout(moveInd, 300);
 @keyframes licSp{to{transform:rotate(360deg)}}#licW [hidden]{display:none!important}`;
     document.body.appendChild(w);
     const $w = q => w.querySelector(q), done = (n, code) => { try { localStorage.setItem(LK, code); localStorage.removeItem(RK); } catch (e) {} clearInterval(poll); w.remove(); st.remove(); apply(n); toast(L('تم التفعيل، النسخة مرخّصة لـ ', 'Activated, licensed to ') + n); };
-    const msg = L('رقم جهازي لتفعيل DayFit: ', 'My device number to activate DayFit: ') + dev;
+    const msg = L('رقم جهازي لتفعيل Store: ', 'My device number to activate Store: ') + dev;
     $w('#licMan').onclick = () => { $w('#licCode').hidden = !$w('#licCode').hidden; };
     $w('#licCp').onclick = () => { try { navigator.clipboard.writeText(dev).then(() => toast(L('تم نسخ الرقم', 'Number copied'))); } catch (e) {} };
     $w('#licWa').onclick = () => { const u = 'https://wa.me/?text=' + encodeURIComponent(msg); try { if (typeof openUrl === 'function') return openUrl(u); } catch (e) {} window.open(u, '_blank'); };
@@ -6560,7 +6576,7 @@ moveInd(); setTimeout(moveInd, 300);
       if (!id) { er.textContent = offline; $w('#licCode').hidden = false; return; }
       req = { id }; try { localStorage.setItem(RK, JSON.stringify(req)); } catch (e) {} waiting();
     };
-    try { const s0 = S.settings.shop.name; if (s0 && s0 !== 'DayFit') $w('#licShop').value = s0; } catch (e) {}
+    try { const s0 = S.settings.shop.name; if (s0 && s0 !== 'Store') $w('#licShop').value = s0; } catch (e) {}
     if (req) { waiting(); check(); }
     window.addEventListener('online', () => check());
   })();
