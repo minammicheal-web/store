@@ -287,13 +287,57 @@ input:not([type=checkbox]):not([type=radio]):not([type=hidden]):not([type=range]
 .aic.has-logo,.hm-logo.has-logo{background:#fff;border:1px solid var(--line);overflow:hidden;padding:0}
 .aic.has-logo img,.hm-logo.has-logo img{width:100%;height:100%;object-fit:contain;display:block}
 #ttl .aic.has-logo{width:1.55em;height:1.55em;font-size:.9em;border-radius:14px}
-/* Windows: roomier windows and lists */
-html.desk .mdd{max-width:520px}html.desk .mdd.rcd,html.desk .mdd.ivd{max-width:560px}html.desk .mdd.dp,html.desk .mdd.tp{max-width:380px}
-html.desk .mdd-body{font-size:16px;line-height:24px}html.desk .mdd h4{font-size:24px}
-html.desk .sheet{max-width:840px}
+/* ===== Windows app layout: side menu, big tiles on Home, full-width pages (not used on the phone) ===== */
+html.desk{--dkw:248px;--dkh:78px}
+html.desk:not(#z1):not(#z2):not(#z3):not(#z4) #nav,html.desk:not(#z1):not(#z2):not(#z3):not(#z4) .mk-dock,html.desk:not(#z1):not(#z2):not(#z3) .mk-fab,html.desk:not(#z1):not(#z2):not(#z3) .fab,html.desk:not(#z1):not(#z2) #bHome,html.desk:not(#z1):not(#z2) [data-mkx-morebtn]{display:none!important}
+html.desk .mk-appbar::after{display:none!important}
+html.desk{--mk-dock-h:0px!important}
+html.desk body{padding-bottom:0!important}
+html.desk #top{position:fixed!important;top:0;left:0;right:0;height:var(--dkh);z-index:40;background:var(--card)!important;border-bottom:1px solid var(--line);transform:none!important;backdrop-filter:none!important;box-shadow:none!important}
+html.desk #top header{max-width:none!important;margin:0!important;height:var(--dkh);padding:0 28px!important;display:flex;align-items:center;gap:14px;box-sizing:border-box}
+html.desk #ttl,html.desk #top header h1{font-size:36px!important;font-weight:800!important;letter-spacing:-.3px;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.desk #ttl .aic{flex:none}html.desk #ttl .aic.has-logo{width:58px;height:58px;font-size:inherit;border-radius:16px}
+html.desk #top header .ib{width:48px;height:48px}html.desk #top header .ib svg{width:24px;height:24px}
+.dk-clock{flex:none;text-align:end;line-height:1.2;margin-inline-end:8px}.dk-clock b{display:block;font-size:22px;font-weight:700;font-variant-numeric:tabular-nums}.dk-clock span{font-size:13px;color:var(--mut)}
+#dsk{display:none}
+html.desk #dsk{display:flex;flex-direction:column;position:fixed;top:var(--dkh);bottom:0;inset-inline-start:0;width:var(--dkw);z-index:35;background:var(--card);border-inline-end:1px solid var(--line);padding:14px 12px;box-sizing:border-box;overflow:auto;gap:2px}
+#dsk .dk-t{font-size:12px;font-weight:700;letter-spacing:.4px;color:var(--mut);padding:10px 12px 4px}
+#dsk .dk-i{display:flex;align-items:center;gap:14px;width:100%;min-height:44px;padding:0 14px;border:0;background:none;border-radius:14px;color:var(--ink);font:600 16px/1.2 inherit;font-family:inherit;cursor:pointer;text-align:start;position:relative}
+#dsk .dk-i svg{width:26px;height:26px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#dsk .dk-i:hover{background:var(--bg)}#dsk .dk-i.on{background:var(--acc);color:var(--acc-ink)}
+#dsk .dk-i .dk-b{margin-inline-start:auto;min-width:22px;height:22px;border-radius:11px;background:var(--acc);color:var(--acc-ink);font-size:12px;display:none;place-items:center;padding:0 6px}
+#dsk .dk-i.on .dk-b{background:var(--acc-ink);color:var(--acc)}#dsk .dk-i .dk-b.on{display:grid}
+#dsk .dk-f{margin-top:auto;padding-top:10px;border-top:1px solid var(--line)}
+html.desk main{max-width:none!important;margin:0!important;margin-inline-start:var(--dkw)!important;padding:calc(var(--dkh) + 26px) 36px 44px!important;box-sizing:border-box}
+html.desk #pg-home>.home{display:none}
+#dkHome{display:none}html.desk #dkHome{display:block}
+.dk-hello{display:flex;align-items:baseline;justify-content:space-between;gap:20px;margin-bottom:22px}.dk-hello h2{margin:0;font-size:30px;font-weight:800}.dk-hello span{color:var(--mut);font-size:16px}
+.dk-big{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.dk-big .dk-tile{min-height:190px;padding:26px;border-radius:26px;gap:10px}
+.dk-big .dk-tile svg{width:52px;height:52px}.dk-big .dk-tile b{font-size:30px}.dk-big .dk-tile small{font-size:16px}
+.dk-sec{font-size:15px;font-weight:700;color:var(--mut);margin:34px 0 14px}
+.dk-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
+.dk-tile{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end;text-align:start;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:20px;padding:20px;min-height:132px;cursor:pointer;font-family:inherit;position:relative;gap:6px;box-shadow:none}
+.dk-tile svg{width:38px;height:38px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;color:var(--acc);margin-bottom:auto}
+.dk-tile b{font-size:20px;font-weight:700}.dk-tile small{font-size:14px;color:var(--mut);font-weight:400}
+.dk-tile:hover{border-color:var(--acc);background:var(--bg)}
+.dk-tile.pri{background:var(--acc);color:var(--acc-ink);border-color:var(--acc)}.dk-tile.pri svg,.dk-tile.pri small{color:var(--acc-ink)}.dk-tile.pri small{opacity:.85}.dk-tile.pri:hover{filter:brightness(1.08);background:var(--acc)}
+.dk-tile .dk-k{position:absolute;top:16px;inset-inline-end:16px;font-size:12px;font-weight:700;padding:3px 8px;border-radius:7px;border:1px solid currentColor;opacity:.55}
+html.desk .card{padding:22px;border-radius:20px}html.desk .card h2{font-size:22px}
+html.desk input:not([type=checkbox]):not([type=radio]),html.desk select,html.desk textarea,html.desk .dtbtn,html.desk .selbtn{font-size:16px}
+html.desk .btn{min-height:52px;font-size:16px}html.desk .btn.sm{min-height:42px}html.desk .tbtn{font-size:16px;min-height:44px;padding:0 20px}
+html.desk label{font-size:14px}
+html.desk #pg-sell.on,html.desk #pg-exp.on{grid-template-columns:minmax(380px,5fr) minmax(420px,6fr);gap:24px}
+html.desk #pg-buy>.card{max-width:1000px}html.desk #pg-hist{max-width:1100px}
+html.desk #stList{grid-template-columns:repeat(auto-fill,minmax(340px,1fr))!important}
+html.desk .stats{grid-template-columns:repeat(4,1fr);gap:16px}html.desk .stats>*{padding:18px}
+html.desk .seg button{padding:11px 8px;font-size:15px}
+html.desk .page.in-l,html.desk .page.in-r{animation:none!important;transform:none!important}
+html.desk .sheet{max-width:min(920px,92vw);font-size:16px}html.desk .mdd{max-width:600px}html.desk .mdd.rcd,html.desk .mdd.ivd{max-width:640px}
+html.desk #toast{bottom:28px}
 </style>
 <script>try{if(window.Desktop)document.documentElement.classList.add('desk')}catch(e){}</script>
-<script id="mk-cfg">window.MKCFG={hideBar:false,bar:{max:4,key:'store',isMore:()=>!!window.__isMore},find:{button:'#bSearch',pages:'.page',pageKey:pg=>pg.id.replace(/^pg-/,''),go:k=>go(k),query:{label:v=>'ابحث عن صنف "'+v+'"',input:'#qIn'}},/*mkx*/you:{after:'#tLang',label:'ألوان الخلفية',hint:'التطبيق ياخد ألوانه من خلفية موبايلك'},dockView:'.page.on',/*mkx-end*/vars:{ink:'--ink',mute:'--mut',acc:'--acc',on:'--acc-ink',tint:'--acc2'},tabs:'#nav',tab:'#nav button',
+<script id="mk-cfg">window.MKCFG={hideBar:false,bar:{max:window.Desktop?99:4,key:'store',isMore:()=>!!window.__isMore},find:{button:'#bSearch',pages:'.page',pageKey:pg=>pg.id.replace(/^pg-/,''),go:k=>go(k),query:{label:v=>'ابحث عن صنف "'+v+'"',input:'#qIn'}},/*mkx*/you:{after:'#tLang',label:'ألوان الخلفية',hint:'التطبيق ياخد ألوانه من خلفية موبايلك'},dockView:'.page.on',/*mkx-end*/vars:{ink:'--ink',mute:'--mut',acc:'--acc',on:'--acc-ink',tint:'--acc2'},tabs:'#nav',tab:'#nav button',
  overlays:[{sel:'#modal',cls:'on',panel:'#sheet',kind:'sheet'},{sel:'.mdd-scrim',cls:'on',panel:'.mdd',kind:'dialog'}],
  closers:[{sel:'.acbox',open:el=>el.style.display==='block',close:el=>{el.style.display='none'},keep:'.ac'}],
  title:'#ttl',dotSel:'.mk-dot',gear:'#bSet',hbtns:'#bHome,#bSearch,#bSync',autoSelect:true,weekStart:6,choose:'اختر…',
@@ -3093,7 +3137,7 @@ function applyPerms() {
   const key = S.users.length + '|' + curUid + '|' + JSON.stringify(me() || {});
   if (key === permKey) return; permKey = key;
   const vis = { buy: can('buy'), ret: can('returns'), plan: can('buy'), pinv: can('buy') && can('seeCost'), sup: can('buy') && can('seeCost'), exp: can('expenses'), cust: can('credit') };
-  TABS = ALLTABS.filter(p => vis[p] !== false);
+  TABS = ALLTABS.filter(p => vis[p] !== false); if (typeof dkBuild === 'function' && document.getElementById('dsk')) setTimeout(dkBuild, 0);
   $$('#nav button').forEach(b => { const want = TABS.includes(b.dataset.p) ? '' : 'none'; if (b.style.display !== want) b.style.display = want; });
   const nc = !can('seeCost'); if (document.body.classList.contains('nocost') !== nc) document.body.classList.toggle('nocost', nc);
   if (!isTop(page)) go('home');
@@ -4109,13 +4153,52 @@ function go(p) {
   { const nb = $(`#nav button[data-p="${p}"]`), nv = $('#nav');
     if (nb && nv.scrollWidth > nv.clientWidth + 2) { const r = nb.getBoundingClientRect(), nr = nv.getBoundingClientRect();
       if (r.left < nr.left + 8) nv.scrollBy({ left: r.left - nr.left - 24, behavior: 'smooth' }); else if (r.right > nr.right - 8) nv.scrollBy({ left: r.right - nr.right + 24, behavior: 'smooth' }); } }
-  setTitle(); if (p === 'home') renderHome(); if (p === 'sinv') renderInv('sell'); if (p === 'pinv') renderInv('buy'); if (p === 'sup') renderSup();
+  setTitle(); dkSync(p); dkClock(); if (p === 'home') renderHome(); if (p === 'sinv') renderInv('sell'); if (p === 'pinv') renderInv('buy'); if (p === 'sup') renderSup();
   if (p === 'sell') refreshDate('sDate');
   if (p === 'buy') refreshDate('bDate');
   if (p === 'exp') refreshDate('xDate');
   window.scrollTo(0, 0);
 }
 $('#nav').addEventListener('click', e => { const b = e.target.closest('button'); if (b) go(b.dataset.p); });
+/* ===== Windows app: side menu + Home with big buttons ===== */
+const DK_ON = !!window.Desktop;
+const DK_META = { home: ['الرئيسية', 'Home', 'كل العمليات في مكان واحد', 'Every task in one place'], sell: ['بيع', 'Sell', 'سجّل فاتورة بيع جديدة', 'Record a new sale'], buy: ['شراء', 'Purchase', 'فاتورة شراء من مورد', 'A purchase invoice from a supplier'], ret: ['مرتجعات', 'Returns', 'استبدال أو مرتجع لفاتورة', 'Exchange or return an invoice'],
+  sinv: ['فواتير البيع', 'Sales invoices', 'راجع وأعد طباعة فواتير البيع', 'Review and reprint sales invoices'], pinv: ['فواتير الشراء', 'Purchase invoices', 'فواتير الموردين', 'Supplier invoices'], hist: ['السجل', 'History', 'كل الحركات بالترتيب', 'Every movement in order'],
+  stock: ['المخزون', 'Stock', 'الأصناف والكميات والجرد', 'Items, quantities and counts'], plan: ['الطلبات', 'Orders', 'اللي ناقص ومحتاج تطلبه', 'What to reorder'], cust: ['العملاء', 'Customers', 'الحسابات والديون', 'Accounts and balances'], sup: ['الموردين', 'Suppliers', 'الموردين وحساباتهم', 'Suppliers and their accounts'], exp: ['المصروفات', 'Expenses', 'المصروفات وتقرير الربح', 'Expenses and the profit report'], settings: ['الإعدادات', 'Settings', 'المحل واللغة والمظهر والمستخدمين', 'Shop, language, appearance, users'] };
+const DK_KEYS = { home: 'F1', sell: 'F2', buy: 'F3', ret: 'F4' };
+const dkIc = p => { const e = p === 'home' ? $('#bHome svg') : p === 'settings' ? $('#bSet svg') : $(`#nav button[data-p="${p}"] svg`); return e ? e.outerHTML : ''; };
+const dkT = p => tx(DK_META[p][0], DK_META[p][1]);
+const dkVis = p => p === 'home' || p === 'settings' || TABS.includes(p);
+function dkBuild() {
+  if (!DK_ON) return; let el = $('#dsk');
+  if (!el) { el = document.createElement('div'); el.id = 'dsk'; el.setAttribute('data-notr', '1'); document.body.appendChild(el);
+    el.addEventListener('click', e => { const b = e.target.closest('[data-dk]'); if (!b) return; if (b.dataset.dk === 'settings') return $('#bSet').click(); go(b.dataset.dk); }); }
+  const grp = (t, ps) => { const v = ps.filter(dkVis); return v.length ? `<div class="dk-t">${t}</div>` + v.map(p => `<button type="button" class="dk-i ${p === 'pinv' || p === 'sup' ? 'cost' : ''}" data-dk="${p}">${dkIc(p)}<span>${dkT(p)}</span>${p === 'plan' ? '<span class="dk-b" id="dkBdg"></span>' : ''}</button>`).join('') : ''; };
+  el.innerHTML = grp(tx('العمليات', 'Tasks'), ['home', 'sell', 'buy', 'ret']) + grp(tx('الفواتير والسجل', 'Invoices & history'), ['sinv', 'pinv', 'hist']) + grp(tx('الإدارة', 'Manage'), ['stock', 'plan', 'cust', 'sup', 'exp']);
+  dkSync(page);
+}
+function dkTile(p, pri) { return `<button type="button" class="dk-tile ${pri ? 'pri' : ''} ${p === 'pinv' || p === 'sup' ? 'cost' : ''}" data-dk="${p}">${DK_KEYS[p] ? `<span class="dk-k">${DK_KEYS[p]}</span>` : ''}${dkIc(p)}<b>${dkT(p)}</b><small>${tx(DK_META[p][2], DK_META[p][3])}</small></button>`; }
+function dkHome() {
+  let h = $('#dkHome'); if (!h) { h = document.createElement('div'); h.id = 'dkHome'; h.setAttribute('data-notr', '1'); $('#pg-home').appendChild(h);
+    h.addEventListener('click', e => { const b = e.target.closest('[data-dk]'); if (!b) return; if (b.dataset.dk === 'settings') return $('#bSet').click(); go(b.dataset.dk); }); }
+  const big = ['sell', 'buy', 'ret'].filter(dkVis), rest = ['sinv', 'pinv', 'stock', 'plan', 'cust', 'sup', 'exp', 'hist', 'settings'].filter(dkVis);
+  const html = `<div class="dk-hello"><h2>${tx('عايز تعمل إيه؟', 'What would you like to do?')}</h2><span>${new Date().toLocaleDateString(LOC, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}</span></div>
+    <div class="dk-big">${big.map((p, i) => dkTile(p, i === 0)).join('')}</div><div class="dk-sec">${tx('كل الأقسام', 'All sections')}</div><div class="dk-grid">${rest.map(p => dkTile(p)).join('')}</div>`;
+  if (h.dataset.h !== html) { h.dataset.h = html; h.innerHTML = html; }
+}
+function dkSync(p) {
+  if (!DK_ON) return; if (!$('#dsk')) return dkBuild();
+  $$('#dsk [data-dk]').forEach(b => b.classList.toggle('on', b.dataset.dk === p));
+  const bd = $('#plBdg'), dk = $('#dkBdg'); if (dk) { const on = !!(bd && bd.style.display !== 'none' && bd.textContent.trim()); dk.textContent = on ? bd.textContent : ''; dk.classList.toggle('on', on); }
+  if (p === 'home') dkHome();
+}
+function dkClock() {
+  if (!DK_ON) return; let c = $('#dkClock'); if (!c) { c = document.createElement('div'); c.id = 'dkClock'; c.className = 'dk-clock'; c.setAttribute('data-notr', '1'); const h = $('#top header'); h.insertBefore(c, $('#bSync')); }
+  const n = new Date(), t = n.toLocaleTimeString(LOC, { hour: 'numeric', minute: '2-digit' }), d = n.toLocaleDateString(LOC, { weekday: 'long', day: 'numeric', month: 'long' }), v = `<b>${t}</b><span>${d}</span>`;
+  if (c.dataset.v !== v) { c.dataset.v = v; c.innerHTML = v; }
+}
+if (DK_ON) { setInterval(dkClock, 15000); window.addEventListener('keydown', e => { const m = { F1: 'home', F2: 'sell', F3: 'buy', F4: 'ret' }[e.key]; if (m && !e.ctrlKey && !e.altKey && dkVis(m) && !document.querySelector('.mdd-scrim,.modal.on')) { e.preventDefault(); go(m); } }); }
+
 /* More on the bottom bar opens the More page (not a pop-up); runs before the shared bar's own handler */
 window.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-mkx-morebtn]'); if (!b) return; e.preventDefault(); e.stopImmediatePropagation(); go('more'); }, true);
 $('#moreBox').addEventListener('click', e => {
@@ -4137,7 +4220,7 @@ function setTitle() {
   else { if (tw0) tw0.remove(); t.classList.remove('two'); let tn = [...t.childNodes].find(x => x.nodeType === 3 && x.data.trim()); [...t.childNodes].forEach(x => { if (x.nodeType === 3 && x !== tn) x.remove(); });
     if (!tn) { tn = document.createTextNode(n); ie.after(tn); } else if (tn.data !== n) tn.data = n; }
   const m = n.match(/[A-Za-z\u00C0-\u024F\u0600-\u06FF]/), d = m && /[\u0600-\u06FF]/.test(m[0]) ? 'rtl' : 'ltr';
-  const h = $('#top header'); if (h.getAttribute('dir') !== d) h.setAttribute('dir', d);
+  const h = $('#top header'), dd = window.Desktop ? (EN ? 'ltr' : 'rtl') : d; if (h.getAttribute('dir') !== dd) h.setAttribute('dir', dd);
   if (document.title !== n) { document.title = n; try { window.Android && Android.setTitle && Android.setTitle(n); } catch (e) {} }
 }
 function refreshDate(id) { const el = $('#' + id); if (!el.dataset.touched) setDT(id, Date.now(), false); }
